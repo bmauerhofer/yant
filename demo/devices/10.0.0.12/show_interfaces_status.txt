@@ -1,0 +1,101 @@
+Port         Name               Status       Vlan       Duplex  Speed Type
+Gi1/0/1      Phone+PC           connected    30         a-full a-1000 10/100/1000BaseTX
+Gi1/0/2      Phone+PC           connected    20         a-full a-1000 10/100/1000BaseTX
+Gi1/0/3      PC                 connected    30         a-full a-1000 10/100/1000BaseTX
+Gi1/0/4      Printer            connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/5      Printer            connected    30         a-full a-1000 10/100/1000BaseTX
+Gi1/0/6      PC                 connected    50         a-full a-1000 10/100/1000BaseTX
+Gi1/0/7                         connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/8      Desk               connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/9      unused             disabled     50           auto   auto 10/100/1000BaseTX
+Gi1/0/10                        connected    20         a-full a-1000 10/100/1000BaseTX
+Gi1/0/11                        connected    20         a-full a-1000 10/100/1000BaseTX
+Gi1/0/12                        connected    30         a-full a-1000 10/100/1000BaseTX
+Gi1/0/13                        connected    11         a-full a-1000 10/100/1000BaseTX
+Gi1/0/14     Phone+PC           connected    11         a-full a-1000 10/100/1000BaseTX
+Gi1/0/15                        connected    trunk      a-full a-1000 10/100/1000BaseTX
+Gi1/0/16                        notconnect   50           auto   auto 10/100/1000BaseTX
+Gi1/0/17                        notconnect   11           auto   auto 10/100/1000BaseTX
+Gi1/0/18     Printer            connected    50         a-full a-1000 10/100/1000BaseTX
+Gi1/0/19                        notconnect   10           auto   auto 10/100/1000BaseTX
+Gi1/0/20                        connected    11         a-full a-1000 10/100/1000BaseTX
+Gi1/0/21                        notconnect   20           auto   auto 10/100/1000BaseTX
+Gi1/0/22                        connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/23                        notconnect   20           auto   auto 10/100/1000BaseTX
+Gi1/0/24     Phone+PC           connected    50         a-full a-1000 10/100/1000BaseTX
+Gi1/0/25     Phone+PC           connected    11         a-full a-1000 10/100/1000BaseTX
+Gi1/0/26     PC                 connected    11         a-full a-1000 10/100/1000BaseTX
+Gi1/0/27                        notconnect   10           auto   auto 10/100/1000BaseTX
+Gi1/0/28     Printer            connected    50         a-full a-1000 10/100/1000BaseTX
+Gi1/0/29                        connected    11         a-full a-1000 10/100/1000BaseTX
+Gi1/0/30                        connected    10         a-half   a-10 10/100/1000BaseTX
+Gi1/0/31     unused             disabled     11           auto   auto 10/100/1000BaseTX
+Gi1/0/32                        notconnect   11           auto   auto 10/100/1000BaseTX
+Gi1/0/33                        connected    11         a-full a-1000 10/100/1000BaseTX
+Gi1/0/34                        notconnect   20           auto   auto 10/100/1000BaseTX
+Gi1/0/35                        connected    11         a-full a-1000 10/100/1000BaseTX
+Gi1/0/36     Desk               connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/37                        connected    50         a-full a-1000 10/100/1000BaseTX
+Gi1/0/38                        connected    30         a-full a-1000 10/100/1000BaseTX
+Gi1/0/39                        notconnect   10           auto   auto 10/100/1000BaseTX
+Gi1/0/40                        connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/41     PC                 connected    50         a-full a-1000 10/100/1000BaseTX
+Gi1/0/42     unused             disabled     30           auto   auto 10/100/1000BaseTX
+Gi1/0/43                        connected    30         a-full a-1000 10/100/1000BaseTX
+Gi1/0/44     Printer            connected    20         a-full a-1000 10/100/1000BaseTX
+Gi1/0/45     Desk               connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/46     Phone+PC           connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/47     Uplink             connected    trunk      a-full a-1000 10/100/1000BaseTX
+Gi1/0/48                        connected    50         a-full a-1000 10/100/1000BaseTX
+Gi2/0/1                         connected    10         a-full a-1000 10/100/1000BaseTX
+Gi2/0/2                         connected    11         a-full a-1000 10/100/1000BaseTX
+Gi2/0/3                         connected    50         a-full a-1000 10/100/1000BaseTX
+Gi2/0/4                         notconnect   10           auto   auto 10/100/1000BaseTX
+Gi2/0/5      PC                 connected    30         a-full a-1000 10/100/1000BaseTX
+Gi2/0/6      Desk               connected    10         a-full a-1000 10/100/1000BaseTX
+Gi2/0/7      Phone+PC           connected    20         a-full a-1000 10/100/1000BaseTX
+Gi2/0/8      Desk               connected    10         a-full a-1000 10/100/1000BaseTX
+Gi2/0/9      Desk               connected    10         a-full a-1000 10/100/1000BaseTX
+Gi2/0/10                        connected    10         a-full a-1000 10/100/1000BaseTX
+Gi2/0/11     Printer            connected    10         a-full a-1000 10/100/1000BaseTX
+Gi2/0/12                        connected    30         a-full a-1000 10/100/1000BaseTX
+Gi2/0/13                        notconnect   10           auto   auto 10/100/1000BaseTX
+Gi2/0/14                        notconnect   50           auto   auto 10/100/1000BaseTX
+Gi2/0/15                        connected    11         a-full a-1000 10/100/1000BaseTX
+Gi2/0/16                        connected    20         a-full a-1000 10/100/1000BaseTX
+Gi2/0/17     PC                 connected    50         a-full a-1000 10/100/1000BaseTX
+Gi2/0/18     Printer            connected    30         a-full a-1000 10/100/1000BaseTX
+Gi2/0/19                        notconnect   20           auto   auto 10/100/1000BaseTX
+Gi2/0/20     unused             disabled     10           auto   auto 10/100/1000BaseTX
+Gi2/0/21     PC                 connected    11         a-full a-1000 10/100/1000BaseTX
+Gi2/0/22                        notconnect   20           auto   auto 10/100/1000BaseTX
+Gi2/0/23                        notconnect   11           auto   auto 10/100/1000BaseTX
+Gi2/0/24     Desk               connected    20         a-full a-1000 10/100/1000BaseTX
+Gi2/0/25                        notconnect   30           auto   auto 10/100/1000BaseTX
+Gi2/0/26                        connected    20         a-full a-1000 10/100/1000BaseTX
+Gi2/0/27                        connected    11         a-full a-1000 10/100/1000BaseTX
+Gi2/0/28                        connected    20         a-full a-1000 10/100/1000BaseTX
+Gi2/0/29     Printer            connected    50         a-full a-1000 10/100/1000BaseTX
+Gi2/0/30     Printer            connected    20         a-full a-1000 10/100/1000BaseTX
+Gi2/0/31     PC                 connected    10         a-full a-1000 10/100/1000BaseTX
+Gi2/0/32                        connected    30         a-full a-1000 10/100/1000BaseTX
+Gi2/0/33                        connected    20         a-full a-1000 10/100/1000BaseTX
+Gi2/0/34                        notconnect   10           auto   auto 10/100/1000BaseTX
+Gi2/0/35                        connected    30         a-full a-1000 10/100/1000BaseTX
+Gi2/0/36                        notconnect   11           auto   auto 10/100/1000BaseTX
+Gi2/0/37                        notconnect   30           auto   auto 10/100/1000BaseTX
+Gi2/0/38     Printer            connected    11         a-full a-1000 10/100/1000BaseTX
+Gi2/0/39     Printer            connected    30         a-full a-1000 10/100/1000BaseTX
+Gi2/0/40                        connected    11         a-full a-1000 10/100/1000BaseTX
+Gi2/0/41                        connected    11         a-full a-1000 10/100/1000BaseTX
+Gi2/0/42     Phone+PC           connected    10         a-full a-1000 10/100/1000BaseTX
+Gi2/0/43                        connected    30         a-full a-1000 10/100/1000BaseTX
+Gi2/0/44                        notconnect   50           auto   auto 10/100/1000BaseTX
+Gi2/0/45                        notconnect   50           auto   auto 10/100/1000BaseTX
+Gi2/0/46                        notconnect   20           auto   auto 10/100/1000BaseTX
+Gi2/0/47     Phone+PC           connected    50         a-full a-1000 10/100/1000BaseTX
+Gi2/0/48     Phone+PC           connected    10         a-full a-1000 10/100/1000BaseTX
+Te1/1/1      Uplink             connected    trunk        full    10G SFP-10GBase-SR
+Te1/1/2      Uplink             connected    trunk        full    10G SFP-10GBase-SR
+Te1/1/3                         notconnect   1            auto   auto SFP-10GBase-SR
+Te1/1/4                         notconnect   1            auto   auto SFP-10GBase-SR

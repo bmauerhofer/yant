@@ -1,0 +1,16 @@
+Vlan10 - Group 10 (version 2)
+  Hello time 3 sec, hold time 10 sec
+Vlan11 - Group 11 (version 2)
+  Hello time 3 sec, hold time 10 sec
+Vlan20 - Group 20 (version 2)
+  Hello time 3 sec, hold time 10 sec
+Vlan35 - Group 35 (version 2)
+  Hello time 3 sec, hold time 10 sec
+Vlan36 - Group 36 (version 2)
+  Hello time 3 sec, hold time 10 sec
+Vlan50 - Group 50 (version 2)
+  Hello time 3 sec, hold time 10 sec
+Vlan69 - Group 69 (version 2)
+  Hello time 3 sec, hold time 10 sec
+Vlan99 - Group 99 (version 2)
+  Hello time 3 sec, hold time 10 sec

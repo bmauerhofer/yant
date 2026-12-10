@@ -1,0 +1,4 @@
+Interface              IP-Address      OK? Method Status                Protocol
+TenGigabitEthernet0/1/0 unassigned     YES unset  up                    up
+TenGigabitEthernet0/1/1 unassigned     YES unset  up                    up
+Vlan20                 10.0.0.20       YES NVRAM  up                    up

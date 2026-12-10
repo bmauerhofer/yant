@@ -1,0 +1,14 @@
+Switch is in rapid-pvst mode 
+Root bridge for: none
+Port Type Default                        is disable
+Edge Port [PortFast] BPDU Guard Default  is disabled
+Edge Port [PortFast] BPDU Filter Default is disabled
+Bridge Assurance                         is enabled
+Loopguard Default                        is disabled
+Pathcost method used                     is short
+STP-Lite                                 is enabled
+
+Name                   Blocking Listening Learning Forwarding STP Active
+---------------------- -------- --------- -------- ---------- ----------
+VLAN0100                     0         0        0          3          3
+VLAN0101                     0         0        0          3          3

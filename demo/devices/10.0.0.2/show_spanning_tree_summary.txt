@@ -1,0 +1,13 @@
+Switch is in rapid-pvst mode
+Root bridge for: VLAN0001, VLAN0010, VLAN0011, VLAN0012, VLAN0013, VLAN0014, VLAN0015, VLAN0016, VLAN0017, VLAN0018, VLAN0019, VLAN0020, VLAN0021, VLAN0022, VLAN0023, VLAN0024, VLAN0025, VLAN0026, VLAN0027, VLAN0028, VLAN0029, VLAN0030, VLAN0031, VLAN0032, VLAN0033, VLAN0034, VLAN0050
+EtherChannel misconfig guard            is enabled
+Extended system ID                      is enabled
+Portfast Default                        is disabled
+Portfast Edge BPDU Guard Default        is disabled
+Portfast Edge BPDU Filter Default       is disabled
+Loopguard Default                       is disabled
+PVST Simulation Default                 is enabled but inactive in rapid-pvst mode
+Bridge Assurance                        is enabled
+Pathcost method used                    is short
+UplinkFast                              is disabled
+BackboneFast                            is disabled

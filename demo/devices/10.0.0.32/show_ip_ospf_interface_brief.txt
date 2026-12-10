@@ -1,0 +1,5 @@
+ OSPF Process ID 1 VRF default
+ Total number of interface: 2
+ Interface               ID     Area            Cost   State    Neighbors Status
+ Eth1/53                 1      0.0.0.0         1      P2P      1         up  
+ Lo0                     2      0.0.0.0         1      LOOPBACK 0         up  

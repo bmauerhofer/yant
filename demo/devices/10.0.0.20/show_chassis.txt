@@ -1,0 +1,8 @@
+Chassis/Stack Mac Address : 001e.f6f8.4b00 - Local Mac Address
+Mac persistency wait time: Indefinite
+Local Redundancy Port Type: Twisted Pair
+                                             H/W   Current
+Chassis#   Role    Mac Address     Priority Version  State                 IP
+-------------------------------------------------------------------------------------
+*1       Active   001e.f6f8.4b00     2      V02     Ready                169.254.10.11
+ 2       Standby  001e.f6f8.4c00     1      V02     Ready                169.254.10.12

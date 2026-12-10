@@ -1,0 +1,10 @@
+IP Interface Status for VRF "default"(1)
+Interface            IP Address      Interface Status
+Vlan100              10.100.0.3      protocol-up/link-up/admin-up       
+Vlan101              10.101.0.3      protocol-up/link-up/admin-up       
+Lo0                  10.0.255.32     protocol-up/link-up/admin-up       
+Eth1/53              10.255.5.2      protocol-up/link-up/admin-up       
+
+IP Interface Status for VRF "management"(2)
+Interface            IP Address      Interface Status
+mgmt0                10.0.0.32       protocol-up/link-up/admin-up       

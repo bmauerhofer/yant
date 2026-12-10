@@ -1,0 +1,2 @@
+Protocol  Address          Age (min)  Hardware Addr   Type   Interface
+Internet  10.95.0.10              3   2c6b.f500.0950  ARPA   Vlan950

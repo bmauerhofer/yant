@@ -1,0 +1,149 @@
+# YANT – inventory. Copy to inventory.yaml and adapt.
+
+# Discovery seeds (management IPs). One core switch is usually enough.
+seeds:
+  - 10.0.0.2
+
+# Only neighbors in these networks are polled (prevents the scan from running into the WAN).
+# Leave empty = no restriction. Networks, ranges and single IPs; a leading '!' excludes.
+scope:
+  - 10.0.0.0/16
+  # - 10.20.0.1-35              # range in the last octet
+  # - 10.30.0.1-10.30.1.254     # range with two full addresses
+  # - 10.40.0.5                 # single IP
+  # - "!10.0.99.0/24"           # exclusion (quotes needed in YAML)
+
+# Management networks: if a device has several IPs (on routed links CDP often reports the transit network),
+# an address from these networks is used for the login first.
+# Otherwise the order is: fixed entry under devices > management network > CDP management address > as reported.
+# If an IP does not answer (timeout/refused), the next one is tried – not on wrong credentials.
+mgmt_networks:
+  - 10.0.0.0/24
+
+# Parallel SSH sessions during the scan. The limit is usually set by the TACACS+/RADIUS server, not the switch.
+# Also in the scan dialog under Scope and limits > Scan speed (1–32); a higher value only here.
+workers: 8
+# Quickly test port 22 before every login (seconds). Unreachable devices then cost only this time
+# instead of the full SSH timeout. 0 = off.
+probe_timeout: 3
+# Stop the scan when this many logins in a row fail with wrong credentials (protects against an account lockout).
+# 0 = off. Before every scan the credentials are also tested on the first seed.
+auth_fail_limit: 3
+# ... after the first successful login with this user name (password known to be right): stop only after this many
+# rejections in a row – they usually mean "other credentials on this device". 0 = off.
+auth_fail_limit_known: 15
+# Level from the scan dialog (Scope and limits > Login protection): strict (3 / 3), normal (3 / 15) or off (0 / 0).
+# Overrides the two numbers above where they differ from the level.
+# login_protection: normal
+# Do not log in to these neighbours (host name patterns, * and ?). Drawn from CDP/LLDP only. Also in the scan
+# dialog under Scope and limits > Do not log in to. UCS fabric interconnects are never logged in to.
+# skip_hosts: ["*aruba*", "lab-*", "*ucs*"]
+# Netmiko session log per switch in data/logs/sessions/ (passwords are masked). false = off
+session_logs: true
+
+# read_routing: true          # read routing tables for the Routing view (scan takes longer)
+# routing_limit: 5000         # more routes on a device: only the summary is kept
+# keep_sessions: true         # keep SSH sessions open until the end of the scan (default)
+# max_depth: 4                # hop limit from the seeds (seed = 0); empty/missing = no limit
+timeout: 20
+# The Netmiko driver is chosen per device from the CDP/LLDP platform (Nexus -> cisco_nxos, otherwise cisco_ios);
+# a fixed driver for single devices can be set under 'devices' (device_type).
+crawl_capabilities: [Switch]  # neighbors with this CDP/LLDP capability are polled further
+
+# Credentials. Do NOT put the password here; use an environment variable or the prompt at start.
+# Several entries possible – the first one with a matching subnet wins, otherwise the one without 'subnets'.
+credentials:
+  - name: default
+    username: netadmin
+    password_env: SWITCHTOPO_PASSWORD   # optional; otherwise you are prompted at start
+    enable_env: SWITCHTOPO_ENABLE       # optional, only if show commands require enable
+  # - name: site-b
+  #   username: admin-b
+  #   password_env: PW_SITE_B
+  #   subnets: [10.20.0.0/16]
+
+# Optional: jumphost – all SSH sessions run through it (like ssh -J). Port forwarding must be allowed there.
+# The host key is checked against known_hosts / data/known_hosts; an unknown key must be confirmed once.
+# jumphost:
+#   host: jump.company.local          # or host:port
+#   username: ops
+#   key_file: ~/.ssh/id_ed25519       # optional; otherwise SSH agent / default keys or a password
+#   password_env: SWITCHTOPO_JUMP_PASSWORD
+
+# Optional: WLC (e.g. C9800) for the AP list – maps APs to the switch port even without CDP
+# wlc:
+#   host: wlc.company.local
+
+# Interface errors ("Errors" tab)
+# Growth since the previous scan counts; ports that are down only get notes. All values optional.
+errors:
+  crc_ppm_crit: 10            # CRC per 1 million received packets: critical (any CRC on an up port: warning)
+  crc_grow_crit: 10           # new CRC errors since the last scan: critical
+  drop_pct_warn_uplink: 0.1   # output drops since the last scan in % of the packets sent – link between devices
+  drop_pct_crit_uplink: 1
+  drop_pct_warn_edge: 2       # … port to end devices
+  drop_pct_crit_edge: 10
+  drop_min: 1000              # fewer new output drops: no finding
+  drop_pct_total_uplink: 1    # without a previous scan: uplink with this share of drops in total
+  input_err_ppm_warn: 100     # input errors without CRC per 1 million received packets
+  resets_grow_warn: 5         # new interface resets on an uplink since the last scan
+
+# Loops and loop protection: time reference of the log messages (age via the switch's "show clock")
+loops:
+  active_minutes: 15     # younger: active (red/orange in the diagram)
+  window_hours: 24       # younger: "recent" (pale badge with age); older: "resolved" (sidebar only)
+
+# Detection of APs, hubs and unmanaged switches without CDP/LLDP
+inference:
+  mac_threshold: 3      # from this many MACs on a port without a neighbor: suspect an unmanaged switch
+  random_share: 0.5     # share of random (locally administered) MACs from which a PoE device counts as AP
+
+# End devices (PCs, printers, cameras …) that report themselves via LLDP/CDP are left out of the plan, the analysis and
+# the exports – recognised by what they report (capability 'Station' or none, few MACs on the switch port), not by
+# their name. Servers and storage systems stay (layer "Servers / storage"). A device listed under 'devices:' is
+# always kept. The scan data is not changed, so switching the filter off shows them again.
+# endpoints:
+#   filter: true        # false: keep all end devices
+#   max_macs: 3         # at most this many MACs on the port (PC, docking station, a few VMs)
+#   arp: true           # read 'show ip arp' of the routing devices for the endpoint search (IP <-> MAC)
+
+# Tiers for the auto layout (regular expressions on the hostname)
+tiers:
+  core: "CORE|CSW"
+  distribution: "DIST|DSW"
+  access: "ACC|ASW"
+
+# Auto layout: access switches side by side below one distribution switch (pair) before a new row starts
+# layout_wrap: 6
+
+# Number of topology changes (within 24 h) from which a warning is raised
+tc_warn: 20
+
+# PoE dashboard: warning thresholds for the budget utilization per switch or stack member (percent)
+poe:
+  warn_pct: 80
+  crit_pct: 90
+
+# Manual additions: name/type for detected devices (e.g. firewall), force a tier
+devices:
+  - ip: 10.0.0.1
+    name: FW-01
+    type: firewall
+  # - hostname: SW-SERVERROOM
+  #   tier: distribution
+  # - hostname: CORE-SW1          # always log in via this IP
+  #   ip: 10.0.0.2
+  # - hostname: LEAF-7            # fixed Netmiko driver for this device
+  #   device_type: cisco_nxos
+
+# Export to Cisco CML
+cml:
+  title: YANT Import
+  switch_node_definition: iosvl2      # or cat9000v / ioll2-xe (name as in your CML installation)
+  firewall_node_definition: asav
+  router_node_definition: iosv        # for routers seen via CDP but not polled
+  nxos_node_definition: nxosv9000     # for Nexus switches (NX-OS startup configuration)
+  other_node_definition: unmanaged_switch
+  lab_version: "0.2.2"                # schema version of the lab file; adapt to your CML version if needed
+  mgmt_prefix: 24                     # if the mask of the management interface could not be determined
+  include_endpoints: false

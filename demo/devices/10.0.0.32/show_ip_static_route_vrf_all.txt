@@ -1,0 +1,13 @@
+Static-route for VRF "default"(1)
+IPv4 Unicast Static Routes:
+  Total Next-hops: 2
+  10.110.0.0/24, configured nh: 10.100.0.50/32%default Vlan100
+    rnh(installed in urib)
+  10.111.0.0/24, configured nh: 10.100.0.51/32%default  pref:200
+    rnh(not installed in urib)
+
+Static-route for VRF "management"(2)
+IPv4 Unicast Static Routes:
+  Total Next-hops: 1
+  0.0.0.0/0, configured nh: 10.0.0.1/32
+    rnh(installed in urib)

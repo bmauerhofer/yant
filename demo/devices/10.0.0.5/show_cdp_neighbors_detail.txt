@@ -1,0 +1,42 @@
+-------------------------
+Device ID: CORE-SW1.corp.local
+Entry address(es):
+  IP address: 10.0.0.2
+Platform: cisco C9500-16X,  Capabilities: Router Switch IGMP
+Interface: TenGigabitEthernet1/0/1,  Port ID (outgoing port): TenGigabitEthernet1/0/10
+Holdtime : 142 sec
+
+Version :
+Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2023 by Cisco Systems, Inc.
+
+advertisement version: 2
+VTP Management Domain: 'CORP'
+Native VLAN: 1
+Duplex: full
+Management address(es):
+  IP address: 10.0.0.2
+
+-------------------------
+Device ID: CORE-SW2.corp.local
+Entry address(es):
+  IP address: 10.0.0.3
+Platform: cisco C9500-16X,  Capabilities: Router Switch IGMP
+Interface: TenGigabitEthernet2/0/1,  Port ID (outgoing port): TenGigabitEthernet1/0/10
+Holdtime : 142 sec
+
+Version :
+Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2023 by Cisco Systems, Inc.
+
+advertisement version: 2
+VTP Management Domain: 'CORP'
+Native VLAN: 1
+Duplex: full
+Management address(es):
+  IP address: 10.0.0.3
+
+
+Total cdp entries displayed : 2

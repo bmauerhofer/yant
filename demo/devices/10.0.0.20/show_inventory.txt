@@ -1,0 +1,5 @@
+NAME: "Chassis 1", DESCR: "Cisco C9800-40 Wireless Controller"
+PID: C9800-40-K9       , VID: V02  , SN: TTM2401A0W1
+
+NAME: "Chassis 2", DESCR: "Cisco C9800-40 Wireless Controller"
+PID: C9800-40-K9       , VID: V02  , SN: TTM2401B3K7

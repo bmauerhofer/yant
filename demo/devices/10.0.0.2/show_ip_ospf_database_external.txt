@@ -1,0 +1,379 @@
+            OSPF Router with ID (10.0.0.2) (Process ID 1)
+
+                Type-5 AS External Link States
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 0.0.0.0 (External Network Number )
+  Advertising Router: 10.0.0.2
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /0
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 1
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 0.0.0.0 (External Network Number )
+  Advertising Router: 10.0.0.3
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /0
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 1
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.0.0.0 (External Network Number )
+  Advertising Router: 10.0.0.2
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /24
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.0.0.0 (External Network Number )
+  Advertising Router: 10.0.0.3
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /24
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.1.10.0 (External Network Number )
+  Advertising Router: 10.0.0.2
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /24
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.1.10.0 (External Network Number )
+  Advertising Router: 10.0.0.3
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /24
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.1.11.0 (External Network Number )
+  Advertising Router: 10.0.0.2
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /24
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.1.11.0 (External Network Number )
+  Advertising Router: 10.0.0.3
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /24
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.1.20.0 (External Network Number )
+  Advertising Router: 10.0.0.2
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /24
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.1.20.0 (External Network Number )
+  Advertising Router: 10.0.0.3
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /24
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.1.35.0 (External Network Number )
+  Advertising Router: 10.0.0.2
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /24
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.1.35.0 (External Network Number )
+  Advertising Router: 10.0.0.3
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /24
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.1.36.0 (External Network Number )
+  Advertising Router: 10.0.0.2
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /24
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.1.36.0 (External Network Number )
+  Advertising Router: 10.0.0.3
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /24
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.1.50.0 (External Network Number )
+  Advertising Router: 10.0.0.2
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /24
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.1.50.0 (External Network Number )
+  Advertising Router: 10.0.0.3
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /24
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.255.3.0 (External Network Number )
+  Advertising Router: 10.0.0.2
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /30
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.255.3.0 (External Network Number )
+  Advertising Router: 10.0.0.3
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /30
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.30.0.0 (External Network Number )
+  Advertising Router: 10.0.0.2
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /16
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 172.20.0.0 (External Network Number )
+  Advertising Router: 10.0.0.2
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /16
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 1
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 172.21.0.0 (External Network Number )
+  Advertising Router: 10.0.0.2
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /16
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 1
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.100.0.0 (External Network Number )
+  Advertising Router: 10.0.255.31
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /24
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.100.0.0 (External Network Number )
+  Advertising Router: 10.0.255.32
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /24
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.101.0.0 (External Network Number )
+  Advertising Router: 10.0.255.31
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /24
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+
+  LS age: 1123
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: AS External Link
+  Link State ID: 10.101.0.0 (External Network Number )
+  Advertising Router: 10.0.255.32
+  LS Seq Number: 80000012
+  Checksum: 0x4F1A
+  Length: 36
+  Network Mask: /24
+        Metric Type: 2 (Larger than any link state path)
+        MTID: 0
+        Metric: 20
+        Forward Address: 0.0.0.0
+        External Route Tag: 0
+

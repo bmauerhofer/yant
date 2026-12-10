@@ -1,0 +1,5 @@
+IP Route Table for VRF "default"
+'*' denotes best ucast next-hop
+
+0.0.0.0/0, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/1], 17w1d, ospf-1, type-2

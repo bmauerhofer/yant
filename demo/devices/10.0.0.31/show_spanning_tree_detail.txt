@@ -1,0 +1,88 @@
+ VLAN0100 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 4096, sysid 100, address 00de.fb31.0001
+  Configured hello time 2, max age 20, forward delay 15
+  We are the root of the spanning tree
+  Topology change flag not set, detected flag not set
+  Number of topology changes 4 last change occurred 312:10:05 ago
+          from port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15
+  Timers: hello 0, topology change 0, notification 0
+
+ Port 4096 (port-channel1, vPC Peer-link) of VLAN0100 is designated forwarding
+   Port path cost 1, Port priority 128, Port Identifier 128.4096
+   Designated root has priority 4196, address 00de.fb31.0001
+   Designated bridge has priority 4196, address 00de.fb31.0001
+   Designated port id is 128.4096, designated path cost 0
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   The port type is network by default
+   Link type is point-to-point by default
+   BPDU: sent 345678, received 0
+
+ Port 4105 (port-channel10, vPC) of VLAN0100 is designated forwarding
+   Port path cost 1, Port priority 128, Port Identifier 128.4105
+   Designated root has priority 4196, address 00de.fb31.0001
+   Designated bridge has priority 4196, address 00de.fb31.0001
+   Designated port id is 128.4105, designated path cost 0
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   The port type is edge trunk
+   Link type is point-to-point by default
+   BPDU: sent 345678, received 0
+
+ Port 4106 (port-channel11, vPC) of VLAN0100 is designated forwarding
+   Port path cost 1, Port priority 128, Port Identifier 128.4106
+   Designated root has priority 4196, address 00de.fb31.0001
+   Designated bridge has priority 4196, address 00de.fb31.0001
+   Designated port id is 128.4106, designated path cost 0
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   The port type is edge trunk
+   Link type is point-to-point by default
+   BPDU: sent 345678, received 0
+
+ VLAN0101 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 4096, sysid 101, address 00de.fb31.0001
+  Configured hello time 2, max age 20, forward delay 15
+  We are the root of the spanning tree
+  Topology change flag not set, detected flag not set
+  Number of topology changes 4 last change occurred 312:10:05 ago
+          from port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15
+  Timers: hello 0, topology change 0, notification 0
+
+ Port 4096 (port-channel1, vPC Peer-link) of VLAN0101 is designated forwarding
+   Port path cost 1, Port priority 128, Port Identifier 128.4096
+   Designated root has priority 4197, address 00de.fb31.0001
+   Designated bridge has priority 4197, address 00de.fb31.0001
+   Designated port id is 128.4096, designated path cost 0
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   The port type is network by default
+   Link type is point-to-point by default
+   BPDU: sent 345678, received 0
+
+ Port 4105 (port-channel10, vPC) of VLAN0101 is designated forwarding
+   Port path cost 1, Port priority 128, Port Identifier 128.4105
+   Designated root has priority 4197, address 00de.fb31.0001
+   Designated bridge has priority 4197, address 00de.fb31.0001
+   Designated port id is 128.4105, designated path cost 0
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   The port type is edge trunk
+   Link type is point-to-point by default
+   BPDU: sent 345678, received 0
+
+ Port 4106 (port-channel11, vPC) of VLAN0101 is designated forwarding
+   Port path cost 1, Port priority 128, Port Identifier 128.4106
+   Designated root has priority 4197, address 00de.fb31.0001
+   Designated bridge has priority 4197, address 00de.fb31.0001
+   Designated port id is 128.4106, designated path cost 0
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   The port type is edge trunk
+   Link type is point-to-point by default
+   BPDU: sent 345678, received 0
+

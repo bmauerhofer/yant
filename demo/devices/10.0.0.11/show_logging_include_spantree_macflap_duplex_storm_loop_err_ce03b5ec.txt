@@ -1,0 +1,2 @@
+Nov 24 04:14:02.112 CET: %SW_MATM-4-MACFLAP_NOTIF: Host 3c52.8201.0003 in vlan 10 is flapping between port Gi1/0/40 and port Gi1/0/41
+Nov 24 04:31:02.112 CET: %SW_MATM-4-MACFLAP_NOTIF: Host 3c52.8201.0003 in vlan 10 is flapping between port Gi1/0/40 and port Gi1/0/41

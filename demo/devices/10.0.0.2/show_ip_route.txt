@@ -1,0 +1,44 @@
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route, H - NHRP, l - LISP
+       a - application route
+       + - replicated route, % - next hop override, p - overrides from PfR
+
+Gateway of last resort is 10.0.0.1 to network 0.0.0.0
+
+S*       0.0.0.0/0 [1/0] via 10.0.0.1
+      10.0.0.0/8 is variably subnetted, 25 subnets, 5 masks
+S        10.0.0.0/8 is directly connected, Null0
+C        10.0.0.0/24 is directly connected, Vlan69
+O        10.0.255.31/32 [110/2] via 10.255.4.2, 3d01h, TenGigabitEthernet1/0/5
+O        10.0.255.32/32 [110/3] via 10.255.9.2, 3d01h, Vlan900
+C        10.1.10.0/24 is directly connected, Vlan10
+C        10.1.11.0/24 is directly connected, Vlan11
+C        10.1.20.0/24 is directly connected, Vlan20
+C        10.1.35.0/24 is directly connected, Vlan35
+C        10.1.36.0/24 is directly connected, Vlan36
+C        10.1.50.0/24 is directly connected, Vlan50
+C        10.1.99.0/24 is directly connected, Vlan99
+D EX     10.30.0.0/16 [170/3072] via 10.255.3.2, 3d01h, TenGigabitEthernet1/0/22
+S        10.88.0.0/16 [1/0] via 10.255.9.2
+C        10.95.0.0/24 is directly connected, Vlan950
+O        10.96.0.0/22 [110/2] via 10.95.0.10, 3d01h, Vlan950
+O        10.99.0.0/16 [110/1002] via 10.255.9.2, 3d01h, Vlan900
+O E2     10.100.0.0/24 [110/20] via 10.255.4.2, 3d01h, TenGigabitEthernet1/0/5
+O E2     10.101.0.0/24 [110/20] via 10.255.4.2, 3d01h, TenGigabitEthernet1/0/5
+O        10.255.0.1/32 [110/2] via 10.255.1.2, 3d01h, TenGigabitEthernet1/0/23
+C        10.255.1.0/30 is directly connected, TenGigabitEthernet1/0/23
+O        10.255.2.0/30 [110/2] via 10.255.1.2, 3d01h, TenGigabitEthernet1/0/23
+                       [110/2] via 10.255.9.2, 3d01h, Vlan900
+C        10.255.3.0/30 is directly connected, TenGigabitEthernet1/0/22
+C        10.255.4.0/30 is directly connected, TenGigabitEthernet1/0/5
+O        10.255.5.0/30 [110/2] via 10.255.9.2, 3d01h, Vlan900
+C        10.255.9.0/29 is directly connected, Vlan900
+O        172.16.10.0/30 [110/1001] via 10.255.9.2, 3d01h, Vlan900
+B        172.20.0.0/16 [20/0] via 10.255.1.2, 3d01h
+B        172.21.0.0/16 [20/0] via 10.255.1.2, 3d01h
+O        192.168.200.0/24 [110/2] via 10.255.1.2, 3d01h, TenGigabitEthernet1/0/23

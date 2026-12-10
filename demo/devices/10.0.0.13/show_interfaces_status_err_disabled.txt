@@ -1,0 +1,2 @@
+Port         Name               Status       Reason               Err-disabled Vlans
+Gi1/0/30     Meeting Room 2     err-disabled bpduguard

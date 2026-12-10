@@ -1,0 +1,7 @@
+IP Route Table for VRF "default"
+Total number of routes: 28
+Total number of paths:  28
+
+IP Route Table for VRF "management"
+Total number of routes: 2
+Total number of paths:  2

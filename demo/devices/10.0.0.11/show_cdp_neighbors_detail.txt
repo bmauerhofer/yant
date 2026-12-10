@@ -1,0 +1,104 @@
+-------------------------
+Device ID: CORE-SW1.corp.local
+Entry address(es):
+  IP address: 10.0.0.2
+Platform: cisco C9500-16X,  Capabilities: Router Switch IGMP
+Interface: TenGigabitEthernet1/1/1,  Port ID (outgoing port): TenGigabitEthernet1/0/1
+Holdtime : 142 sec
+
+Version :
+Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2023 by Cisco Systems, Inc.
+
+advertisement version: 2
+VTP Management Domain: 'CORP'
+Native VLAN: 1
+Duplex: full
+Management address(es):
+  IP address: 10.0.0.2
+
+-------------------------
+Device ID: CORE-SW2.corp.local
+Entry address(es):
+  IP address: 10.0.0.3
+Platform: cisco C9500-16X,  Capabilities: Router Switch IGMP
+Interface: TenGigabitEthernet1/1/2,  Port ID (outgoing port): TenGigabitEthernet1/0/1
+Holdtime : 142 sec
+
+Version :
+Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2023 by Cisco Systems, Inc.
+
+advertisement version: 2
+VTP Management Domain: 'CORP'
+Native VLAN: 1
+Duplex: full
+Management address(es):
+  IP address: 10.0.0.3
+
+-------------------------
+Device ID: ACC-SW5
+Entry address(es): 
+  IP address: 10.0.0.15
+Platform: cisco WS-C2960X-24PS-L,  Capabilities: Switch IGMP 
+Interface: GigabitEthernet1/0/48,  Port ID (outgoing port): GigabitEthernet1/0/25
+Holdtime : 133 sec
+
+Version :
+Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(7)E8, RELEASE SOFTWARE (fc1)
+
+advertisement version: 2
+Native VLAN: 1
+Duplex: full
+Management address(es): 
+  IP address: 10.0.0.15
+
+-------------------------
+Device ID: ACC-SW1.corp.local
+Entry address(es):
+  IP address: 10.0.0.11
+Platform: cisco C9300-48P,  Capabilities: Router Switch IGMP
+Interface: GigabitEthernet1/0/23,  Port ID (outgoing port): GigabitEthernet1/0/24
+Holdtime : 151 sec
+
+advertisement version: 2
+Native VLAN: 10
+Duplex: full
+Management address(es):
+  IP address: 10.0.0.11
+
+-------------------------
+Device ID: ACC-SW1.corp.local
+Entry address(es):
+  IP address: 10.0.0.11
+Platform: cisco C9300-48P,  Capabilities: Router Switch IGMP
+Interface: GigabitEthernet1/0/24,  Port ID (outgoing port): GigabitEthernet1/0/23
+Holdtime : 151 sec
+
+advertisement version: 2
+Native VLAN: 10
+Duplex: full
+Management address(es):
+  IP address: 10.0.0.11
+
+-------------------------
+Device ID: AP-OG1-01
+Entry address(es):
+  IP address: 10.0.20.50
+Platform: cisco C9120AXI-E,  Capabilities: Router Trans-Bridge
+Interface: GigabitEthernet1/0/5,  Port ID (outgoing port): GigabitEthernet0
+Holdtime : 170 sec
+
+Version :
+Cisco AP Software, ap1g7-k9w8 Version: 17.9.4.27
+
+advertisement version: 2
+Duplex: full
+Power drawn: 25.500 Watts
+Management address(es):
+  IP address: 10.0.20.50
+
+
+Total cdp entries displayed : 6

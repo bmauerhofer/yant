@@ -1,0 +1,11 @@
+IP Route Table for VRF "default"
+'*' denotes best ucast next-hop
+
+10.110.0.0/24, ubest/mbest: 1/0
+    *via 10.100.0.50, Vlan100, [1/0], 9w2d, static
+
+IP Route Table for VRF "management"
+'*' denotes best ucast next-hop
+
+0.0.0.0/0, ubest/mbest: 1/0
+    *via 10.0.0.1, [1/0], 17w1d, static

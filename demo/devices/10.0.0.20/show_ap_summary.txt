@@ -1,0 +1,9 @@
+Number of APs: 2
+
+CC = Country Code
+RD = Regulatory Domain
+
+AP Name                          Slots AP Model             Ethernet MAC   Radio MAC      CC   RD   IP Address                                State        Location
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+AP-OG1-01                        2     C9120AXI-E           a0b4.3922.0101 a0b4.3922.ff00 AT   -E   10.0.20.50                                Registered   OG
+AP-EG-07                         2     C9120AXI-E           a0b4.3922.0701 a0b4.3922.ff00 AT   -E   10.0.20.57                                Registered   OG

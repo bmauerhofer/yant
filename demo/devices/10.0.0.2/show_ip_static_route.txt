@@ -1,0 +1,21 @@
+Codes: M - Manual static, A - AAA download, N - IP NAT, D - DHCP,
+       G - GPRS, V - Crypto VPN, C - CASA, P - Channel interface processor,
+       B - BootP, S - Service selection gateway
+       DN - Default Network, T - Tracking object
+       L - TL1, E - OER, I - iEdge
+       D1 - Dot1x Vlan Network, K - MWAM Route
+       PP - PPP default route, MR - MRIPv6, SS - SSLVPN
+       H - IPe Host, ID - IPe Domain Broadcast
+       U - User GPRS, TE - MPLS Traffic-eng, LI - LIIN
+       IR - ICMP Redirect, Vx - VXLAN static route
+       LT - Cellular LTE, Ev - L2EVPN static route
+Codes in []: A - active, N - non-active, B - BFD-tracked, D - Not Tracked, P - permanent, -T Default Track
+Codes in (): UP - up, DN - Down, AD-DN - Admin-Down, DL - Deleted
+
+Static local RIB for default
+
+M  0.0.0.0/0 [1/0] via 10.0.0.1 [A]
+M  0.0.0.0/0 [250/0] via 10.0.0.254 [N]
+M  10.0.0.0/8 [1/0] via Null0 [A]
+M  10.77.0.0/16 [1/0] via 10.1.77.1 [N]
+M  10.88.0.0/16 [1/0] via 10.255.9.2 [A]

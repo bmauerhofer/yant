@@ -1,0 +1,15 @@
+ Routing Process 1 with ID 10.0.255.31 VRF default
+ Routing Process Instance Number 1
+ Stateful High Availability enabled
+ Supports only single TOS(TOS0) routes
+ Supports opaque LSA
+ This router is an autonomous system boundary.
+ Redistributing External Routes from
+   direct route-map RM-DIRECT
+ Administrative distance 110
+ Reference Bandwidth is 40000 Mbps
+ Number of areas is 1, 1 normal, 0 stub, 0 nssa
+ Number of active areas is 1, 1 normal, 0 stub, 0 nssa
+   Area BACKBONE(0.0.0.0)
+        Area has existed for 17w1d
+        Interfaces in this area: 2 Active interfaces: 2
