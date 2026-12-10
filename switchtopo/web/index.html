@@ -14,6 +14,7 @@
   <button type="button" class="logo-btn" id="btn-about" title="About YANT" aria-haspopup="dialog" aria-expanded="false"
     aria-controls="about"><img class="logo" src="/static/yant.svg" alt="YANT – about"></button>
   <span class="brand"><b>YANT</b><small id="brand-ver"></small></span>
+  <button type="button" id="upd-badge" class="upd-badge" hidden></button>
   <div id="about" class="about-pop" role="dialog" aria-label="About YANT" hidden></div>
   <nav class="tabs" id="tabs">
     <button data-view="topo" class="on"><i data-ic="topo"></i>Topology<span class="nb" id="nb-topo" hidden></span></button>
@@ -49,6 +50,7 @@
 </header>
 
 <div id="pbar" class="pbar" hidden><i></i></div>
+<div id="updbar" class="updbar" hidden></div>
 <div id="groupbar" class="groupbar" hidden></div>
 
 <main class="main">
@@ -338,5 +340,6 @@
 <script src="/static/locate.js"></script>
 <script src="/static/archive.js"></script>
 <script src="/static/about.js"></script>
+<script src="/static/update.js"></script>
 </body>
 </html>
