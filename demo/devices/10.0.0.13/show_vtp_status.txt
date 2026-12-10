@@ -1,0 +1,29 @@
+VTP Version capable             : 1 to 3
+VTP version running             : 3
+VTP Domain Name                 : CORP
+VTP Pruning Mode                : Disabled
+VTP Traps Generation            : Disabled
+Device ID                       : a0b4.3911.0101
+
+Feature VLAN:
+--------------
+VTP Operating Mode                : Client
+Number of existing VLANs          : 40
+Number of existing extended VLANs : 0
+Maximum VLANs supported locally   : 4096
+Configuration Revision            : 21
+Primary ID                        : a0b4.3911.0201
+Primary Description               : CORE-SW1
+MD5 digest                        : 0x5E 0x11 0x2A 0x9C 0x03 0x77 0xB1 0x44
+                                    0x9A 0x40 0x12 0x6B 0xE0 0x2F 0x88 0x31
+
+
+Feature MST:
+--------------
+VTP Operating Mode                : Transparent
+
+
+Feature UNKNOWN:
+--------------
+VTP Operating Mode                : Transparent
+

@@ -1,0 +1,36 @@
+          Mac Address Table
+-------------------------------------------
+
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+ All    0100.0ccc.cccc    STATIC      CPU
+  10    f8bc.1202.0007    DYNAMIC     Gi1/0/7
+  69    a0b4.3922.0701    DYNAMIC     Gi1/0/15
+  20    aed4.d289.ffc5    DYNAMIC     Gi1/0/15
+  20    1e4e.6a0f.7575    DYNAMIC     Gi1/0/15
+  20    ea52.8abd.a0be    DYNAMIC     Gi1/0/15
+  20    ee52.c373.0075    DYNAMIC     Gi1/0/15
+  20    4e3f.90c6.1a85    DYNAMIC     Gi1/0/15
+  20    5ec3.74da.ba5a    DYNAMIC     Gi1/0/15
+  20    825c.528e.4765    DYNAMIC     Gi1/0/15
+  20    d240.76cf.d88a    DYNAMIC     Gi1/0/15
+  20    e653.c460.dc9d    DYNAMIC     Gi1/0/15
+  10    0004.7601.0030    DYNAMIC     Gi1/0/30
+  10    0060.b001.0031    DYNAMIC     Gi1/0/30
+  10    0000.e201.0032    DYNAMIC     Gi1/0/30
+  10    0004.7601.0033    DYNAMIC     Gi1/0/30
+  10    0050.5601.0000    DYNAMIC     Gi1/0/40
+  10    0050.5601.0001    DYNAMIC     Gi1/0/40
+  10    0050.5601.0002    DYNAMIC     Gi1/0/40
+  10    0050.5601.0003    DYNAMIC     Gi1/0/40
+  10    0050.5601.0004    DYNAMIC     Gi1/0/40
+  10    0050.5601.0005    DYNAMIC     Gi1/0/40
+  10    f8bc.12ff.0000    DYNAMIC     Te1/1/1
+  10    f8bc.12ff.0001    DYNAMIC     Te1/1/1
+  10    f8bc.12ff.0002    DYNAMIC     Te1/1/1
+  10    f8bc.12ff.0003    DYNAMIC     Te1/1/1
+  10    f8bc.12ff.0004    DYNAMIC     Te1/1/1
+  10    f8bc.12ff.0005    DYNAMIC     Te1/1/1
+  10    f8bc.12ff.0006    DYNAMIC     Te1/1/1
+  10    f8bc.12ff.0007    DYNAMIC     Te1/1/1
+Total Mac Addresses for this criterion: 30

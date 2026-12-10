@@ -1,0 +1,18 @@
+Port         Name               Status       Vlan       Duplex  Speed Type
+Te1/0/1                         connected    trunk        full    10G SFP-10GBase-SR
+Te1/0/2                         connected    trunk        full    10G SFP-10GBase-SR
+Te1/0/3                         connected    trunk        full    10G SFP-10GBase-SR
+Te1/0/4                         notconnect   1            auto   auto SFP-10GBase-SR
+Te1/0/5                         connected    routed       full    10G SFP-10GBase-SR
+Te1/0/6                         notconnect   1            auto   auto SFP-10GBase-SR
+Te1/0/7                         notconnect   1            auto   auto SFP-10GBase-SR
+Te1/0/8                         notconnect   1            auto   auto SFP-10GBase-SR
+Te1/0/9                         notconnect   1            auto   auto SFP-10GBase-SR
+Te1/0/10                        connected    trunk        full    10G SFP-10GBase-SR
+Te1/0/11                        notconnect   1            auto   auto SFP-10GBase-SR
+Te1/0/12                        notconnect   1            auto   auto SFP-10GBase-SR
+Te1/0/13                        notconnect   1            auto   auto SFP-10GBase-SR
+Te1/0/14                        notconnect   1            auto   auto SFP-10GBase-SR
+Te1/0/15                        connected    trunk        full    10G SFP-10GBase-SR
+Te1/0/16                        connected    trunk        full    10G SFP-10GBase-SR
+Po1                             connected    trunk      a-full  a-10G N/A

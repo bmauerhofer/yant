@@ -1,0 +1,463 @@
+Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-Total peers : 2
+* - selected for sync, + -  peer mode(active),
+- - peer mode(passive), = - polled in client mode
+    remote                                 local                                   st   poll   reach delay   vrf
+-
+*10.0.0.2                                  10.0.0.32                               2   64     377   0.00115 default
+=10.0.0.3                                  10.0.0.32                               2   64     377   0.00141 default

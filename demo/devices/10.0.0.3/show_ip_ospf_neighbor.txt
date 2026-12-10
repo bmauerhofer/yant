@@ -1,0 +1,6 @@
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+10.255.0.1        0   EXSTART/  -     00:00:32    10.255.2.2      TenGigabitEthernet1/0/23
+10.0.255.32       0   FULL/  -        00:00:36    10.255.5.2      TenGigabitEthernet1/0/5
+10.0.0.2          1   FULL/DR         00:00:35    10.255.9.1      Vlan900
+10.255.0.20       0   FULL/  -        00:00:31    172.16.10.2     Tunnel10

@@ -1,0 +1,4 @@
+netmiko>=4.3
+# Paramiko 5 dropped the SHA-1 SSH algorithms that older Cisco switches (2960/2960X, IOS 15.x) need
+paramiko>=3.4,<5
+pyyaml>=6.0

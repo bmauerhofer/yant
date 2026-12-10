@@ -1,0 +1,1840 @@
+ VLAN0001 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 1, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4097, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0001 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4097, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0001 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4097, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0001 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4097, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0001 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4097, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0001 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4097, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0010 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 10, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4106, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 47 last change occurred 00:02:14 ago
+          from TenGigabitEthernet1/0/2
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0010 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4106, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0010 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4106, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0010 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4106, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0010 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4106, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0010 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4106, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0011 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 11, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4107, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0011 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4107, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0011 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4107, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0011 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4107, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0011 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4107, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0011 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4107, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0012 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 12, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4108, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0012 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4108, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0012 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4108, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0012 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4108, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0012 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4108, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0012 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4108, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0013 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 13, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4109, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0013 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4109, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0013 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4109, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0013 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4109, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0013 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4109, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0013 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4109, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0014 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 14, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4110, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0014 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4110, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0014 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4110, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0014 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4110, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0014 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4110, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0014 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4110, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0015 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 15, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4111, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0015 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4111, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0015 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4111, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0015 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4111, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0015 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4111, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0015 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4111, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0016 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 16, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4112, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0016 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4112, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0016 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4112, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0016 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4112, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0016 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4112, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0016 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4112, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0017 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 17, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4113, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0017 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4113, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0017 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4113, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0017 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4113, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0017 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4113, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0017 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4113, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0018 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 18, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4114, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0018 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4114, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0018 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4114, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0018 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4114, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0018 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4114, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0018 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4114, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0019 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 19, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4115, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0019 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4115, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0019 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4115, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0019 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4115, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0019 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4115, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0019 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4115, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0020 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 20, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4116, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0020 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4116, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0020 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4116, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0020 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4116, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0020 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4116, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0020 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4116, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0021 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 21, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4117, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0021 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4117, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0021 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4117, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0021 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4117, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0021 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4117, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0021 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4117, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0022 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 22, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4118, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0022 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4118, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0022 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4118, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0022 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4118, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0022 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4118, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0022 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4118, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0023 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 23, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4119, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0023 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4119, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0023 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4119, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0023 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4119, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0023 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4119, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0023 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4119, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0024 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 24, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4120, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0024 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4120, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0024 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4120, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0024 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4120, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0024 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4120, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0024 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4120, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0025 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 25, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4121, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0025 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4121, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0025 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4121, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0025 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4121, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0025 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4121, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0025 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4121, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0026 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 26, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4122, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0026 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4122, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0026 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4122, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0026 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4122, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0026 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4122, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0026 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4122, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0027 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 27, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4123, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0027 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4123, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0027 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4123, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0027 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4123, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0027 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4123, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0027 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4123, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0028 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 28, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4124, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0028 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4124, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0028 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4124, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0028 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4124, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0028 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4124, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0028 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4124, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0029 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 29, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4125, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0029 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4125, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0029 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4125, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0029 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4125, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0029 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4125, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0029 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4125, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0030 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 30, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4126, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0030 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4126, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0030 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4126, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0030 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4126, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0030 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4126, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0030 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4126, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0031 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 31, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4127, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0031 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4127, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0031 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4127, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0031 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4127, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0031 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4127, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0031 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4127, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0032 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 32, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4128, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0032 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4128, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0032 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4128, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0032 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4128, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0032 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4128, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0032 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4128, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0033 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 33, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4129, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0033 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4129, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0033 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4129, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0033 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4129, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0033 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4129, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0033 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4129, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0034 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 34, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4130, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 3 last change occurred 3d04h ago
+          from Port-channel1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0034 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4130, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0034 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4130, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0034 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4130, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0034 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4130, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0034 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4130, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0035 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 4096, sysid 35, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  We are the root of the spanning tree
+  Topology change flag not set, detected flag not set
+  Number of topology changes 2 last change occurred 01:12:40 ago
+          from TenGigabitEthernet1/0/1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0035 is designated forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4131, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0035 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4131, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0035 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4131, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0035 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4131, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0035 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4131, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0036 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 4096, sysid 36, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  We are the root of the spanning tree
+  Topology change flag not set, detected flag not set
+  Number of topology changes 2 last change occurred 01:12:40 ago
+          from TenGigabitEthernet1/0/1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0036 is designated forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4132, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0036 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4132, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0036 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4132, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0036 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4132, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0036 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4132, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0037 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 4096, sysid 37, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  We are the root of the spanning tree
+  Topology change flag not set, detected flag not set
+  Number of topology changes 2 last change occurred 01:12:40 ago
+          from TenGigabitEthernet1/0/1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0037 is designated forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4133, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0037 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4133, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0037 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4133, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0037 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4133, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0037 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4133, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0038 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 4096, sysid 38, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  We are the root of the spanning tree
+  Topology change flag not set, detected flag not set
+  Number of topology changes 2 last change occurred 01:12:40 ago
+          from TenGigabitEthernet1/0/1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0038 is designated forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4134, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0038 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4134, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0038 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4134, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0038 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4134, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0038 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4134, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0039 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 4096, sysid 39, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  We are the root of the spanning tree
+  Topology change flag not set, detected flag not set
+  Number of topology changes 2 last change occurred 01:12:40 ago
+          from TenGigabitEthernet1/0/1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0039 is designated forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4135, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0039 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4135, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0039 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4135, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0039 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4135, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0039 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4135, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0040 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 4096, sysid 40, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  We are the root of the spanning tree
+  Topology change flag not set, detected flag not set
+  Number of topology changes 2 last change occurred 01:12:40 ago
+          from TenGigabitEthernet1/0/1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0040 is designated forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4136, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0040 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4136, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0040 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4136, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0040 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4136, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0040 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4136, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0041 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 4096, sysid 41, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  We are the root of the spanning tree
+  Topology change flag not set, detected flag not set
+  Number of topology changes 2 last change occurred 01:12:40 ago
+          from TenGigabitEthernet1/0/1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0041 is designated forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4137, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0041 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4137, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0041 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4137, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0041 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4137, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0041 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4137, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0042 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 4096, sysid 42, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  We are the root of the spanning tree
+  Topology change flag not set, detected flag not set
+  Number of topology changes 2 last change occurred 01:12:40 ago
+          from TenGigabitEthernet1/0/1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0042 is designated forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4138, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0042 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 4138, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0042 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 4138, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0042 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4138, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0042 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 4138, address a0b4.3911.0301
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0050 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 8192, sysid 50, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 4146, address a0b4.3911.0201
+  Root port is 2049 (Port-channel1), cost of root path 1
+  Topology change flag not set, detected flag not set
+  Number of topology changes 1873 last change occurred 00:00:02 ago
+          from TenGigabitEthernet1/0/2
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0050 is root forwarding 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 4146, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0050 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 4146, address a0b4.3911.0201
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ VLAN0069 is executing the rstp compatible Spanning Tree protocol
+  Bridge Identifier has priority 32768, sysid 69, address a0b4.3911.0301
+  Configured hello time 2, max age 20, forward delay 15, transmit hold-count 6
+  Current root has priority 32837, address a0b4.3911.0101
+  Root port is 5 (TenGigabitEthernet1/0/3), cost of root path 2
+  Topology change flag not set, detected flag not set
+  Number of topology changes 5 last change occurred 3d02h ago
+          from TenGigabitEthernet1/1/1
+  Times:  hold 1, topology change 35, notification 2
+          hello 2, max age 20, forward delay 15 
+  Timers: hello 0, topology change 0, notification 0, aging 300
+
+ Port 2049 (Port-channel1) of VLAN0069 is alternate blocking 
+   Port path cost 1, Port priority 128, Port Identifier 128.2049.
+   Designated root has priority 32837, address a0b4.3911.0101
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 2 (TenGigabitEthernet1/0/1) of VLAN0069 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.2.
+   Designated root has priority 32837, address a0b4.3911.0101
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 3 (TenGigabitEthernet1/0/10) of VLAN0069 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.3.
+   Designated root has priority 32837, address a0b4.3911.0101
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 4 (TenGigabitEthernet1/0/2) of VLAN0069 is designated forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.4.
+   Designated root has priority 32837, address a0b4.3911.0101
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+
+ Port 5 (TenGigabitEthernet1/0/3) of VLAN0069 is root forwarding 
+   Port path cost 2, Port priority 128, Port Identifier 128.5.
+   Designated root has priority 32837, address a0b4.3911.0101
+   Timers: message age 0, forward delay 0, hold 0
+   Number of transitions to forwarding state: 1
+   Link type is point-to-point by default
+   BPDU: sent 104882, received 12
+

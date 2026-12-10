@@ -1,0 +1,62 @@
+----------------------------------------
+Device ID:CORE-SW2.corp.local
+System Name: CORE-SW2
+
+Interface address(es):
+    IPv4 Address: 10.255.5.1
+Platform: cisco C9500-16X, Capabilities: Router Switch IGMP Filtering
+Interface: Ethernet1/53, Port ID (outgoing port): TenGigabitEthernet1/0/5
+Holdtime: 155 sec
+
+Version:
+Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)
+
+Advertisement Version: 2
+
+Native VLAN: 1
+Duplex: full
+
+Mgmt address(es):
+    IPv4 Address: 10.0.0.3
+----------------------------------------
+Device ID:DC-N9K-1(FDO23040N91)
+System Name: DC-N9K-1
+
+Interface address(es):
+    IPv4 Address: 10.0.0.31
+Platform: N9K-C93180YC-FX, Capabilities: Router Switch IGMP Filtering Supports-STP-Dispute
+Interface: Ethernet1/49, Port ID (outgoing port): Ethernet1/49
+Holdtime: 167 sec
+
+Version:
+Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)
+
+Advertisement Version: 2
+
+Native VLAN: 1
+Duplex: full
+
+Mgmt address(es):
+    IPv4 Address: 10.0.0.31
+----------------------------------------
+Device ID:DC-N9K-1(FDO23040N91)
+System Name: DC-N9K-1
+
+Interface address(es):
+    IPv4 Address: 10.0.0.31
+Platform: N9K-C93180YC-FX, Capabilities: Router Switch IGMP Filtering Supports-STP-Dispute
+Interface: Ethernet1/50, Port ID (outgoing port): Ethernet1/50
+Holdtime: 167 sec
+
+Version:
+Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)
+
+Advertisement Version: 2
+
+Native VLAN: 1
+Duplex: full
+
+Mgmt address(es):
+    IPv4 Address: 10.0.0.31
+
+Total entries displayed: 3

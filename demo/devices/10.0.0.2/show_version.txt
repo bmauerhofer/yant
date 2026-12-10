@@ -1,0 +1,24 @@
+Cisco IOS XE Software, Version 17.09.04a
+Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)
+Technical Support: http://www.cisco.com/techsupport
+
+ROM: IOS-XE ROMMON
+BOOTLDR: System Bootstrap, Version 17.9.1r, RELEASE SOFTWARE (P)
+
+CORE-SW1 uptime is 23 weeks, 4 days, 2 hours, 11 minutes
+Uptime for this control processor is 23 weeks, 4 days, 2 hours, 13 minutes
+System returned to ROM by Image Install
+System restarted at 03:12:44 CET Sat Jun 13 2026
+System image file is "flash:packages.conf"
+Last reload reason: Image Install
+
+cisco C9500-16X (X86) processor with 1331521K/6147K bytes of memory.
+Processor board ID FCW2231A0C1
+
+
+Switch Ports Model              SW Version        SW Image              Mode
+------ ----- -----              ----------        ----------            ----
+*    1 28    C9500-16X          17.09.04a         CAT9K_IOSXE           INSTALL
+
+Model Number                       : C9500-16X
+System Serial Number               : FCW2231A0C1

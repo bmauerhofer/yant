@@ -1,0 +1,6 @@
+Dual-Active-Detection Configuration:
+-------------------------------------
+Switch  Dad port                        Status
+------  ------------                    ------
+1       TenGigabitEthernet1/0/16        up
+2       TenGigabitEthernet2/0/16        up

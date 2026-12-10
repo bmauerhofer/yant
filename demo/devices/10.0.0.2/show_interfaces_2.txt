@@ -1,0 +1,112 @@
+TenGigabitEthernet1/0/1 is up, line protocol is up (connected)
+  Hardware is Ethernet, address is a0b4.39ff.0001 (bia a0b4.39ff.0001)
+  Full-duplex, 10Gb/s, link type is auto, media type is 10/100/1000BaseTX
+  Last clearing of "show interface" counters never
+  Input queue: 0/2000/0/0 (size/max/drops/flushes); Total output drops: 0
+  5 minute input rate 2400000 bits/sec, 266 packets/sec
+  5 minute output rate 3100000 bits/sec, 344 packets/sec
+     512345678 packets input, 358641974600 bytes, 0 no buffer
+     0 runts, 0 giants, 0 throttles
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     498765432 packets output, 349135802400 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+TenGigabitEthernet1/0/2 is up, line protocol is up (connected)
+  Hardware is Ethernet, address is a0b4.39ff.0001 (bia a0b4.39ff.0001)
+  Full-duplex, 10Gb/s, link type is auto, media type is 10/100/1000BaseTX
+  Last clearing of "show interface" counters never
+  Input queue: 0/2000/0/0 (size/max/drops/flushes); Total output drops: 0
+  5 minute input rate 2400000 bits/sec, 266 packets/sec
+  5 minute output rate 3100000 bits/sec, 344 packets/sec
+     1222222221 packets input, 855555554700 bytes, 0 no buffer
+     0 runts, 0 giants, 0 throttles
+     18646 input errors, 18646 CRC, 0 frame, 0 overrun, 0 ignored
+     498765432 packets output, 349135802400 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+TenGigabitEthernet1/0/3 is up, line protocol is up (connected)
+  Hardware is Ethernet, address is a0b4.39ff.0001 (bia a0b4.39ff.0001)
+  Full-duplex, 10Gb/s, link type is auto, media type is 10/100/1000BaseTX
+  Last clearing of "show interface" counters never
+  Input queue: 0/2000/0/0 (size/max/drops/flushes); Total output drops: 0
+  5 minute input rate 2400000 bits/sec, 266 packets/sec
+  5 minute output rate 3100000 bits/sec, 344 packets/sec
+     512345678 packets input, 358641974600 bytes, 0 no buffer
+     0 runts, 0 giants, 0 throttles
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     498765432 packets output, 349135802400 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+TenGigabitEthernet1/0/15 is up, line protocol is up (connected)
+  Hardware is Ethernet, address is a0b4.39ff.0001 (bia a0b4.39ff.0001)
+  Full-duplex, 10Gb/s, link type is auto, media type is 10/100/1000BaseTX
+  Last clearing of "show interface" counters never
+  Input queue: 0/2000/0/0 (size/max/drops/flushes); Total output drops: 0
+  5 minute input rate 3520000000 bits/sec, 391111 packets/sec
+  5 minute output rate 3110000000 bits/sec, 345555 packets/sec
+     512345678 packets input, 358641974600 bytes, 0 no buffer
+     0 runts, 0 giants, 0 throttles
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     498765432 packets output, 349135802400 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+TenGigabitEthernet1/0/16 is up, line protocol is up (connected)
+  Hardware is Ethernet, address is a0b4.39ff.0001 (bia a0b4.39ff.0001)
+  Full-duplex, 10Gb/s, link type is auto, media type is 10/100/1000BaseTX
+  Last clearing of "show interface" counters never
+  Input queue: 0/2000/0/0 (size/max/drops/flushes); Total output drops: 0
+  5 minute input rate 3480000000 bits/sec, 386666 packets/sec
+  5 minute output rate 3050000000 bits/sec, 338888 packets/sec
+     512345678 packets input, 358641974600 bytes, 0 no buffer
+     0 runts, 0 giants, 0 throttles
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     498765432 packets output, 349135802400 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+TenGigabitEthernet1/0/22 is up, line protocol is up (connected)
+  Hardware is Ethernet, address is a0b4.39ff.0001 (bia a0b4.39ff.0001)
+  Full-duplex, 10Gb/s, link type is auto, media type is 10/100/1000BaseTX
+  Last clearing of "show interface" counters never
+  Input queue: 0/2000/0/0 (size/max/drops/flushes); Total output drops: 0
+  5 minute input rate 310000000 bits/sec, 34444 packets/sec
+  5 minute output rate 280000000 bits/sec, 31111 packets/sec
+     512345678 packets input, 358641974600 bytes, 0 no buffer
+     0 runts, 0 giants, 0 throttles
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     498765432 packets output, 349135802400 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+TenGigabitEthernet1/0/10 is up, line protocol is up (connected)
+  Hardware is Ethernet, address is a0b4.39ff.0001 (bia a0b4.39ff.0001)
+  Full-duplex, 10Gb/s, link type is auto, media type is 10/100/1000BaseTX
+  Last clearing of "show interface" counters never
+  Input queue: 0/2000/0/0 (size/max/drops/flushes); Total output drops: 0
+  5 minute input rate 2710000000 bits/sec, 301111 packets/sec
+  5 minute output rate 3020000000 bits/sec, 335555 packets/sec
+     512345678 packets input, 358641974600 bytes, 0 no buffer
+     0 runts, 0 giants, 0 throttles
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     498765432 packets output, 349135802400 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+TenGigabitEthernet1/0/5 is up, line protocol is up (connected)
+  Hardware is Ethernet, address is a0b4.39ff.0001 (bia a0b4.39ff.0001)
+  Full-duplex, 10Gb/s, link type is auto, media type is 10/100/1000BaseTX
+  Last clearing of "show interface" counters never
+  Input queue: 0/2000/0/0 (size/max/drops/flushes); Total output drops: 0
+  5 minute input rate 4620000000 bits/sec, 513333 packets/sec
+  5 minute output rate 5210000000 bits/sec, 578888 packets/sec
+     512345678 packets input, 358641974600 bytes, 0 no buffer
+     0 runts, 0 giants, 0 throttles
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     498765432 packets output, 349135802400 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred

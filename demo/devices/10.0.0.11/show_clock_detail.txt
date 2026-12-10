@@ -1,0 +1,5 @@
+Load for five secs: 7%/0%; one minute: 4%; five minutes: 4%
+Time source is NTP, 08:05:12.331 CET Tue Nov 24 2026
+
+08:05:12.331 CET Tue Nov 24 2026
+Time source is NTP

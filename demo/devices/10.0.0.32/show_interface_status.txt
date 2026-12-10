@@ -1,0 +1,15 @@
+
+--------------------------------------------------------------------------------
+Port          Name               Status    Vlan      Duplex  Speed   Type
+--------------------------------------------------------------------------------
+mgmt0         --                 connected routed    full    1000    --
+Eth1/1        ESX-01             connected trunk     full    10G     10Gbase-SR
+Eth1/2        ESX-02             connected trunk     full    10G     10Gbase-SR
+Eth1/3        ESX-03             notconnec trunk     full    10G     10Gbase-SR
+Eth1/49       vPC peer-link      connected trunk     full    100G    QSFP-100G-SR4
+Eth1/50       vPC peer-link      connected trunk     full    100G    QSFP-100G-SR4
+Eth1/53       CORE-SW2 Te1/0/5   connected routed    full    10G     10Gbase-SR
+Po1           vPC peer-link      connected trunk     full    100G    --
+Po10          ESX-01             connected trunk     full    10G     --
+Po11          ESX-02             connected trunk     full    10G     --
+Po12          ESX-03             noOperMem trunk     full    10G     --

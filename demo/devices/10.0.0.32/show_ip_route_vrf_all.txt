@@ -1,0 +1,70 @@
+IP Route Table for VRF "default"
+'*' denotes best ucast next-hop
+'**' denotes best mcast next-hop
+'[x/y]' denotes [preference/metric]
+'%<string>' in via output denotes VRF <string>
+
+0.0.0.0/0, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/1], 17w1d, ospf-1, type-2
+10.0.0.0/24, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/20], 17w1d, ospf-1, type-2
+10.0.255.31/32, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/4], 17w1d, ospf-1, intra
+10.0.255.32/32, ubest/mbest: 1/0, attached
+    *via 10.0.255.32, Lo0, [0/0], 17w1d, direct
+10.1.10.0/24, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/20], 17w1d, ospf-1, type-2
+10.1.11.0/24, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/20], 17w1d, ospf-1, type-2
+10.1.20.0/24, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/20], 17w1d, ospf-1, type-2
+10.1.35.0/24, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/20], 17w1d, ospf-1, type-2
+10.1.36.0/24, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/20], 17w1d, ospf-1, type-2
+10.1.50.0/24, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/20], 17w1d, ospf-1, type-2
+10.30.0.0/16, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/20], 17w1d, ospf-1, type-2
+10.95.0.0/24, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/3], 17w1d, ospf-1, intra
+10.96.0.0/22, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/4], 17w1d, ospf-1, intra
+10.99.0.0/16, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/1002], 17w1d, ospf-1, intra
+10.100.0.0/24, ubest/mbest: 1/0, attached
+    *via 10.100.0.0, Vlan100, [0/0], 17w1d, direct
+10.101.0.0/24, ubest/mbest: 1/0, attached
+    *via 10.101.0.0, Vlan101, [0/0], 17w1d, direct
+10.255.0.1/32, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/4], 17w1d, ospf-1, intra
+10.255.1.0/30, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/3], 17w1d, ospf-1, intra
+10.255.2.0/30, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/2], 17w1d, ospf-1, intra
+10.255.3.0/30, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/20], 17w1d, ospf-1, type-2
+10.255.4.0/30, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/3], 17w1d, ospf-1, intra
+10.255.5.0/30, ubest/mbest: 1/0, attached
+    *via 10.255.5.0, Eth1/53, [0/0], 17w1d, direct
+10.255.5.2/32, ubest/mbest: 1/0, attached
+    *via 10.255.5.2, Eth1/53, [0/0], 17w1d, local
+10.255.9.0/29, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/2], 17w1d, ospf-1, intra
+172.16.10.0/30, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/1001], 17w1d, ospf-1, intra
+172.20.0.0/16, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/1], 17w1d, ospf-1, type-2
+172.21.0.0/16, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/1], 17w1d, ospf-1, type-2
+192.168.200.0/24, ubest/mbest: 1/0
+    *via 10.255.5.1, Eth1/53, [110/4], 17w1d, ospf-1, intra
+
+IP Route Table for VRF "management"
+'*' denotes best ucast next-hop
+
+0.0.0.0/0, ubest/mbest: 1/0
+    *via 10.0.0.1, [1/0], 17w1d, static
+10.0.0.0/24, ubest/mbest: 1/0, attached
+    *via 10.0.0.31, mgmt0, [0/0], 17w1d, direct

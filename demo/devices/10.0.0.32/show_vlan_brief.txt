@@ -1,0 +1,6 @@
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Eth1/4, Eth1/5, Eth1/6
+100  SRV-100                          active    Po1, Po10, Po11, Eth1/1, Eth1/2, Eth1/49, Eth1/50
+101  SRV-101                          active    Po1, Po10, Po11, Eth1/1, Eth1/2, Eth1/49, Eth1/50

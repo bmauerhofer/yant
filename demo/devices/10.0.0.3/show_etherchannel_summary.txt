@@ -1,0 +1,9 @@
+Flags:  D - down        P - bundled in port-channel
+        S - Layer2      U - in use
+
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+1      Po1(SU)         LACP        Te1/0/15(P)     Te1/0/16(P)

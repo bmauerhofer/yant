@@ -1,0 +1,59 @@
+!Command: show running-config
+!Running configuration last done at: Thu Nov 26 09:14:22 2026
+!Time: Sat Nov 28 07:12:01 2026
+
+version 9.3(8) Bios:version 07.69
+hostname DC-N9K-1
+vdc DC-N9K-1 id 1
+  limit-resource vlan minimum 16 maximum 4094
+
+feature tacacs+
+feature ospf
+feature interface-vlan
+feature hsrp
+feature lacp
+feature vpc
+
+username admin password 5 $5$KLMNOP$UD/0K8m2mYHjK4xGJ4i6m3bH0oGz7kq0tTqv0xGq3s7  role network-admin
+ip domain-lookup
+tacacs-server key 7 "Vwqn5Ybc"
+tacacs-server host 10.0.10.41 key 7 "Vwqn5Ybc"
+aaa group server tacacs+ ISE
+    server 10.0.10.41
+snmp-server user admin network-admin auth md5 0x1a2b3c4d5e6f708192a3b4c5d6e7f809 priv 0x1a2b3c4d5e6f708192a3b4c5d6e7f809 localizedkey
+snmp-server community Corp-RO-2024 group network-operator
+
+vlan 1,100-101
+vlan 100
+  name SERVER-100
+vlan 101
+  name SERVER-101
+
+vpc domain 10
+  role priority 4096
+  peer-keepalive destination 10.0.0.32 source 10.0.0.31 vrf management
+
+interface Vlan100
+  no shutdown
+  ip address 10.100.0.2/24
+  hsrp 100
+    authentication md5 key-string Hsrp-100
+    ip 10.100.0.1
+
+interface port-channel1
+  switchport mode trunk
+  vpc peer-link
+
+interface Ethernet1/53
+  no switchport
+  ip address 10.255.4.2/30
+  ip router ospf 1 area 0.0.0.0
+  ip ospf authentication-key 3 9125d59c18a9b015
+
+interface mgmt0
+  vrf member management
+  ip address 10.0.0.31/24
+line console
+line vty
+router ospf 1
+  router-id 10.0.255.31

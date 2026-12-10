@@ -1,0 +1,4 @@
+
+IP ARP Table
+Total number of entries: 0
+Address         Age       MAC Address     Interface       Flags

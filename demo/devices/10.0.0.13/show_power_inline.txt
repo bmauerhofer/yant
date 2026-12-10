@@ -1,0 +1,104 @@
+Module   Available     Used     Remaining
+          (Watts)     (Watts)    (Watts)
+------   ---------   --------   ---------
+1            437.0      243.4       193.6
+2            437.0       42.2       394.8
+Interface Admin  Oper       Power   Device              Class Max
+                            (Watts)
+--------- ------ ---------- ------- ------------------- ----- ----
+Gi1/0/1   auto   on         24.9    C9130AXI-E          4     30.0
+Gi1/0/2   auto   on         27.5    C9130AXI-E          4     30.0
+Gi1/0/3   auto   on         26.8    C9130AXI-E          4     30.0
+Gi1/0/4   auto   on         27.9    C9130AXI-E          4     30.0
+Gi1/0/5   auto   on         24.4    C9130AXI-E          4     30.0
+Gi1/0/6   auto   on         26.6    C9130AXI-E          4     30.0
+Gi1/0/7   auto   on         5.9     IP Phone 8865       2     30.0
+Gi1/0/8   auto   on         5.8     IP Phone 8865       2     30.0
+Gi1/0/9   auto   on         6.7     IP Phone 8865       2     30.0
+Gi1/0/10  auto   on         5.7     IP Phone 8865       2     30.0
+Gi1/0/11  auto   on         6.4     IP Phone 8865       2     30.0
+Gi1/0/12  auto   on         6.3     IP Phone 8865       2     30.0
+Gi1/0/13  auto   on         6.0     IP Phone 8865       2     30.0
+Gi1/0/14  auto   on         5.2     IP Phone 8865       2     30.0
+Gi1/0/15  auto   on         10.0    AXIS P3245-LVE      3     30.0
+Gi1/0/16  auto   on         9.6     AXIS P3245-LVE      3     30.0
+Gi1/0/17  auto   on         8.2     AXIS P3245-LVE      3     30.0
+Gi1/0/18  auto   on         9.5     AXIS P3245-LVE      3     30.0
+Gi1/0/19  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/20  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/21  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/22  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/23  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/24  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/25  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/26  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/27  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/28  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/29  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/30  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/31  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/32  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/33  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/34  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/35  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/36  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/37  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/38  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/39  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/40  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/41  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/42  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/43  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/44  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/45  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/46  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/47  auto   off        0.0     n/a                 n/a   30.0
+Gi1/0/48  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/1   auto   on         22.1    C9120AXI-E          4     30.0
+Gi2/0/2   auto   on         3.0     IP Phone 7841       1     30.0
+Gi2/0/3   auto   on         3.5     IP Phone 7841       1     30.0
+Gi2/0/4   auto   on         3.2     IP Phone 7841       1     30.0
+Gi2/0/5   auto   on         3.6     IP Phone 7841       1     30.0
+Gi2/0/6   auto   on         3.5     IP Phone 7841       1     30.0
+Gi2/0/7   auto   on         3.3     IP Phone 7841       1     30.0
+Gi2/0/8   auto   power-deny 0.0     Ieee PD             4     30.0
+Gi2/0/9   auto   faulty     0.0     Ieee PD             2     30.0
+Gi2/0/10  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/11  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/12  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/13  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/14  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/15  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/16  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/17  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/18  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/19  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/20  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/21  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/22  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/23  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/24  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/25  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/26  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/27  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/28  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/29  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/30  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/31  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/32  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/33  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/34  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/35  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/36  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/37  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/38  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/39  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/40  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/41  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/42  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/43  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/44  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/45  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/46  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/47  auto   off        0.0     n/a                 n/a   30.0
+Gi2/0/48  auto   off        0.0     n/a                 n/a   30.0

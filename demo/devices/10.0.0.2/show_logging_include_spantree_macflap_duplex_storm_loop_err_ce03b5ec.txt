@@ -1,0 +1,4 @@
+Nov 24 07:58:11.218 CET: %SW_MATM-4-MACFLAP_NOTIF: Host 0050.56aa.0000 in vlan 50 is flapping between port Te1/0/2 and port Po1
+Nov 24 07:58:13.218 CET: %SW_MATM-4-MACFLAP_NOTIF: Host 0050.56aa.0001 in vlan 50 is flapping between port Te1/0/2 and port Po1
+Nov 24 07:59:02.218 CET: %SW_MATM-4-MACFLAP_NOTIF: Host 0050.56aa.0002 in vlan 50 is flapping between port Te1/0/2 and port Po1
+Nov 19 06:31:02.112 CET: %SPANTREE-5-ROOTCHANGE: Root Changed for vlan 69: New Root Port is TenGigabitEthernet1/0/3. New Root Mac Address is a0b4.3911.0101

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YANT</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" type="image/svg+xml" href="/static/yant.svg">
+<link rel="icon" type="image/png" href="/static/yant.png">
+<link rel="apple-touch-icon" href="/static/yant.png">
+</head>
+<body>
+<header class="toolbar">
+  <button type="button" class="logo-btn" id="btn-about" title="About YANT" aria-haspopup="dialog" aria-expanded="false"
+    aria-controls="about"><img class="logo" src="/static/yant.svg" alt="YANT – about"></button>
+  <span class="brand"><b>YANT</b><small id="brand-ver"></small></span>
+  <div id="about" class="about-pop" role="dialog" aria-label="About YANT" hidden></div>
+  <nav class="tabs" id="tabs">
+    <button data-view="topo" class="on"><i data-ic="topo"></i>Topology<span class="nb" id="nb-topo" hidden></span></button>
+    <button data-view="stp"><i data-ic="stp"></i>STP<span class="nb" id="nb-stp" hidden></span></button>
+    <button data-view="vtp"><i data-ic="vtp"></i>VTP<span class="nb" id="nb-vtp" hidden></span></button>
+    <button data-view="ntp"><i data-ic="ntp"></i>NTP-Sync<span class="nb" id="nb-ntp" hidden></span></button>
+    <button data-view="poe"><i data-ic="poe"></i>PoE<span class="nb" id="nb-poe" hidden></span></button>
+    <button data-view="routing"><i data-ic="route"></i>Routing<span class="nb" id="nb-routing" hidden></span></button>
+    <button data-view="errors"><i data-ic="err"></i>Interface Errors<span class="nb" id="nb-errors" hidden></span></button>
+    <button data-view="vlans"><i data-ic="vlan"></i>VLANs<span class="nb" id="nb-vlans" hidden></span></button>
+    <button data-view="uplinks"><i data-ic="load"></i>Uplinks<span class="nb" id="nb-uplinks" hidden></span></button>
+    <button data-view="inventory"><i data-ic="list"></i>Inventory<span class="nb" id="nb-inventory" hidden></span></button>
+  </nav>
+  <span class="grow"></span>
+  <div class="search" id="search">
+    <i data-ic="search"></i>
+    <input id="q" type="search" placeholder="Search device, IP, MAC or port …" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+    <div class="results" id="q-res" hidden></div>
+  </div>
+  <div class="menu-wrap">
+    <button id="btn-export" class="ghost" title="Export: draw.io, report, running configs"><i data-ic="dl"></i><span class="bx">Export</span><i data-ic="chev"></i></button>
+    <div class="menu" id="menu-export" hidden>
+      <button id="btn-report"><b>Report</b><small>Findings by view, by device or as an action list – print or PDF</small></button>
+      <button id="btn-drawio"><b>draw.io</b><small>The current view, as shown on the screen</small></button>
+      <button id="btn-cml" disabled title="Coming soon"><b>Cisco CML <span class="soon">coming soon</span></b><small>Lab YAML with startup configuration</small></button>
+      <button id="btn-eplist"><b>Endpoint list</b><small>All end devices with MAC, IP, vendor, switch port and VLAN (Excel)</small></button>
+      <button id="btn-cfg"><b>Running configs</b><small>show running-config of one, several or all devices (ZIP)</small></button>
+    </div>
+  </div>
+  <button id="btn-archive" class="ghost" title="Archive the current network map and start over, or restore an archive"><i data-ic="arch"></i><span class="bx">Archive</span></button>
+  <button id="btn-scan" class="primary"><i data-ic="scan"></i>Scan</button>
+</header>
+
+<div id="pbar" class="pbar" hidden><i></i></div>
+<div id="groupbar" class="groupbar" hidden></div>
+
+<main class="main">
+  <section class="canvas-wrap">
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="grid-s" width="10" height="10" patternUnits="userSpaceOnUse">
+          <path d="M10 0H0V10" fill="none" stroke="#efefef" stroke-width="1"/>
+        </pattern>
+        <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+          <rect width="50" height="50" fill="url(#grid-s)"/>
+          <path d="M50 0H0V50" fill="none" stroke="#e2e2e2" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect id="bg" width="100%" height="100%" fill="url(#grid)"/>
+      <g id="viewport"><g id="areas"></g><g id="links"></g><g id="nodes"></g><g id="badges"></g><g id="areatitles"></g></g>
+    </svg>
+    <div id="empty" class="empty" hidden></div>
+    <div id="tip" class="tip" hidden></div>
+    <div id="dash" class="dash" hidden></div>
+    <div class="float layers" id="layers">
+      <button class="hd" id="layers-hd" title="Expand/collapse layers"><i data-ic="layers"></i>Layers<span class="nb gray" id="layers-cnt"></span><span class="grow"></span><i data-ic="chev" class="chev"></i></button>
+      <div class="body">
+        <label class="row" title="Show interface names on the links"><span class="key"><span class="k-port">Gi</span></span><span class="lbl">Interface names</span><input type="checkbox" id="chk-ports" checked><span class="sw2"></span></label>
+        <label class="row" title="Highlight Layer 3 links and show the routing protocol"><span class="key"><span class="k-line" style="background:#7F77DD"></span></span><span class="lbl">L3/Routing <span class="nb blue" id="cnt-l3"></span></span><input type="checkbox" id="chk-l3" checked><span class="sw2"></span></label>
+        <label class="row" title="HSRP/VRRP/GLBP: Active/Standby per switch and checks (STP root ≠ Active, two Active, no Standby …)"><span class="key"><span class="k-fhrp">A/S</span></span><span class="lbl">First hop redundancy <span class="nb gray" id="cnt-fhrp"></span></span><input type="checkbox" id="chk-fhrp" checked><span class="sw2"></span></label>
+        <div class="sep"></div>
+        <label class="row" title="Show access points (CDP/LLDP, WLC, PoE)"><span class="key"><span class="k-ap"></span></span><span class="lbl">Access Points <span class="nb gray" id="cnt-aps"></span></span><input type="checkbox" id="chk-aps"><span class="sw2"></span></label>
+        <label class="row" title="Hubs, unmanaged switches and switches without CDP/LLDP, detected via MAC address table, duplex and STP"><span class="key"><span class="k-inf"></span></span><span class="lbl">Inferred devices <span class="nb gray" id="cnt-inf"></span></span><input type="checkbox" id="chk-inferred" checked><span class="sw2"></span></label>
+        <label class="row" title="IP phones seen via CDP/LLDP"><span class="key"><span class="k-phone"></span></span><span class="lbl">IP phones <span class="nb gray" id="cnt-phones"></span></span><input type="checkbox" id="chk-phones"><span class="sw2"></span></label>
+        <label class="row" title="Servers and storage systems seen via CDP/LLDP (NetApp, ProLiant, PowerEdge, server network cards, CDP 'Host')"><span class="key"><span class="k-srv"></span></span><span class="lbl">Servers / storage <span class="nb gray" id="cnt-srv"></span></span><input type="checkbox" id="chk-servers"><span class="sw2"></span></label>
+        <label class="row" title="Devices of unknown type seen via CDP/LLDP that are not plain end devices (e.g. seen on many ports). PCs, printers, cameras … are left out of the plan entirely"><span class="key"><span class="k-dev"></span></span><span class="lbl">Other devices <span class="nb gray" id="cnt-dev"></span></span><input type="checkbox" id="chk-endpoints"><span class="sw2"></span></label>
+        <div class="lk-note" id="lk-ep-note" hidden></div>
+        <label class="row" title="Confirmed loops (red): MAC flapping, ring without a blocked port"><span class="key"><span class="k-line" style="background:#E24B4A"></span></span><span class="lbl">Loops <span class="nb red" id="cnt-loops"></span></span><input type="checkbox" id="chk-loops" checked><span class="sw2"></span></label>
+        <label class="row" title="Potential loops: loop protection triggered (orange), many topology changes / high CPU utilization (yellow)"><span class="key"><span class="k-line" style="background:#EF9F27"></span></span><span class="lbl">Suspected loops <span class="nb amb" id="cnt-pot"></span></span><input type="checkbox" id="chk-loopspot" checked><span class="sw2"></span></label>
+      </div>
+    </div>
+    <div class="float zoomv">
+      <button id="btn-zoomin" title="Zoom in"><i data-ic="plus"></i></button>
+      <button id="btn-zoomout" title="Zoom out"><i data-ic="minus"></i></button>
+      <hr>
+      <button id="btn-fit" title="Fit to screen"><i data-ic="fit"></i></button>
+      <button id="btn-auto" title="Auto-arrange positions by tier"><i data-ic="auto"></i></button>
+    </div>
+    <div class="float status"><span class="dot" id="meta-dot"></span><span id="meta"></span></div>
+    <div class="float upleg ul-leg" id="upleg" hidden></div>
+    <div class="float rtsum" id="rtsum" hidden></div>
+    <div class="float pathchip" id="pathchip" hidden></div>
+    <div class="prg" id="prg" hidden></div>
+    <div class="ctx" id="ctx" hidden></div>
+  </section>
+  <aside class="side" id="side"></aside>
+</main>
+
+<dialog id="dlg-scan">
+  <form id="scan-form" novalidate>
+    <h3>Scan network</h3>
+    <p class="muted" id="scan-hint">Only show commands are executed via SSH – nothing is configured.</p>
+    <div id="scan-pmk" class="warn" hidden></div>
+
+    <div id="sv-full">
+      <div class="grid2">
+        <div class="full mcards">
+          <label class="mcard" id="mc-cdp"><input type="radio" name="f-smode" value="cdp" checked><i data-ic="topo"></i>
+            <span><b>Follow CDP/LLDP</b><small>Start at a seed device and discover the network neighbour by neighbour.</small></span></label>
+          <label class="mcard" id="mc-ips"><input type="radio" name="f-smode" value="ips"><i data-ic="list"></i>
+            <span><b>Scan IP addresses</b><small>Poll exactly the listed addresses – no crawling beyond them.</small></span></label>
+        </div>
+        <label class="full sm-cdp">Seed device <small>(hostname or IP)</small>
+          <input id="f-seeds" placeholder="core-sw1.company.local or 10.0.0.2" autocomplete="off">
+          <small>Several seeds separated by commas – one core switch is usually enough.</small></label>
+        <label class="full sm-ips">IP addresses <small>networks, ranges and single IPs, separated by commas</small>
+          <textarea id="f-targets" rows="3" spellcheck="false" placeholder="10.10.10.0/24, 10.10.20.1-35, 10.10.30.5, !10.10.10.200-254"></textarea></label>
+        <div class="full sm-ips tprev" id="f-tprev"></div>
+        <div class="full cred3">
+          <label>Username <input id="f-user" autocomplete="username"></label>
+          <label>Password <input type="password" id="f-pw" autocomplete="current-password"></label>
+          <label>Enable secret <small>(optional)</small> <input type="password" id="f-en" autocomplete="off"></label>
+        </div>
+        <p class="muted full" style="margin:-4px 0 0;font-size:11.5px">Passwords are never stored. The driver is chosen per device from the
+          CDP/LLDP platform (IOS / IOS-XE, NX-OS on Nexus).</p>
+      </div>
+
+      <details class="acc" id="acc-scope">
+        <summary><b>Scope and limits</b><small class="acc-sum" id="acc-scope-sum"></small></summary>
+        <div class="grid2">
+          <div class="full sm-cdp"><label for="f-hops" style="display:inline">Max. hops from the seed <small>(optional)</small></label>
+            <span class="info" tabindex="0" aria-label="What does the hop limit mean?">i<span class="tipbox">
+              <b>Hop limit</b><br>
+              Only switches that are at most this many CDP/LLDP hops away from a seed are polled. The seed is hop 0, its
+              direct neighbours hop 1, and so on. The shortest path counts; a stack or StackWise Virtual pair counts as one
+              switch. An unmanaged switch without CDP/LLDP in between is invisible and does not count.<br><br>
+              Switches right beyond the limit are shown as <i>seen, not polled</i> with the badge <b>Hop limit</b> –
+              everything behind them is missing.<br><br>
+              <b>⚠ The diagram may therefore be incomplete or inaccurate:</b> redundant paths and loops that run beyond
+              the limit are not visible, an STP root bridge, VTP server or default gateway outside the limit is not
+              recognised as such (e.g. blocked ports or warnings like "root on an access switch" can be wrong),
+              and links between switches beyond the limit are missing.<br><br>
+              Empty = no limit (recommended for a complete diagram).</span></span>
+            <input id="f-hops" type="number" min="0" max="99" step="1" placeholder="no limit" autocomplete="off"
+              style="max-width:120px;display:block"></div>
+          <label class="full sm-cdp">Stay within these networks <small>(optional)</small>
+            <input id="f-scope" placeholder="10.10.0.0/16, 10.20.0.1-35, 10.30.0.5, !10.10.99.0/24" autocomplete="off">
+            <small>Networks (10.10.10.0/24), ranges (10.10.10.1-35 or 10.10.10.1-10.10.10.35) and single IPs, separated by
+              commas. A leading ! excludes: <code>10.10.0.0/16, !10.10.99.0/24</code>. Prevents the scan from continuing
+              across WAN links to other sites.</small></label>
+          <label class="full">Do not log in to <small>(optional – host names, * as wildcard)</small>
+            <input id="f-skip" placeholder="*aruba*, lab-*, *ucs*" autocomplete="off">
+            <small>Switches of other teams (storage, server, plant networks) that do not accept your account: drawn from
+              CDP/LLDP, but no login. UCS fabric interconnects are never logged in to.</small></label>
+          <label class="full chk sm-ips"><input type="checkbox" id="f-tnb"> Also poll CDP/LLDP neighbours outside the list (1 hop)</label>
+          <div class="full sm-ips snote">Step 1: port 22 is checked on all addresses in parallel (1 s timeout). Step 2: SSH login only where
+            port 22 answers. Links between the found devices come from CDP/LLDP; neighbours outside the list are shown as
+            <i>seen, not polled</i> (badge <b>not in IP list</b>). Addresses without SSH (PCs, printers …) are just counted.
+            Access points and wireless controllers are recognised and skipped.</div>
+          <div class="full">
+            <div class="adv-lbl">Scan speed <span class="muted" style="font-weight:normal">(parallel SSH-Sessions)</span></div>
+            <div class="seg" id="f-speed">
+              <button type="button" data-n="4">Gentle · 4</button>
+              <button type="button" data-n="8">Normal · 8</button>
+              <button type="button" data-n="16">Fast · 16</button>
+              <button type="button" data-n="0">Custom</button>
+              <input id="f-workers" type="number" min="1" max="32" step="1" autocomplete="off" hidden>
+            </div>
+            <small class="muted" id="f-speed-hint"></small>
+          </div>
+          <div class="full">
+            <div class="adv-lbl">Login protection <span class="muted" style="font-weight:normal">(stops the scan after rejected logins)</span></div>
+            <div class="seg" id="f-lp">
+              <button type="button" data-k="strict">Strict · 3</button>
+              <button type="button" data-k="normal">Normal · 3 → 15</button>
+              <button type="button" data-k="off">Off</button>
+            </div>
+            <div class="lp-list">
+              <div class="lp-opt" data-k="strict"><b>Strict</b><span>Stops after <b>3</b> rejected logins in a row – always.
+                Few failed logins in TACACS/ISE and the SIEM. Choose it if your security team watches failed logins. A single
+                switch with other credentials can stop the scan.</span></div>
+              <div class="lp-opt" data-k="normal"><b>Normal</b><span>Stops after <b>3</b> rejections until your account has
+                worked once. After that the password is known to be right: switches of other teams no longer stop the scan,
+                only <b>15</b> rejections in a row do.</span></div>
+              <div class="lp-opt" data-k="off"><b>Off</b><span>Never stops because of rejected logins. Only the login test before
+                the scan stays. Risk: account lockout and alarms if the password or user is wrong for many switches.</span></div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="acc" id="acc-data">
+        <summary><b>Data to collect</b><small class="acc-sum" id="acc-data-sum"></small></summary>
+        <div class="grid2">
+          <label class="full chkline"><input type="checkbox" id="f-routing"> <span><b>Read routing tables</b> (Routing view)
+            <small class="muted" style="display:block">Reads <code>show ip route</code> (all VRFs), <code>show ip protocols</code> and the
+              external OSPF database on devices that route. Needed for the origin of networks and the route trace.
+              <span class="pct-warn">The scan takes longer</span> – mainly on cores with many routes. Devices with more than
+              5,000 routes only keep the summary. A quick scan without this option keeps the routing tables of the last scan.</small></span></label>
+          <label class="full">WLC for the AP list <small>(optional, e.g. C9800 – same credentials)</small>
+            <input id="f-wlc" placeholder="wlc.company.local or 10.0.0.20" autocomplete="off">
+            <small>Maps APs to the correct switch port even without CDP (show ap summary).</small></label>
+        </div>
+      </details>
+
+      <details class="acc" id="acc-conn">
+        <summary><b>Jumphost</b><small class="acc-sum" id="acc-conn-sum"></small></summary>
+        <div class="grid2">
+          <div class="full" id="f-jump-wrap">
+            <div class="grid2" style="margin:0">
+              <label class="full">Jumphost <small>(host or host:port, empty = direct)</small>
+                <input id="f-jhost" placeholder="jump.company.local or 10.0.99.10:2222" autocomplete="off"></label>
+              <label>Username <input id="f-juser" autocomplete="off"></label>
+              <label>Password <small>(empty = SSH key / agent)</small> <input type="password" id="f-jpw" autocomplete="off"></label>
+              <small class="full muted">All SSH sessions run through one connection to the jumphost (like ssh -J). Keys from the SSH agent and ~/.ssh are
+                used automatically. The SSH session
+                to each switch stays end-to-end encrypted; the jumphost must allow port forwarding (AllowTcpForwarding).</small>
+            </div>
+          </div>
+        </div>
+      </details>
+      <label class="chk" id="f-save-wrap"><input type="checkbox" id="f-save" checked> Remember settings (passwords are never stored)</label>
+    </div>
+
+    <div class="msg warn" id="f-jtrust-box" hidden>
+      <div id="f-jtrust-text"></div>
+      <button type="button" id="f-jtrust">Trust this host key</button>
+    </div>
+    <div class="scanmode" id="f-mode-wrap">
+      <label class="opt"><input type="radio" name="f-mode" value="quick" checked>
+        <span><b>Quick scan</b><small>All known switches immediately in parallel, volatile data only. New neighbors are still discovered. After a reload the switch is polled completely.</small></span></label>
+      <label class="opt"><input type="radio" name="f-mode" value="full">
+        <span><b>Full scan</b><small>Poll everything again – e.g. after configuration changes to VLANs, routing or HSRP.</small></span></label>
+    </div>
+    <div id="scan-msg" class="msg" hidden></div>
+    <pre id="scan-log" class="log"></pre>
+    <div class="row-btn">
+      <button type="button" id="scan-test">Test connection</button>
+      <button type="button" id="scan-wipe" class="danger-o" title="Delete all scan data and logs, e.g. before handing the tool on">Delete all data …</button>
+      <span class="grow"></span>
+      <button type="button" id="scan-close">Close</button>
+      <button type="submit" id="scan-start" class="primary">Start scan</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-wipe">
+  <form method="dialog" id="wipe-form">
+    <h3>Delete all data</h3>
+    <p class="muted" style="margin:0 0 8px">For handing the tool on: removes everything the scans collected. This cannot be undone.</p>
+    <div class="wipe-list">
+      <label class="chk"><input type="checkbox" checked disabled> <b>Current network map</b> <span class="muted" id="wipe-cur"></span><br>
+        <small>Scan data, device details, configs read, history (PoE, errors, loops), plan positions</small></label>
+      <label class="chk"><input type="checkbox" checked disabled> <b>Logs</b><br><small>yant.log and the SSH session logs of all devices</small></label>
+      <label class="chk"><input type="checkbox" id="wipe-arc"> <b>Archives</b> <span class="muted" id="wipe-arc-n"></span><br>
+        <small>All archived network maps</small></label>
+      <label class="chk"><input type="checkbox" id="wipe-set"> <b>Network settings</b><br>
+        <small>Seeds, scope, IP list, user names, jumphost, WLC, device entries, name patterns, “Do not log in to” – general settings (workers, thresholds …) stay</small></label>
+      <label class="chk"><input type="checkbox" id="wipe-keys"> <b>Trusted host keys</b><br><small>Jumphost host keys confirmed before (data/known_hosts)</small></label>
+    </div>
+    <label style="margin-top:10px">Type <b>DELETE</b> to confirm<input id="wipe-confirm" autocomplete="off" spellcheck="false"></label>
+    <div id="wipe-msg" class="msg" hidden></div>
+    <div class="row-btn">
+      <button type="button" id="wipe-cancel">Cancel</button>
+      <button type="button" id="wipe-go" class="danger" disabled>Delete</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-export">
+  <form method="dialog">
+    <h3 id="exp-title">Export</h3>
+    <label class="chk"><input type="checkbox" id="exp-aps"> Include access points</label>
+    <label class="chk"><input type="checkbox" id="exp-inferred"> Include inferred devices (hubs, unmanaged switches)</label>
+    <label class="chk" id="exp-loops-row"><input type="checkbox" id="exp-loops"> Mark loops</label>
+    <label class="chk" id="exp-loopspot-row"><input type="checkbox" id="exp-loopspot"> Mark suspected loops</label>
+    <label class="chk"><input type="checkbox" id="exp-endpoints"> Include endpoints (IP phones etc.)</label>
+    <label class="chk" id="exp-icons-row"><input type="checkbox" id="exp-icons"> Cisco icons instead of boxes (draw.io)</label>
+    <p class="muted" id="exp-hint"></p>
+    <div class="row-btn">
+      <button value="cancel">Cancel</button>
+      <button id="exp-go" class="primary" value="default">Download</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-cfg" class="wide">
+  <div id="cfg-body"></div>
+</dialog>
+
+<dialog id="dlg-cfgview" class="wide">
+  <div class="cfgv-head"><h3 id="cfgv-title">Running config</h3><span class="muted" id="cfgv-info"></span></div>
+  <pre id="cfgv-text" class="cfgv"></pre>
+  <div class="row-btn">
+    <button type="button" id="cfgv-copy">Copy</button>
+    <button type="button" id="cfgv-close">Close</button>
+    <button type="button" id="cfgv-dl" class="primary">Download</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-archive">
+  <div id="arc-body"></div>
+</dialog>
+
+<dialog id="dlg-pw">
+  <form id="pw-form" novalidate>
+    <h3 id="pw-title">Refresh PoE</h3>
+    <p class="muted">The password is kept in memory only until YANT is stopped.</p>
+    <label>Password <input type="password" id="pw-pw" autocomplete="current-password"></label>
+    <label id="pw-jrow" hidden>Jumphost password <small>(empty = SSH key / agent)</small> <input type="password" id="pw-jpw" autocomplete="off"></label>
+    <div id="pw-msg" class="msg" hidden></div>
+    <div class="row-btn">
+      <button type="button" id="pw-close">Cancel</button>
+      <button type="submit" class="primary" id="pw-go">Refresh</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/static/icons.js"></script>
+<script src="/static/busy.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/routing.js"></script>
+<script src="/static/views.js"></script>
+<script src="/static/inventory.js"></script>
+<script src="/static/configs.js"></script>
+<script src="/static/look.js"></script>
+<script src="/static/inspector.js"></script>
+<script src="/static/progress.js"></script>
+<script src="/static/export.js"></script>
+<script src="/static/report.js"></script>
+<script src="/static/locate.js"></script>
+<script src="/static/archive.js"></script>
+<script src="/static/about.js"></script>
+</body>
+</html>

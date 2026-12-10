@@ -1,0 +1,16 @@
+Interface              IP-Address      OK? Method Status                Protocol
+Vlan1                  unassigned      YES NVRAM  administratively down down    
+Vlan69                 10.0.0.2        YES NVRAM  up                    up      
+TenGigabitEthernet1/0/22 10.255.3.1      YES NVRAM  up                    up      
+TenGigabitEthernet1/0/23 10.255.1.1      YES NVRAM  up                    up      
+TenGigabitEthernet1/0/5 10.255.4.1      YES NVRAM  up                    up      
+Vlan10                 10.1.10.2       YES NVRAM  up                    up      
+Vlan11                 10.1.11.2       YES NVRAM  up                    up      
+Vlan20                 10.1.20.2       YES NVRAM  up                    up      
+Vlan35                 10.1.35.2       YES NVRAM  up                    up      
+Vlan36                 10.1.36.2       YES NVRAM  up                    up      
+Vlan50                 10.1.50.2       YES NVRAM  up                    up      
+Vlan99                 10.1.99.2       YES NVRAM  up                    up      
+Vlan900                10.255.9.1      YES NVRAM  up                    up      
+Vlan950                10.95.0.1       YES NVRAM  up                    up      
+TenGigabitEthernet1/0/1 unassigned     YES unset  up                    up      

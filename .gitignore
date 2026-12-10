@@ -1,0 +1,10 @@
+data/
+data-demo/
+inventory.yaml
+__pycache__/
+*.pyc
+.venv/
+backup/
+*.zip
+.pytest_cache/
+*.log

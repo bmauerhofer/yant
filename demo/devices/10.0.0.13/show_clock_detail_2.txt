@@ -1,0 +1,2 @@
+*08:20:05.118 CET Tue Nov 24 2026
+Time source is hardware calendar

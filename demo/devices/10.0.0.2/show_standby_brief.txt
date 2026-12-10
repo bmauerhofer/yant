@@ -1,0 +1,11 @@
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Vl10        10   110 P Active  local           10.1.10.3       10.1.10.1
+Vl11        11   110 P Active  local           10.1.11.3       10.1.11.1
+Vl20        20   110 P Active  local           unknown         10.1.20.1
+Vl35        35   110 P Active  local           10.1.35.3       10.1.35.1
+Vl36        36   100 P Standby 10.1.36.3       local           10.1.36.1
+Vl50        50   110 P Active  local           10.1.50.3       10.1.50.1
+Vl69        69   100   Active  local           10.0.0.3        10.0.0.254
+Vl99        99   110 P Active  local           unknown         10.1.99.1

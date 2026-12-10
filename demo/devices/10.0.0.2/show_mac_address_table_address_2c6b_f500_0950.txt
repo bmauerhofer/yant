@@ -1,0 +1,7 @@
+          Mac Address Table
+-------------------------------------------
+
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+ 950    2c6b.f500.0950    DYNAMIC     Te1/0/1
+Total Mac Addresses for this criterion: 1

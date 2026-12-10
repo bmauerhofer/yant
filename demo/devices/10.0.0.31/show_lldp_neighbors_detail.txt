@@ -1,0 +1,37 @@
+Capability codes:
+  (R) Router, (B) Bridge, (T) Telephone, (C) DOCSIS Cable Device
+  (W) WLAN Access Point, (P) Repeater, (S) Station, (O) Other
+Device ID            Local Intf      Hold-time  Capability  Port ID  
+
+Chassis id: 00de.fb32.0001
+Port id: Ethernet1/49
+Local Port id: Eth1/49
+Port Description: vPC peer-link
+System Name: DC-N9K-2
+System Description: Cisco Nexus Operating System (NX-OS) Software 9.3(8)
+TAC support: http://www.cisco.com/tac
+Copyright (c) 2002-2021, Cisco Systems, Inc. All rights reserved.
+Time remaining: 101 seconds
+System Capabilities: B, R
+Enabled Capabilities: B, R
+Management Address: 10.0.0.32
+Management Address IPV6: not advertised
+Vlan ID: 1
+
+Chassis id: 00de.fb32.0001
+Port id: Ethernet1/50
+Local Port id: Eth1/50
+Port Description: vPC peer-link
+System Name: DC-N9K-2
+System Description: Cisco Nexus Operating System (NX-OS) Software 9.3(8)
+TAC support: http://www.cisco.com/tac
+Copyright (c) 2002-2021, Cisco Systems, Inc. All rights reserved.
+Time remaining: 101 seconds
+System Capabilities: B, R
+Enabled Capabilities: B, R
+Management Address: 10.0.0.32
+Management Address IPV6: not advertised
+Vlan ID: 1
+
+
+Total entries displayed: 2

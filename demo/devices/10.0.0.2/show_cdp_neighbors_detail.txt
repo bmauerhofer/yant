@@ -1,0 +1,206 @@
+-------------------------
+Device ID: ACC-SW1.corp.local
+Entry address(es):
+  IP address: 10.0.0.11
+Platform: cisco C9300-48P,  Capabilities: Router Switch IGMP
+Interface: TenGigabitEthernet1/0/1,  Port ID (outgoing port): TenGigabitEthernet1/1/1
+Holdtime : 142 sec
+
+Version :
+Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2023 by Cisco Systems, Inc.
+
+advertisement version: 2
+VTP Management Domain: 'CORP'
+Native VLAN: 1
+Duplex: full
+Management address(es):
+  IP address: 10.0.0.11
+
+-------------------------
+Device ID: ACC-SW2.corp.local
+Entry address(es):
+  IP address: 10.0.0.12
+Platform: cisco C9300-48P,  Capabilities: Router Switch IGMP
+Interface: TenGigabitEthernet1/0/2,  Port ID (outgoing port): TenGigabitEthernet1/1/1
+Holdtime : 142 sec
+
+Version :
+Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2023 by Cisco Systems, Inc.
+
+advertisement version: 2
+VTP Management Domain: 'CORP'
+Native VLAN: 1
+Duplex: full
+Management address(es):
+  IP address: 10.0.0.12
+
+-------------------------
+Device ID: ACC-SW3.corp.local
+Entry address(es):
+  IP address: 10.0.0.13
+Platform: cisco C9300-48P,  Capabilities: Router Switch IGMP
+Interface: TenGigabitEthernet1/0/3,  Port ID (outgoing port): TenGigabitEthernet1/1/1
+Holdtime : 142 sec
+
+Version :
+Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2023 by Cisco Systems, Inc.
+
+advertisement version: 2
+VTP Management Domain: 'CORP'
+Native VLAN: 1
+Duplex: full
+Management address(es):
+  IP address: 10.0.0.13
+
+-------------------------
+Device ID: CORE-SW2.corp.local
+Entry address(es):
+  IP address: 10.0.0.3
+Platform: cisco C9500-16X,  Capabilities: Router Switch IGMP
+Interface: TenGigabitEthernet1/0/15,  Port ID (outgoing port): TenGigabitEthernet1/0/15
+Holdtime : 142 sec
+
+Version :
+Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2023 by Cisco Systems, Inc.
+
+advertisement version: 2
+VTP Management Domain: 'CORP'
+Native VLAN: 1
+Duplex: full
+Management address(es):
+  IP address: 10.0.0.3
+
+-------------------------
+Device ID: CORE-SW2.corp.local
+Entry address(es):
+  IP address: 10.0.0.3
+Platform: cisco C9500-16X,  Capabilities: Router Switch IGMP
+Interface: TenGigabitEthernet1/0/16,  Port ID (outgoing port): TenGigabitEthernet1/0/16
+Holdtime : 142 sec
+
+Version :
+Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2023 by Cisco Systems, Inc.
+
+advertisement version: 2
+VTP Management Domain: 'CORP'
+Native VLAN: 1
+Duplex: full
+Management address(es):
+  IP address: 10.0.0.3
+
+-------------------------
+Device ID: CORE-SW2.corp.local
+Entry address(es):
+  IP address: 10.0.0.3
+Platform: cisco C9500-16X,  Capabilities: Router Switch IGMP
+Interface: TenGigabitEthernet1/0/22,  Port ID (outgoing port): TenGigabitEthernet1/0/22
+Holdtime : 142 sec
+
+Version :
+Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2023 by Cisco Systems, Inc.
+
+advertisement version: 2
+VTP Management Domain: 'CORP'
+Native VLAN: 1
+Duplex: full
+Management address(es):
+  IP address: 10.0.0.3
+
+-------------------------
+Device ID: DIST-SVL.corp.local
+Entry address(es):
+  IP address: 10.0.255.5
+  IP address: 10.0.0.5
+Platform: cisco C9500-24Y4C,  Capabilities: Router Switch IGMP
+Interface: TenGigabitEthernet1/0/10,  Port ID (outgoing port): TenGigabitEthernet1/0/1
+Holdtime : 142 sec
+
+Version :
+Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2023 by Cisco Systems, Inc.
+
+advertisement version: 2
+VTP Management Domain: 'CORP'
+Native VLAN: 1
+Duplex: full
+
+-------------------------
+Device ID: DC-N9K-1(FDO23040N91)
+Entry address(es):
+  IP address: 10.255.4.2
+Platform: N9K-C93180YC-FX,  Capabilities: Router Switch IGMP Filtering Supports-STP-Dispute
+Interface: TenGigabitEthernet1/0/5,  Port ID (outgoing port): Ethernet1/53
+Holdtime : 166 sec
+
+Version :
+Cisco Nexus Operating System (NX-OS) Software, Version 9.3(8)
+
+advertisement version: 2
+Native VLAN: 1
+Duplex: full
+Management address(es):
+  IP address: 10.0.0.31
+
+-------------------------
+Device ID: WLC-9800
+Entry address(es):
+  IP address: 10.0.0.20
+Platform: cisco C9800-40-K9,  Capabilities: Router Switch IGMP
+Interface: TenGigabitEthernet1/0/19,  Port ID (outgoing port): TenGigabitEthernet0/1/0
+Holdtime : 151 sec
+
+Version :
+Cisco IOS Software [Cupertino], C9800 Software (C9800_IOSXE-K9), Version 17.9.4a, RELEASE SOFTWARE (fc3)
+
+advertisement version: 2
+Management address(es):
+  IP address: 10.0.0.20
+
+-------------------------
+Device ID: WAN-RTR1.corp.local
+Entry address(es): 
+  IP address: 10.255.1.2
+Platform: cisco ISR4451-X/K9,  Capabilities: Router IGMP 
+Interface: TenGigabitEthernet1/0/23,  Port ID (outgoing port): GigabitEthernet0/0/0
+Holdtime : 155 sec
+
+Version :
+Cisco IOS Software [Dublin], ISR Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 17.12.3, RELEASE SOFTWARE (fc1)
+
+advertisement version: 2
+Duplex: full
+Management address(es): 
+  IP address: 10.255.1.2
+
+-------------------------
+Device ID: DIST-OLD
+Entry address(es): 
+  IP address: 10.0.0.30
+Platform: cisco WS-C3850-24XS,  Capabilities: Switch IGMP 
+Interface: TenGigabitEthernet1/0/21,  Port ID (outgoing port): TenGigabitEthernet1/0/1
+Holdtime : 133 sec
+
+Version :
+Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(7)E8, RELEASE SOFTWARE (fc1)
+
+advertisement version: 2
+Native VLAN: 1
+Duplex: full
+Management address(es): 
+  IP address: 10.0.0.30
+
+
+Total cdp entries displayed : 11

@@ -1,0 +1,14 @@
+Feature Name          Instance  State   
+--------------------  --------  --------
+bgp                   1         disabled
+eigrp                 1         disabled
+hsrp_engine           1         enabled
+interface-vlan        1         enabled
+isis                  1         disabled
+lacp                  1         enabled
+lldp                  1         enabled
+ospf                  1         enabled
+vpc                   1         enabled
+vrrp                  1         disabled
+vrrpv3                1         disabled
+vtp                   1         disabled

@@ -1,0 +1,20 @@
+
+Port        Mode             Encapsulation  Status        Native vlan
+Te1/1/1     on               802.1q         trunking      69
+Te1/1/2     on               802.1q         trunking      1
+Gi1/0/1     on               802.1q         trunking      69
+
+Port        Vlans allowed on trunk
+Te1/1/1     1-4094
+Te1/1/2     1-4094
+Gi1/0/1     20,69
+
+Port        Vlans allowed and active in management domain
+Te1/1/1     1,10-42,69-71,99
+Te1/1/2     1,10-42,69-71,99
+Gi1/0/1     20,69
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Te1/1/1     1,10-42,69-71,99
+Te1/1/2     none
+Gi1/0/1     20,69

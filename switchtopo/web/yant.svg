@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 0 470 605">
+  <title>YANT</title>
+  <g stroke-width="16" stroke-linecap="round">
+    <g stroke="#0B3A63">
+      <line x1="112" y1="72" x2="228" y2="183"/>
+      <line x1="228" y1="183" x2="420" y2="145"/>
+      <line x1="420" y1="145" x2="338" y2="290"/>
+      <line x1="338" y1="290" x2="405" y2="425"/>
+    </g>
+    <g stroke="#29ABE2">
+      <line x1="128" y1="180" x2="196" y2="322"/>
+      <line x1="196" y1="322" x2="112" y2="465"/>
+      <line x1="112" y1="465" x2="305" y2="428"/>
+      <line x1="305" y1="428" x2="422" y2="543"/>
+    </g>
+  </g>
+  <g fill="#0B3A63">
+    <circle cx="112" cy="72" r="48"/>
+    <circle cx="228" cy="183" r="37"/>
+    <circle cx="420" cy="145" r="47"/>
+    <circle cx="338" cy="290" r="68"/>
+    <circle cx="405" cy="425" r="40"/>
+  </g>
+  <g fill="#29ABE2">
+    <circle cx="128" cy="180" r="40"/>
+    <circle cx="196" cy="322" r="68"/>
+    <circle cx="112" cy="465" r="52"/>
+    <circle cx="305" cy="428" r="37"/>
+    <circle cx="422" cy="543" r="50"/>
+    <circle cx="338" cy="290" r="20"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="112" cy="72" r="15"/>
+    <circle cx="420" cy="145" r="15"/>
+    <circle cx="196" cy="322" r="35"/>
+    <circle cx="422" cy="543" r="15"/>
+  </g>
+  <circle cx="338" cy="290" r="27" fill="none" stroke="#fff" stroke-width="14"/>
+</svg>

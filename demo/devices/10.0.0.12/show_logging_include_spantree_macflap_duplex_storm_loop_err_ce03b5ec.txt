@@ -1,0 +1,9 @@
+Nov 24 07:58:11.218 CET: %SW_MATM-4-MACFLAP_NOTIF: Host 0050.56aa.0000 in vlan 50 is flapping between port Te1/1/1 and port Te1/1/2
+Nov 24 07:58:13.218 CET: %SW_MATM-4-MACFLAP_NOTIF: Host 0050.56aa.0001 in vlan 50 is flapping between port Te1/1/1 and port Te1/1/2
+Nov 24 07:59:02.218 CET: %SW_MATM-4-MACFLAP_NOTIF: Host 0050.56aa.0002 in vlan 50 is flapping between port Te1/1/1 and port Te1/1/2
+Nov 22 08:12:12.334 CET: %SPANTREE-5-TOPOTRAP: Topology Change Trap for vlan 10
+Nov 22 08:25:12.334 CET: %SPANTREE-5-TOPOTRAP: Topology Change Trap for vlan 10
+Nov 22 08:41:12.334 CET: %SPANTREE-5-TOPOTRAP: Topology Change Trap for vlan 10
+Nov 22 08:55:12.334 CET: %SPANTREE-5-TOPOTRAP: Topology Change Trap for vlan 10
+Nov 20 10:02:44.100 CET: %SPANTREE-2-BLOCK_BPDUGUARD: Received BPDU on port Gi1/0/12 with BPDU Guard enabled. Disabling port.
+Nov 20 10:02:44.101 CET: %PM-4-ERR_DISABLE: bpduguard error detected on Gi1/0/12, putting Gi1/0/12 in err-disable state

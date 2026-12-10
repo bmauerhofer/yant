@@ -1,0 +1,12 @@
+Nov 24 07:58:11.218 CET: %SW_MATM-4-MACFLAP_NOTIF: Host 0050.56aa.0000 in vlan 50 is flapping between port Te1/0/2 and port Po1
+Nov 24 07:58:13.218 CET: %SW_MATM-4-MACFLAP_NOTIF: Host 0050.56aa.0001 in vlan 50 is flapping between port Te1/0/2 and port Po1
+Nov 24 07:59:02.218 CET: %SW_MATM-4-MACFLAP_NOTIF: Host 0050.56aa.0002 in vlan 50 is flapping between port Te1/0/2 and port Po1
+Nov 24 07:58:12.101 CET: %HSRP-5-STATECHANGE: Vlan50 Grp 50 state Standby -> Active
+Nov 24 07:58:15.331 CET: %HSRP-5-STATECHANGE: Vlan50 Grp 50 state Active -> Speak
+Nov 24 07:58:25.004 CET: %HSRP-5-STATECHANGE: Vlan50 Grp 50 state Speak -> Standby
+Nov 24 07:59:02.870 CET: %HSRP-5-STATECHANGE: Vlan50 Grp 50 state Standby -> Active
+Nov 24 07:59:04.122 CET: %HSRP-5-STATECHANGE: Vlan50 Grp 50 state Active -> Speak
+Nov 24 07:59:14.512 CET: %HSRP-5-STATECHANGE: Vlan50 Grp 50 state Speak -> Standby
+Nov 23 14:20:11.004 CET: %SPANTREE-2-LOOPGUARD_BLOCK: Loop guard blocking port TenGigabitEthernet1/0/22 on VLAN0069.
+Nov 23 14:20:41.517 CET: %SPANTREE-2-LOOPGUARD_UNBLOCK: Loop guard unblocking port TenGigabitEthernet1/0/22 on VLAN0069.
+Nov 19 06:31:02.112 CET: %SPANTREE-5-ROOTCHANGE: Root Changed for vlan 69: New Root Port is TenGigabitEthernet1/0/3. New Root Mac Address is a0b4.3911.0101
