@@ -40,6 +40,8 @@ auth_fail_limit_known: 15
 # skip_hosts: ["*aruba*", "lab-*", "*ucs*"]
 # Netmiko session log per switch in data/logs/sessions/ (passwords are masked). false = off
 session_logs: true
+# At start ask GitHub once whether a newer YANT release exists (notice only, nothing is downloaded). false = off
+# update_check: true
 
 # read_routing: true          # read routing tables for the Routing view (scan takes longer)
 # routing_limit: 5000         # more routes on a device: only the summary is kept

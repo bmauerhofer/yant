@@ -21,7 +21,8 @@ function aboutLines(a) {
     ["Paramiko", (a.paramiko || "not installed") + (a.paramiko_too_new ? " ▲ too new for older Cisco switches" : "")],
     ["System", a.os],
     ["Data folder", a.data_dir + (a.demo ? " (demo)" : "")],
-  ];
+    ["Updates", typeof updLine === "function" ? updLine() : ""],
+  ].filter(([, v]) => v !== "");
 }
 
 function fmtDate(iso) {
@@ -41,6 +42,7 @@ async function aboutToggle() {
   try { a = await aboutFetch(); } catch (e) { alert("Server unreachable"); return; }
   box.innerHTML = `<div class="ab-h"><img src="/static/yant.svg" alt=""><b>${esc(a.name)}</b><span class="ab-v">v${esc(a.version)}</span></div>
     <table>${aboutLines(a).map(([k, v]) => `<tr><td>${esc(k)}</td><td${k === "Paramiko" && a.paramiko_too_new ? ' class="ab-warn"' : ""}>${esc(v)}</td></tr>`).join("")}</table>
+    ${typeof updAboutBlock === "function" ? updAboutBlock() : ""}
     <div class="ab-c">© Bernhard Mauerhofer</div>
     <div class="row-btn"><a class="btn sm" id="about-logs" href="/api/logs" download
       title="yant.log and the session logs of the switches as a zip (passwords are masked)">Download logs</a>

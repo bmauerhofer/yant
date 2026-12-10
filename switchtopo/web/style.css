@@ -205,6 +205,22 @@ details.acc > .grid2 { margin: 2px 0 12px; }
 .brand { display: flex; flex-direction: column; line-height: 1.1; color: #101828; }
 .brand b { font-weight: 700; font-size: 15px; }
 .brand small { font-size: 11px; color: #98a2b3; }
+/* update notice (update.js): badge beside the version, bar above the plan, block in the About dialog */
+.upd-badge { margin-left: 6px; padding: 1px 8px; height: 20px; border-radius: 10px; font-size: 11px; font-weight: 600;
+  background: #ecfdf3; color: #067647; border: 1px solid #abefc6; cursor: pointer; white-space: nowrap; }
+.upd-badge:hover { background: #d1fadf; }
+.updbar { display: flex; align-items: center; gap: 10px; padding: 7px 16px; background: #eff4ff; border-bottom: 1px solid #c7d7fe;
+  color: #1d4ed8; font-size: 13px; flex-wrap: wrap; }
+.updbar[hidden] { display: none; }
+.updbar .grow { flex: 1; }
+.updbar .sub { color: #3b5bdb; }
+.updbar button, .updbar a.btn { height: 26px; font-size: 12px; }
+.updbar .x { border: 0; background: none; color: #667085; font-size: 15px; padding: 0 4px; cursor: pointer; }
+.upd-notes { white-space: pre-wrap; font: 12px/1.45 system-ui, "Segoe UI", sans-serif; color: #344054; background: #fff;
+  border: 1px solid #c7d7fe; border-radius: 8px; padding: 8px 10px; margin: 0; max-height: 220px; overflow: auto; flex-basis: 100%; }
+.about-pop .ab-upd { background: #ecfdf3; color: #067647; border-radius: 8px; padding: 8px 10px; margin: 8px 0 2px; font-size: 12px; }
+.about-pop .ab-upd .upd-notes { border-color: #abefc6; margin-top: 6px; max-height: 160px; }
+.about-pop .ab-upd .row-btn { margin-top: 6px; }
 .logo-btn { padding: 0; border: 0; background: none; border-radius: 6px; cursor: pointer; flex: none; }
 .logo-btn:hover, .logo-btn[aria-expanded="true"] { background: #f2f4f7; }
 .logo-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }

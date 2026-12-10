@@ -19,6 +19,7 @@ from . import export_cml, export_drawio
 from . import scope as scope_mod
 from . import routing as routing_mod
 from . import locate as locate_mod
+from . import update as update_mod
 from .store import WRITE_LOCK, update_inventory
 from .discovery import Discovery
 
@@ -518,6 +519,8 @@ def make_handler(store, demo_dir=None, raw_dir=None):
                     "Content-Disposition": f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(name)}"})
             if u.path == "/api/about":
                 return self._send(200, _about(store, demo_dir))
+            if u.path == "/api/update":          # notice only: what the check at start found (update.py)
+                return self._send(200, update_mod.status())
             if u.path == "/api/logs":
                 a = _about(store, demo_dir)
                 txt = "".join(f"{k}: {v}\n" for k, v in a.items())
@@ -1305,6 +1308,16 @@ def serve(store, host="127.0.0.1", port=8080, demo_dir=None, raw_dir=None, open_
         log.warning(hint)
         print("\n" + textwrap.fill(hint, 100, initial_indent="WARNING: ", subsequent_indent="         ",
                                    break_on_hyphens=False) + "\n")
+    # update notice (only a notice, nothing is downloaded): once at start, in the background
+    try:
+        upd_on = store.inventory().get("update_check", True) is not False
+    except Exception:
+        upd_on = True
+
+    def _upd_done(st):
+        if st.get("newer"):
+            print(f"\nUpdate available: YANT {st['latest']} (installed {st['current']}) – {st['url']}\n")
+    update_mod.check_async(upd_on, _upd_done)
     if open_browser:
         try:
             import webbrowser

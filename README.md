@@ -135,6 +135,24 @@ Requests whose Host header is a foreign name are refused (protection against DNS
 point its own name at 127.0.0.1 and use YANT). Open YANT via `127.0.0.1`, `localhost`, an IP address or the
 computer's own name.
 
+### Update notice
+
+At start YANT asks GitHub once whether a newer release exists (`https://api.github.com/repos/bmauerhofer/yant/releases/latest`).
+If so, a badge appears beside the version number and a bar above the plan with *What's new* (the release notes as
+text) and *Download page*. *Later* hides the bar until YANT is opened again, ✕ for this version; the badge and the
+About dialog keep showing it.
+
+- **Notice only:** YANT downloads and installs nothing. Updating is done by hand (download, replace the program
+  files – `data/` and `inventory.yaml` stay).
+- **What leaves the PC:** one HTTPS request to api.github.com – no scan data, no inventory, no credentials. GitHub
+  sees the IP address and the time. Switch it off in `inventory.yaml`: `update_check: false`.
+- The About dialog shows the result in the line *Updates*: "up to date", "no release published yet" (the
+  repository has no release – a normal state), "repository not reachable" (private or renamed) or "check failed"
+  (no connection: offline, proxy, certificate). Only a newer version shows a notice in the plan. The proxy from
+  the Windows settings / `HTTPS_PROXY` is used.
+- A notice needs a *release* on GitHub (Releases -> Draft a new release, tag e.g. `v1.0.5`) – a commit alone is
+  not offered. The tag must be higher than `__version__` in `switchtopo/__init__.py`.
+
 ### Discovery process
 
 1. Poll the seed switch and read its neighbors from CDP and LLDP.
@@ -1044,9 +1062,10 @@ switchtopo/
   export_drawio.py  .drawio export
   export_cml.py     CML lab export with startup configuration
   locate.py         endpoint search (MAC/ARP tables -> switch port)
+  update.py         update notice (asks GitHub once at start, downloads nothing)
   server.py         web server + API (standard library only)
   web/              web UI (HTML/JS/CSS, no external libraries); look.js: new plan display, report.js: written report, busy.js: busy indicator,
-                    locate.js: endpoint search,
+                    locate.js: endpoint search, update.js: update notice,
                     inspector.js: inspector sidebar, progress.js: scan progress and re-scan
 demo/               demo generator (nxos_demo.py: Nexus vPC pair, routing_demo.py: routing tables,
                     extra_demo.py: port lists, trunks, rates, running configs), demo inventory
