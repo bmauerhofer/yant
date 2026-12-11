@@ -13,17 +13,32 @@ with version, Python / Netmiko version, system and data folder (*Copy info* for 
 `python -m switchtopo --version` prints it on the command line. The number is kept in `switchtopo/__init__.py`.
 
 ## Screenshots
-<img width="1892" height="880" alt="Screenshot 2026-12-03 005217 (2)" src="https://github.com/user-attachments/assets/6f1fd3dd-c976-40f0-a933-b7436b2340bf" /><img width="1216" height="644" alt="Screenshot 2026-12-03 005944" src="https://github.com/user-attachments/assets/7eec9534-8730-471d-a701-b5b156ce9d06" />
-<img width="1239" height="770" alt="Screenshot 2026-12-03 010031" src="https://github.com/user-attachments/assets/24354465-5433-4bde-bd1d-36cafafeb921" />
-<img width="1856" height="877" alt="2026-12-03 00_39_19-SwitchTopo — Mozilla Firefox" src="https://github.com/user-attachments/assets/2faeae1a-a43e-45fc-ad3a-d139d23d59be" />
-<img width="1894" height="892" alt="2026-12-03 08_08_43-NetSight — Mozilla Firefox" src="https://github.com/user-attachments/assets/532032f9-46df-42e6-9010-afa0ade67948" />
-<img width="1909" height="909" alt="Screenshot 2026-12-03 003241" src="https://github.com/user-attachments/assets/febb61c3-f92f-46b7-b9d7-dc2e8f228b35" />
-<img width="1913" height="922" alt="Screenshot 2026-12-03 004135" src="https://github.com/user-attachments/assets/1b8e3f32-f42c-4a7e-9508-1c1212c2306f" />
-<img width="1910" height="840" alt="Screenshot 2026-12-03 004631" src="https://github.com/user-attachments/assets/cc8940ce-6983-45c3-8c19-bfe5ae6569c4" />
-<img width="906" height="152" alt="image (13)" src="https://github.com/user-attachments/assets/3b82f330-5ca3-4b3a-88fb-99315683b5e9" />
-<img width="2504" height="903" alt="Screenshot 2026-12-11 093441" src="https://github.com/user-attachments/assets/40d51c57-5f78-4f09-a337-b6a807af94b1" />
-<img width="1898" height="849" alt="Screenshot 2026-12-03 005821" src="https://github.com/user-attachments/assets/ad68d211-fbdf-470b-8503-4c7926a08133" />
 
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/user-attachments/assets/6f1fd3dd-c976-40f0-a933-b7436b2340bf"><img src="https://github.com/user-attachments/assets/6f1fd3dd-c976-40f0-a933-b7436b2340bf" width="400" alt="YANT"></a></td>
+    <td align="center"><a href="https://github.com/user-attachments/assets/7eec9534-8730-471d-a701-b5b156ce9d06"><img src="https://github.com/user-attachments/assets/7eec9534-8730-471d-a701-b5b156ce9d06" width="400" alt="YANT"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/user-attachments/assets/24354465-5433-4bde-bd1d-36cafafeb921"><img src="https://github.com/user-attachments/assets/24354465-5433-4bde-bd1d-36cafafeb921" width="400" alt="YANT"></a></td>
+    <td align="center"><a href="https://github.com/user-attachments/assets/2faeae1a-a43e-45fc-ad3a-d139d23d59be"><img src="https://github.com/user-attachments/assets/2faeae1a-a43e-45fc-ad3a-d139d23d59be" width="400" alt="YANT"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/user-attachments/assets/532032f9-46df-42e6-9010-afa0ade67948"><img src="https://github.com/user-attachments/assets/532032f9-46df-42e6-9010-afa0ade67948" width="400" alt="YANT"></a></td>
+    <td align="center"><a href="https://github.com/user-attachments/assets/febb61c3-f92f-46b7-b9d7-dc2e8f228b35"><img src="https://github.com/user-attachments/assets/febb61c3-f92f-46b7-b9d7-dc2e8f228b35" width="400" alt="YANT"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/user-attachments/assets/1b8e3f32-f42c-4a7e-9508-1c1212c2306f"><img src="https://github.com/user-attachments/assets/1b8e3f32-f42c-4a7e-9508-1c1212c2306f" width="400" alt="YANT"></a></td>
+    <td align="center"><a href="https://github.com/user-attachments/assets/cc8940ce-6983-45c3-8c19-bfe5ae6569c4"><img src="https://github.com/user-attachments/assets/cc8940ce-6983-45c3-8c19-bfe5ae6569c4" width="400" alt="YANT"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/user-attachments/assets/40d51c57-5f78-4f09-a337-b6a807af94b1"><img src="https://github.com/user-attachments/assets/40d51c57-5f78-4f09-a337-b6a807af94b1" width="400" alt="YANT"></a></td>
+    <td align="center"><a href="https://github.com/user-attachments/assets/ad68d211-fbdf-470b-8503-4c7926a08133"><img src="https://github.com/user-attachments/assets/ad68d211-fbdf-470b-8503-4c7926a08133" width="400" alt="YANT"></a></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><a href="https://github.com/user-attachments/assets/3b82f330-5ca3-4b3a-88fb-99315683b5e9"><img src="https://github.com/user-attachments/assets/3b82f330-5ca3-4b3a-88fb-99315683b5e9" width="600" alt="YANT"></a></td>
+  </tr>
+</table>
 
 
 ## Starting
