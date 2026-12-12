@@ -814,3 +814,87 @@ a.rp-ref { color: #667085; font-size: 11px; text-decoration: none; }
 .ep-card .row-btn { margin-top: 8px; }
 /* the search field is narrow on small screens: the result list keeps a readable width */
 .results { min-width: 360px; right: auto; width: max(100%, 360px); }
+
+/* Export -> SecureCRT sessions (securecrt.js) */
+dialog.crt .crt-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+dialog.crt .crt-opts { display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 8px 10px; align-items: center; align-content: start; }
+dialog.crt .crt-opts .lbl { color: #667085; font-size: 12px; }
+dialog.crt .crt-opts input[type=text] { margin: 0; }
+dialog.crt .crt-opts .seg { justify-self: start; }
+dialog.crt label.chk { display: flex; align-items: center; gap: 4px; font-size: 12.5px; }
+dialog.crt .crt-prev { background: #f6f7f9; border: 1px solid #e4e7ec; border-radius: 8px; padding: 8px 10px; font-size: 12px;
+  max-height: 340px; overflow: auto; }
+dialog.crt .crt-ph { font-weight: 600; color: #344054; margin-bottom: 4px; }
+dialog.crt .crt-f { margin-top: 4px; font-weight: 600; color: #344054; }
+dialog.crt .crt-f::before { content: "▾ "; color: #98a2b3; }
+dialog.crt .crt-s { padding-left: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+dialog.crt .crt-s::before { content: "▪ "; color: #2a7ab0; }
+dialog.crt .crt-ex { margin-top: 8px; font-size: 11px; }
+dialog.crt .crt-note { font-size: 12px; margin: 10px 0 8px; }
+
+/* view groups in the tab bar (Layer 2, Health): button + menu */
+.tgrp { display: flex; }
+.tabs .tg { display: inline-flex; align-items: center; }
+.tabs .tg .tg-cur:not(:empty)::before { content: "› "; color: #98a2b3; }
+.tabs .tg .tg-cur:not(:empty) { margin-left: -2px; }
+.tabs .tg .tg-chev svg { width: 12px; height: 12px; display: inline-block !important; }
+.tabs .tg .tg-chev { display: inline-flex; color: #98a2b3; transition: transform .12s; }
+.tabs .tg.open .tg-chev { transform: rotate(180deg); }
+.tabs .tg.act { color: #1d4ed8; border-bottom-color: #2563eb; }
+.tabs .tg.open { color: #344054; }
+.tabs .tg-menu { position: fixed; z-index: 60; min-width: 210px; background: #fff; border: 1px solid #d0d5dd; border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(16,24,40,.12); padding: 4px; display: flex; flex-direction: column; }
+.tabs .tg-menu[hidden] { display: none; }
+.tabs .tg-menu button { height: 34px; padding: 0 10px; border: 0; border-radius: 7px; font-size: 13px; justify-content: flex-start;
+  color: #344054; border-bottom: 0; }
+.tabs .tg-menu button svg { display: inline-block !important; width: 15px; height: 15px; }
+.tabs .tg-menu button .nb { margin-left: auto; }
+.tabs .tg-menu button:hover { background: #f2f4f7; color: #101828; }
+.tabs .tg-menu button.on { background: #eff4ff; color: #1d4ed8; }
+
+/* device notes (notes.js) */
+.note-add { display: inline-block; font-size: 12px; color: #667085; margin: -4px 0 10px; text-decoration: none; }
+.note-add:hover { color: #1d4ed8; text-decoration: underline; }
+.note-box { background: #FEF7E6; border-left: 3px solid #F79009; border-radius: 0; padding: 7px 10px; margin: -2px 0 10px; cursor: pointer; }
+.note-box:hover { background: #FEF0C7; }
+.note-box .note-t { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; color: #101828; }
+.note-box .note-m { font-size: 11px; color: #93370D; margin-top: 4px; }
+.note-box.edit { cursor: default; background: #FEF7E6; }
+.note-box textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 60px; font: inherit; font-size: 12.5px;
+  border: 1px solid #FEC84B; border-radius: 6px; padding: 6px 8px; background: #fff; }
+.note-box .note-act { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.note-mk { cursor: help; }
+.note-tip { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 320px; margin-top: 4px; }
+.k-note { display: inline-flex; width: 16px; height: 16px; align-items: center; justify-content: center; background: #FEDF89;
+  border: 1px solid #DC6803; border-radius: 3px; font-size: 11px; color: #7A2E0E; }
+
+/* Redundancy view */
+.rd-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.rd-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 8px; border: 1px solid #e4e7ec;
+  border-left: 3px solid var(--c); border-radius: 6px; background: #fff; text-align: left; height: auto; }
+.rd-tile b { font-size: 18px; color: #101828; }
+.rd-tile small { font-size: 11px; color: #667085; line-height: 1.2; }
+.rd-tile.on { background: #f2f4f7; border-color: #98a2b3; border-left-color: var(--c); }
+.rd-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+.rd-t td { vertical-align: top; }
+
+/* compare mode (compare.js) */
+.cmpbar { display: flex; align-items: center; gap: 10px; padding: 6px 14px; background: #FFFAEB; border-bottom: 1px solid #FEC84B;
+  font-size: 13px; flex-wrap: wrap; }
+.cmpbar[hidden] { display: none; }
+.cmpbar .cmp-t { color: #B54708; }
+.cmpbar .cmp-what small { color: #667085; }
+.cmpbar .cmp-seg { display: inline-flex; border: 1px solid #d0d5dd; border-radius: 8px; overflow: hidden; background: #fff; }
+.cmpbar .cmp-seg button { border: 0; border-radius: 0; padding: 4px 12px; font-size: 12.5px; background: #fff; color: #344054; height: auto; }
+.cmpbar .cmp-seg button + button { border-left: 1px solid #d0d5dd; }
+.cmpbar .cmp-seg button.on { background: #eff4ff; color: #1d4ed8; font-weight: 600; }
+.cmpbar .cmp-n small { color: #667085; }
+.cmp-card h4 { display: flex; align-items: baseline; gap: 6px; }
+.cmp-row { display: grid; grid-template-columns: 14px 1fr auto; gap: 6px; padding: 5px 4px; border-bottom: 1px solid #f2f4f7;
+  cursor: pointer; font-size: 12.5px; align-items: baseline; }
+.cmp-row:hover { background: #f9fafb; }
+.cmp-row.on { background: #eff4ff; }
+.cmp-row .cmp-k { font-weight: 700; text-align: center; }
+.cmp-row .cmp-x { overflow-wrap: anywhere; }
+#cmp-ov .cmp-ring, #cmp-ov .cmp-ghost, #cmp-ov .cmp-ln { pointer-events: visiblePainted; }
+#cmp-ov .cmp-ring { pointer-events: none; }

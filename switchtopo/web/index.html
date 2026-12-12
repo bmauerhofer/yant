@@ -18,14 +18,25 @@
   <div id="about" class="about-pop" role="dialog" aria-label="About YANT" hidden></div>
   <nav class="tabs" id="tabs">
     <button data-view="topo" class="on"><i data-ic="topo"></i>Topology<span class="nb" id="nb-topo" hidden></span></button>
-    <button data-view="stp"><i data-ic="stp"></i>STP<span class="nb" id="nb-stp" hidden></span></button>
-    <button data-view="vtp"><i data-ic="vtp"></i>VTP<span class="nb" id="nb-vtp" hidden></span></button>
-    <button data-view="ntp"><i data-ic="ntp"></i>NTP-Sync<span class="nb" id="nb-ntp" hidden></span></button>
-    <button data-view="poe"><i data-ic="poe"></i>PoE<span class="nb" id="nb-poe" hidden></span></button>
+    <div class="tgrp" data-grp="l2">
+      <button type="button" class="tg" title="Layer 2: STP, VTP, VLANs, Redundancy, Uplinks"><i data-ic="vlan"></i><span class="tg-l">Layer 2</span><span class="tg-cur"></span><span class="nb" hidden></span><i data-ic="chev" class="tg-chev"></i></button>
+      <div class="tg-menu" hidden>
+        <button data-view="stp"><i data-ic="stp"></i>STP<span class="nb" id="nb-stp" hidden></span></button>
+        <button data-view="vtp"><i data-ic="vtp"></i>VTP<span class="nb" id="nb-vtp" hidden></span></button>
+        <button data-view="vlans"><i data-ic="vlan"></i>VLANs<span class="nb" id="nb-vlans" hidden></span></button>
+        <button data-view="redundancy"><i data-ic="topo"></i>Redundancy<span class="nb" id="nb-redundancy" hidden></span></button>
+        <button data-view="uplinks"><i data-ic="load"></i>Uplinks<span class="nb" id="nb-uplinks" hidden></span></button>
+      </div>
+    </div>
     <button data-view="routing"><i data-ic="route"></i>Routing<span class="nb" id="nb-routing" hidden></span></button>
-    <button data-view="errors"><i data-ic="err"></i>Interface Errors<span class="nb" id="nb-errors" hidden></span></button>
-    <button data-view="vlans"><i data-ic="vlan"></i>VLANs<span class="nb" id="nb-vlans" hidden></span></button>
-    <button data-view="uplinks"><i data-ic="load"></i>Uplinks<span class="nb" id="nb-uplinks" hidden></span></button>
+    <div class="tgrp" data-grp="health">
+      <button type="button" class="tg" title="Health: NTP-Sync, PoE, Interface errors"><i data-ic="err"></i><span class="tg-l">Health</span><span class="tg-cur"></span><span class="nb" hidden></span><i data-ic="chev" class="tg-chev"></i></button>
+      <div class="tg-menu" hidden>
+        <button data-view="ntp"><i data-ic="ntp"></i>NTP-Sync<span class="nb" id="nb-ntp" hidden></span></button>
+        <button data-view="poe"><i data-ic="poe"></i>PoE<span class="nb" id="nb-poe" hidden></span></button>
+        <button data-view="errors"><i data-ic="err"></i>Interface Errors<span class="nb" id="nb-errors" hidden></span></button>
+      </div>
+    </div>
     <button data-view="inventory"><i data-ic="list"></i>Inventory<span class="nb" id="nb-inventory" hidden></span></button>
   </nav>
   <span class="grow"></span>
@@ -42,6 +53,7 @@
       <button id="btn-drawio"><b>draw.io</b><small>The current view, as shown on the screen</small></button>
       <button id="btn-cml" disabled title="Coming soon"><b>Cisco CML <span class="soon">coming soon</span></b><small>Lab YAML with startup configuration</small></button>
       <button id="btn-eplist"><b>Endpoint list</b><small>All end devices with MAC, IP, vendor, switch port and VLAN (Excel)</small></button>
+      <button id="btn-crt"><b>SecureCRT sessions</b><small>The polled devices (no APs) as sessions to import into SecureCRT</small></button>
       <button id="btn-cfg"><b>Running configs</b><small>show running-config of one, several or all devices (ZIP)</small></button>
     </div>
   </div>
@@ -50,7 +62,8 @@
 </header>
 
 <div id="pbar" class="pbar" hidden><i></i></div>
-<div id="updbar" class="updbar" hidden></div>
+<div id="cmpbar" class="cmpbar" hidden></div>
+    <div id="updbar" class="updbar" hidden></div>
 <div id="groupbar" class="groupbar" hidden></div>
 
 <main class="main">
@@ -341,5 +354,8 @@
 <script src="/static/archive.js"></script>
 <script src="/static/about.js"></script>
 <script src="/static/update.js"></script>
+<script src="/static/securecrt.js"></script>
+<script src="/static/notes.js"></script>
+<script src="/static/compare.js"></script>
 </body>
 </html>

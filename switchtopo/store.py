@@ -91,6 +91,27 @@ def update_inventory(path, new):
             out = INV_HEADER + yaml.safe_dump(new, sort_keys=False, allow_unicode=True)
         atomic_write(path, out)
 
+NOTE_MAX = 1000
+
+
+def device_notes(inv):
+    """{hostname (lower case): {"text", "at"}} from 'notes:' in inventory.yaml (free text per device, set in the UI).
+    Own key, not under 'devices:' – an entry there would also keep an end device in the plan."""
+    out = {}
+    raw = (inv or {}).get("notes")
+    if not isinstance(raw, dict):
+        return out
+    for host, v in raw.items():
+        if isinstance(v, dict):
+            text, at = v.get("text"), v.get("at")
+        else:
+            text, at = v, None
+        text = str(text or "").strip()
+        if host and text:
+            out[str(host).strip().lower()] = {"text": text[:NOTE_MAX], "at": str(at) if at else None}
+    return out
+
+
 ARCHIVE_DIR = "archive"
 ARCHIVE_META = "archive.json"
 # which archive the current network map was opened from (it is saved back there when another one is opened)
@@ -224,6 +245,32 @@ class Store:
                 continue
             out.append(dict(meta, id=aid, open=aid == cur))
         return sorted(out, key=lambda m: m.get("archived_at") or "", reverse=True)
+
+    def archive_full(self, aid):
+        """The network map of an archive as full() builds it – for the compare mode, read only: the archive is copied
+        into a temporary folder first (full() may save a layout), so it stays exactly as it was. The copy goes to the
+        system temp folder, not into the data folder: no sync client (Dropbox, OneDrive) picks it up or holds it."""
+        import shutil
+        import tempfile
+        if not isinstance(aid, str) or not _AID_RX.fullmatch(aid) or aid.startswith(".") or self._meta(aid) is None:
+            raise ValueError("Archive not found.")
+        meta = self._meta(aid)
+        tmp = tempfile.mkdtemp(prefix="yant-cmp-")
+        try:
+            src = os.path.join(self.archive_dir, aid)
+            with WRITE_LOCK:
+                for e in os.listdir(src):
+                    if e == ARCHIVE_META:
+                        continue
+                    s = os.path.join(src, e)
+                    (shutil.copytree if os.path.isdir(s) else shutil.copy2)(s, os.path.join(tmp, e))
+            full = Store(tmp, self.inventory_path).full()
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        if full is None:
+            raise ValueError("The archive has no network map.")
+        full["archive"] = dict(meta, id=aid)
+        return full
 
     def _summary(self, name, now):
         try:
@@ -447,7 +494,7 @@ class Store:
     # settings in inventory.yaml that belong to one network (customer): removed by wipe(settings=True).
     # General settings (workers, timeouts, thresholds, login protection, CML …) stay.
     NETWORK_KEYS = ("seeds", "scope", "mgmt_networks", "scan_mode", "targets", "target_neighbors", "max_hops",
-                    "credentials", "jumphost", "wlc", "devices", "skip_hosts", "tiers")
+                    "credentials", "jumphost", "wlc", "devices", "skip_hosts", "tiers", "notes")
 
     def wipe(self, archives=False, host_keys=False, settings=False):
         """Delete all data of the scanned networks, e.g. before handing the tool on: the current network map,
@@ -703,6 +750,7 @@ class Store:
         res["tiers"] = tiers
         res["tier_info"] = tinfo
         res["two_tier"] = L.two_tier(tinfo)
+        res["notes"] = device_notes(inv)
         poe = inv.get("poe") or {}
         prev, prev_ts = self.prev_counters(topo.get("generated"))
         res["analysis"] = analyze(topo, tiers, inv.get("tc_warn", 20), poe.get("warn_pct", 80), poe.get("crit_pct", 90),

@@ -415,6 +415,117 @@ def _fmt_bps(b):
     return f"{b / 1e9:g}G" if b >= 1e9 else f"{b / 1e6:g}M"
 
 
+# ---------------------------------------------------------------- redundancy (view "Redundancy")
+_UP_KINDS = {"sw", "l3", "router", "fw", "wlc"}
+_RD_KINDS = {"sw", "l3", "wlc"}           # devices whose uplinks are checked (polled)
+_MEMBER_RX = re.compile(r"^[A-Za-z-]+(\d+)/\d+/\d+")
+
+
+def _member_no(ifn):
+    """Stack / chassis member of an interface name: 'TenGigabitEthernet2/1/1' -> 2; two-part names -> None."""
+    m = _MEMBER_RX.match(str(ifn or ""))
+    return int(m.group(1)) if m else None
+
+
+def analyze_redundancy(topo, kinds, tiers=None, stacks=None):
+    """How each polled switch (and WLC) is connected towards the core: the links to neighbours that are closer to the
+    core (shortest path over switch-to-switch links; core = tier 1 or above, datacenter core, firewall/WAN).
+    status: ok (two or more uplinks to two devices, or to two members of a stack / SVL), one_device (all uplinks end
+    on one device), single (one physical uplink), none (no path to the core found among the polled links)."""
+    nodes = {n["id"]: n for n in topo["nodes"]}
+    tiers = tiers or {}
+    stacks = stacks or {}
+    sw = {i for i, k in kinds.items() if k in _UP_KINDS and i in nodes}
+    adj = {i: [] for i in sw}
+    for l in topo["links"]:
+        a, b = l["a"], l["b"]
+        if l.get("inferred") or a == b or a not in sw or b not in sw:
+            continue
+        adj[a].append((l, b, "a"))
+        adj[b].append((l, a, "b"))
+    roots = {i for i in sw if tiers.get(i) is not None and tiers[i] <= 1}
+    empty = {"rows": [], "issues": [], "counts": {}, "summary": {}, "have": bool(roots)}
+    if not roots:
+        return empty
+    dist, todo = {i: 0 for i in roots}, list(roots)
+    while todo:
+        nxt = []
+        for i in todo:
+            for _, o, _ in adj[i]:
+                if o not in dist:
+                    dist[o] = dist[i] + 1
+                    nxt.append(o)
+        todo = nxt
+    host = lambda i: (nodes.get(i) or {}).get("hostname") or i
+    # devices per distance that could carry an uplink: is redundancy possible at all at that level?
+    per_level = Counter(dist[i] for i in sw if kinds.get(i) in ("sw", "l3", "router", "fw") and i in dist)
+    rows, issues = [], []
+    for i in sorted(sw, key=lambda x: host(x).lower()):
+        n = nodes[i]
+        if kinds.get(i) not in _RD_KINDS or i in roots:
+            continue
+        d = dist.get(i)
+        if not n.get("managed"):
+            # not polled: only the links seen from polled neighbours are known – shown, never a finding
+            if not n.get("access") or d is None:
+                continue
+            seen = [(l, o, side) for (l, o, side) in adj[i] if dist.get(o, 1 << 30) < d]
+            rows.append({"node": i, "dist": d, "status": "unknown", "level": None, "devices": sorted({o for _, o, _ in seen}),
+                         "phys": sum(len(l.get("members") or [1]) for l, _, _ in seen), "remote_members": [], "local_members": [],
+                         "ups": [{"link": l["id"], "to": o, "port": l["a_if"] if side == "a" else l["b_if"],
+                                  "to_port": l["b_if"] if side == "a" else l["a_if"], "phys": len(l.get("members") or [1])}
+                                 for l, o, side in seen],
+                         "text": "Not polled – only the links seen from its neighbours are known"})
+            continue
+        row = {"node": i, "dist": d, "ups": [], "devices": [], "phys": 0, "remote_members": [], "local_members": [],
+               "status": "none", "level": None, "text": ""}
+        rows.append(row)
+        if d is None:
+            row["text"] = "No path to the core over polled switches"
+            continue
+        ups = [(l, o, side) for (l, o, side) in adj[i] if dist.get(o, 1 << 30) < d]
+        rem, loc = set(), set()
+        for l, o, side in ups:
+            mem = l.get("members") or [[l["a_if"], l["b_if"]]]
+            mine, far = (0, 1) if side == "a" else (1, 0)
+            row["ups"].append({"link": l["id"], "to": o, "port": l["a_if"] if side == "a" else l["b_if"],
+                               "to_port": l["b_if"] if side == "a" else l["a_if"], "phys": len(mem)})
+            row["phys"] += len(mem)
+            for m in mem:
+                if len(m) > far and _member_no(m[far]) is not None and (stacks.get(o) or {}).get("members"):
+                    rem.add((o, _member_no(m[far])))
+                if len(m) > mine and _member_no(m[mine]) is not None:
+                    loc.add(_member_no(m[mine]))
+        row["devices"] = sorted({o for _, o, _ in ups}, key=lambda x: host(x).lower())
+        row["remote_members"] = sorted(rem)
+        own = stacks.get(i) or {}
+        row["local_members"] = sorted(loc) if own.get("members") and own.get("type") in ("stack", "svl") else []
+        h = host(i)
+        if not ups:
+            row["text"] = "No uplink towards the core found"
+        elif row["phys"] <= 1:
+            u = row["ups"][0]
+            row.update(status="single", level="warn",
+                       text=f"{h}: only one uplink ({short(u['port'])} → {host(u['to'])} {short(u['to_port'])}) – "
+                            f"a broken cable, SFP or port cuts {h} off")
+        elif len(row["devices"]) >= 2:
+            row["status"] = "ok"
+        elif len({m for o, m in rem}) >= 2:
+            row.update(status="ok", text=f"Uplinks on {len({m for o, m in rem})} members of {host(row['devices'][0])}")
+        else:
+            up = row["devices"][0]
+            alt = per_level.get(d - 1, 0) >= 2
+            row.update(status="one_device", level="warn" if alt else "info",
+                       text=f"{h}: all {row['phys']} uplinks end on {host(up)} – if it fails, {h} is cut off" +
+                            ("" if alt else " (no second device at that level)"))
+        if row["level"]:
+            issues.append({"level": row["level"], "text": row["text"], "nodes": [i] + row["devices"][:1],
+                           "link": row["ups"][0]["link"] if row["ups"] else None})
+    summary = Counter(r["status"] for r in rows)
+    return {"rows": rows, "issues": issues, "have": True, "summary": dict(summary),
+            "counts": {k: sum(1 for x in issues if x["level"] == k) for k in _LVL}}
+
+
 # ---------------------------------------------------------------- inventory
 _CRASH = re.compile(r"crash|exception|fault|watchdog|power[ -]?fail|power loss|abnormal|panic|parity|kernel", re.I)
 

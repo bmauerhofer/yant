@@ -42,6 +42,9 @@ auth_fail_limit_known: 15
 session_logs: true
 # At start ask GitHub once whether a newer YANT release exists (notice only, nothing is downloaded). false = off
 # update_check: true
+# Device notes (written in the device card of the web UI; free text per hostname):
+# notes:
+#   ACC-SW7: {text: "Building B, 2nd floor, rack 2.14", at: "2026-12-11T10:00"}
 
 # read_routing: true          # read routing tables for the Routing view (scan takes longer)
 # routing_limit: 5000         # more routes on a device: only the summary is kept

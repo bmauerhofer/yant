@@ -73,7 +73,9 @@ function inspectorDevice(n) {
     <div class="ins-sub">${sub || "–"}</div>
     <div class="ins-act">${typeof canRescan === "function" && canRescan(n) ? `<button class="sm" data-rs="1" data-id="${esc(n.id)}" title="Poll only this device again">Re-scan</button>
       <button class="sm" data-rs="2" data-id="${esc(n.id)}" title="Poll this device and its direct neighbours again">+ neighbours</button>` : ""}
+      ${typeof canSSH === "function" && canSSH(n) ? `<button class="sm primary" data-ssh="${esc(n.id)}" title="${esc(SSH_TIP)}">Open SSH</button>` : ""}
       ${n.managed ? '<button class="sm" id="ins-inv">Inventory</button>' : ""}${tierSel}</div>
+    ${typeof noteBox === "function" ? noteBox(n) : ""}
     <div class="itabs">${INS_TABS.map(([k, t]) => `<button data-tab="${k}" class="${INS.tab === k ? "on" : ""}">${t}${k === "overview" && f.length ? ` <span class="nb ${lv === "crit" ? "red" : lv === "warn" ? "amb" : "gray"}">${f.length}</span>` : ""}</button>`).join("")}</div>
     <div class="ins-body">`;
   if (INS.tab === "overview") {
@@ -158,6 +160,7 @@ function bindInspector() {
   side.querySelectorAll(".itabs button").forEach((b) => b.onclick = () => { INS.tab = b.dataset.tab; renderSide(); });
   side.querySelectorAll(".ins-nb").forEach((r) => r.onclick = (e) => { e.preventDefault(); S.sel = r.dataset.id; render(); });
   const iv = $("ins-inv"); if (iv) iv.onclick = () => { INV.f = {}; INV.q = label(byId(S.sel)); document.querySelector('#tabs button[data-view="inventory"]').click(); };
+  if (typeof noteBind === "function") noteBind(side);
   const ts = $("ins-tier"); if (ts) ts.onchange = () => { if (ts.value) setTier(byId(S.sel), ts.value === "__auto" ? "" : ts.value); };
 }
 (function () {

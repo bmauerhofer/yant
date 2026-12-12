@@ -387,6 +387,7 @@ def analyze(topo, tiers=None, tc_warn=20, poe_warn=80, poe_crit=90, err_prev=Non
             "kinds": kinds,
             "trunks": trunks,
             "uplinks": views.analyze_uplinks(topo, kinds, trunks),
+            "redundancy": views.analyze_redundancy(topo, kinds, tiers, stacks),
             "inventory": views.inventory(topo, kinds, stacks),
             "link_warnings": [dict(link=l["id"], a=l["a"], b=l["b"], text=w)
                               for l in topo["links"] for w in l.get("warnings", [])]}

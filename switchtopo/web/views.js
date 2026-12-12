@@ -5,6 +5,16 @@
 const VL_COL = { fwd: "#378ADD", blk: "#378ADD", one: "#E24B4A", trunk: "#378ADD" };
 const trA = () => (S.data && S.data.analysis.trunks) || { vlans: [], links: {}, issues: [], counts: {} };
 const upA = () => (S.data && S.data.analysis.uplinks) || { links: [], issues: [], oversub: [], thresholds: { warn: 50, crit: 80 } };
+const rdA = () => (S.data && S.data.analysis.redundancy) || { rows: [], issues: [], counts: {}, summary: {}, have: false };
+const RD_COL = { ok: "#1D9E75", one_device: "#EF9F27", single: "#E24B4A", unknown: "#98A2B3", none: "#98A2B3" };
+const RD_TXT = { ok: "redundant", one_device: "one upstream device", single: "one uplink only", unknown: "not polled", none: "no path to core" };
+function rdLinks() {      // link id -> status of the device whose uplink it is (worst one if two)
+  if (S._rdL && S._rdL.d === S.data) return S._rdL.m;
+  const rank = { single: 4, one_device: 3, ok: 2, unknown: 1, none: 0 }, m = {};
+  for (const r of rdA().rows) for (const u of r.ups) if (!m[u.link] || rank[r.status] > rank[m[u.link]]) m[u.link] = r.status;
+  S._rdL = { d: S.data, m };
+  return m;
+}
 const vlanSel = () => trA().vlans.find((v) => v.id === S.vlan) || null;
 const fmtBps = (b) => (b >= 1e9 ? `${+(b / 1e9).toFixed(b >= 1e10 ? 0 : 1)}G` : b >= 1e6 ? `${Math.round(b / 1e6)}M` : `${Math.round(b / 1e3)}k`);
 const lvlIcon = (l) => (l === "crit" ? "⛔" : l === "warn" ? "⚠" : "ℹ");
@@ -35,6 +45,14 @@ function viewLinkStyle(l, line, pa, pb, po) {
     }
     line.setAttribute("stroke", col); line.setAttribute("stroke-width", w);
     if (dash) line.setAttribute("stroke-dasharray", dash);
+    if (S.selLink === l.id) line.setAttribute("stroke-width", w + 2.5);
+  }
+  if (S.view === "redundancy") {
+    line.removeAttribute("stroke-dasharray");
+    const st = rdLinks()[l.id];
+    const col = st ? RD_COL[st] : "#d4d4d4", w = st ? (st === "unknown" ? 2.5 : 4) : 1.3;
+    line.setAttribute("stroke", col); line.setAttribute("stroke-width", w);
+    if (st === "unknown") line.setAttribute("stroke-dasharray", "6 4");
     if (S.selLink === l.id) line.setAttribute("stroke-width", w + 2.5);
   }
   if (S.view === "uplinks") {
@@ -74,9 +92,21 @@ function uplinkLegendHtml(compact) {
 function viewAfterRender() {
   const lg = $("upleg");
   if (lg) { lg.hidden = S.view !== "uplinks" || !S.data; if (!lg.hidden) lg.innerHTML = uplinkLegendHtml(true); }
-  if (S.view !== "vlans" && S.view !== "uplinks") return;
+  if (S.view !== "vlans" && S.view !== "uplinks" && S.view !== "redundancy") return;
   const gb = $("badges");
   const vis = new Set(visLinks().map((l) => l.id));
+  if (S.view === "redundancy") {
+    for (const r of rdA().rows) {
+      if (!S.pos[r.node] || (r.status === "ok" && !S.rdAll && S.sel !== r.node)) continue;
+      const g = document.querySelector(`#nodes g.node[data-id="${CSS.escape(r.node)}"]`);
+      if (!g) continue;
+      const p = S.pos[r.node], z = sizeOf(r.node);
+      const txt = r.status === "ok" ? `✓ ${r.phys} uplinks · ${r.devices.length > 1 ? r.devices.length + " devices" : "2 members"}`
+        : r.status === "single" ? "1 uplink only" : r.status === "one_device" ? `${r.phys} uplinks → 1 device`
+        : r.status === "unknown" ? `not polled · ${r.phys} link${r.phys === 1 ? "" : "s"} seen` : "no path to core";
+      svgPill(gb, p.x + z.w / 2, p.y + z.h + 4, txt, RD_COL[r.status], null, r.text || RD_TXT[r.status]);
+    }
+  }
   if (S.view === "vlans") {
     const T = trA(), v = vlanSel();
     if (v) {
@@ -218,6 +248,30 @@ function uplinkSide() {
   return h;
 }
 
+function redundancySide() {
+  const A = rdA(), sm = A.summary || {};
+  if (!A.have) return `<div class="card"><h4>Redundancy</h4><p class="muted" style="margin:0">No core found – set the tier of the core switches (right-click ▸ Tier).</p></div>`;
+  const tile = (k, n, t) => `<button class="rd-tile${S.rdF === k ? " on" : ""}" data-rdf="${k}" style="--c:${RD_COL[k]}"><b>${n || 0}</b><small>${t}</small></button>`;
+  let h = `<div class="card"><h4>Uplink redundancy <small>towards the core</small></h4>
+    <div class="rd-tiles">${tile("ok", sm.ok, "redundant")}${tile("one_device", sm.one_device, "one upstream device")}${tile("single", sm.single, "one uplink")}${tile("unknown", (sm.unknown || 0) + (sm.none || 0), "not polled / no path")}</div>
+    <p class="muted" style="margin:6px 0 0;font-size:11.5px">Uplinks = links to devices closer to the core. Redundant: two or more uplinks to two devices (or to two members of a stack / SVL). Port-channel members count as separate links.</p>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="rd-all" ${S.rdAll ? "checked" : ""}> Label redundant devices in the plan too</label></div>`;
+  h += issueList(A.issues.filter((i) => i.level !== "info"), A.issues) + issueList(A.issues.filter((i) => i.level === "info"), A.issues);
+  const order = { single: 0, one_device: 1, none: 2, unknown: 3, ok: 4 };
+  const rows = A.rows.filter((r) => !S.rdF || r.status === S.rdF || (S.rdF === "unknown" && r.status === "none"))
+    .sort((a, b) => order[a.status] - order[b.status] || NAME(a.node).localeCompare(NAME(b.node)));
+  h += `<div class="card"><h4>Devices${S.rdF ? ` <a href="#" id="rd-clear" style="font-weight:400">show all</a>` : ""}</h4><table class="t rd-t"><tr><th>Device</th><th>Uplinks</th><th>To</th></tr>
+    ${rows.map((r) => `<tr class="pick${S.sel === r.node ? " sel" : ""}" data-node="${esc(r.node)}" title="${esc(r.text || RD_TXT[r.status])}">
+      <td><span class="rd-dot" style="background:${RD_COL[r.status]}"></span>${esc(NAME(r.node))}</td>
+      <td>${r.ups.map((u) => esc(short(u.port)) + (u.phys > 1 ? ` (${u.phys})` : "")).join(", ") || "–"}${r.local_members.length === 1 && r.phys > 1 ? ' <span class="pct-warn" title="All uplinks on one stack member">· member ' + r.local_members[0] + "</span>" : ""}</td>
+      <td>${esc(r.devices.map(NAME).join(", ") || "–")}</td></tr>`).join("") || '<tr><td colspan="3" class="muted">None</td></tr>'}</table></div>`;
+  h += nodeCard();
+  h += `<div class="card"><h4>Legend</h4><div class="legend">
+    ${Object.entries({ ok: "redundant uplinks", one_device: "all uplinks to one device", single: "only one uplink", unknown: "not polled – links seen from neighbours" })
+      .map(([k, t]) => `<span><span style="display:inline-block;width:18px;border-top:${k === "unknown" ? "3px dashed" : "4px solid"} ${RD_COL[k]};vertical-align:3px;margin-right:3px"></span>${t}</span>`).join("")}</div></div>`;
+  return h;
+}
+
 function bindViews(side) {
   side.querySelectorAll(".vl-row").forEach((r) => (r.onclick = () => { S.vlan = +r.dataset.v; S.selLink = null; render(); }));
   side.querySelectorAll(".vl-link").forEach((r) => (r.onclick = () => {
@@ -225,7 +279,7 @@ function bindViews(side) {
     const l = linkById(r.dataset.link); if (l && S.selLink) zoomTo([l.a, l.b]);
   }));
   side.querySelectorAll(".iss").forEach((r) => (r.onclick = () => {
-    const all = S.view === "vlans" ? trA().issues : upA().issues, i = all[+r.dataset.iss];
+    const all = S.view === "vlans" ? trA().issues : S.view === "redundancy" ? rdA().issues : upA().issues, i = all[+r.dataset.iss];
     if (!i) return;
     if (i.link) S.selLink = i.link;
     if (S.view === "vlans" && i.vlans && i.vlans.length === 1 && !S.vlan) S.vlan = i.vlans[0];
@@ -235,4 +289,7 @@ function bindViews(side) {
   const va = $("vl-all"); if (va) va.onclick = (e) => { e.preventDefault(); S.vlan = null; render(); };
   const vi = $("vl-info-t"); if (vi) vi.onclick = () => { S.vlInfo = !S.vlInfo; renderSide(); };
   const ua = $("up-all"); if (ua) ua.onchange = (e) => { S.upAll = e.target.checked; render(); };
+  const ra = $("rd-all"); if (ra) ra.onchange = (e) => { S.rdAll = e.target.checked; render(); };
+  side.querySelectorAll(".rd-tile").forEach((b) => (b.onclick = () => { S.rdF = S.rdF === b.dataset.rdf ? null : b.dataset.rdf; renderSide(); }));
+  const rc = $("rd-clear"); if (rc) rc.onclick = (e) => { e.preventDefault(); S.rdF = null; renderSide(); };
 }

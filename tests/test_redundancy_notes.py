@@ -1,0 +1,131 @@
+"""View "Redundancy" (uplinks towards the core) and device notes (inventory.yaml 'notes:')."""
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from switchtopo import views  # noqa: E402
+from switchtopo.server import _inventory_table, _set_device_note  # noqa: E402
+from switchtopo.store import Store, device_notes  # noqa: E402
+
+
+def link(i, a, a_if, b, b_if, members=None):
+    return {"id": i, "a": a, "a_if": a_if, "b": b, "b_if": b_if,
+            "members": members or [[a_if, b_if]]}
+
+
+def net():
+    sw = lambda i, managed=True, **k: dict({"id": i, "hostname": i, "type": "switch", "managed": managed}, **k)
+    nodes = [sw("CORE1"), sw("CORE2"), sw("ACC-OK"), sw("ACC-ONE"), sw("ACC-DEV"), sw("ACC-STK"), sw("ACC-CHAIN"),
+             sw("CORE-STK"), sw("OLD", managed=False, access={"status": "auth"}), sw("ISLAND")]
+    links = [
+        link("l1", "ACC-OK", "Te1/1/1", "CORE1", "Te1/0/1"), link("l2", "ACC-OK", "Te1/1/2", "CORE2", "Te1/0/1"),
+        link("l3", "ACC-ONE", "Te1/1/1", "CORE1", "Te1/0/2"),
+        link("l4", "ACC-DEV", "Port-channel1", "CORE1", "Port-channel5",
+             members=[["Te1/1/1", "Te1/0/3"], ["Te1/1/2", "Te1/0/4"]]),
+        link("l5", "ACC-STK", "Te1/1/1", "CORE-STK", "Te1/0/1"), link("l6", "ACC-STK", "Te2/1/1", "CORE-STK", "Te2/0/1"),
+        link("l7", "ACC-CHAIN", "Gi1/0/48", "ACC-ONE", "Gi1/0/48"),
+        link("l8", "OLD", "Gi1/0/1", "CORE2", "Gi1/0/9"),
+        link("l9", "CORE1", "Te1/0/48", "CORE2", "Te1/0/48"),
+    ]
+    tiers = {"CORE1": 1, "CORE2": 1, "CORE-STK": 1, "ACC-OK": 3, "ACC-ONE": 3, "ACC-DEV": 3, "ACC-STK": 3,
+             "ACC-CHAIN": 3, "OLD": 3.5, "ISLAND": 3}
+    kinds = {n["id"]: "sw" for n in nodes}
+    stacks = {"CORE-STK": {"type": "stack", "members": [{"num": 1}, {"num": 2}]},
+              "ACC-STK": {"type": "stack", "members": [{"num": 1}, {"num": 2}]}}
+    return {"nodes": nodes, "links": links}, kinds, tiers, stacks
+
+
+class TestRedundancy(unittest.TestCase):
+    def setUp(self):
+        t, k, ti, st = net()
+        self.r = views.analyze_redundancy(t, k, ti, st)
+        self.rows = {x["node"]: x for x in self.r["rows"]}
+
+    def test_status(self):
+        s = {k: v["status"] for k, v in self.rows.items()}
+        self.assertEqual(s["ACC-OK"], "ok")
+        self.assertEqual(s["ACC-ONE"], "single")
+        self.assertEqual(s["ACC-DEV"], "one_device")          # port-channel: 2 links, one device
+        self.assertEqual(s["ACC-STK"], "ok")                  # two members of the upstream stack
+        self.assertEqual(s["ACC-CHAIN"], "single")            # daisy chain: its uplink is the access neighbour
+        self.assertEqual(s["OLD"], "unknown")
+        self.assertEqual(s["ISLAND"], "none")
+        self.assertNotIn("CORE1", s)
+
+    def test_details_and_findings(self):
+        self.assertEqual(self.rows["ACC-DEV"]["phys"], 2)
+        self.assertEqual(self.rows["ACC-STK"]["local_members"], [1, 2])
+        self.assertEqual(self.rows["ACC-CHAIN"]["devices"], ["ACC-ONE"])
+        lv = {i["nodes"][0]: i["level"] for i in self.r["issues"]}
+        self.assertEqual(lv["ACC-ONE"], "warn")
+        self.assertEqual(lv["ACC-DEV"], "warn")       # a second core exists: redundancy would be possible
+        self.assertNotIn("OLD", lv)
+        self.assertNotIn("ISLAND", lv)
+        self.assertIn("only one uplink", next(i["text"] for i in self.r["issues"] if i["nodes"][0] == "ACC-ONE"))
+        self.assertEqual(self.r["counts"]["warn"], 3)
+
+    def test_one_core_only_is_info(self):
+        t, k, ti, st = net()
+        t["nodes"] = [n for n in t["nodes"] if n["id"] in ("CORE1", "ACC-DEV")]
+        t["links"] = [l for l in t["links"] if l["id"] == "l4"]
+        r = views.analyze_redundancy(t, k, ti, st)
+        self.assertEqual(r["issues"][0]["level"], "info")
+
+    def test_no_core(self):
+        t, k, _, st = net()
+        r = views.analyze_redundancy(t, k, {}, st)
+        self.assertEqual((r["rows"], r["have"]), ([], False))
+
+
+class TestNotes(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.inv = os.path.join(self.d, "inventory.yaml")
+        with open(self.inv, "w", encoding="utf-8") as f:
+            f.write("# my comment\nseeds:\n  - 10.0.0.1\n")
+        self.st = Store(os.path.join(self.d, "data"), self.inv)
+
+    def tearDown(self):
+        shutil.rmtree(self.d, ignore_errors=True)
+
+    def test_set_and_remove(self):
+        r = _set_device_note(self.st, "ACC-SW1", "  Rack 2.14\nTausch Q2  ")
+        self.assertEqual(r["note"]["text"], "Rack 2.14\nTausch Q2")
+        inv = self.st.inventory()
+        self.assertEqual(inv["notes"]["ACC-SW1"]["text"], "Rack 2.14\nTausch Q2")
+        self.assertEqual(inv["seeds"], ["10.0.0.1"])
+        with open(self.inv, encoding="utf-8") as f:
+            self.assertIn("# my comment", f.read())                                # comments stay
+        self.assertNotIn("devices", inv)                                           # not an endpoint 'keep' entry
+        self.assertEqual(device_notes(inv)["acc-sw1"]["text"], "Rack 2.14\nTausch Q2")
+        _set_device_note(self.st, "acc-sw1", "changed")                            # same device, other case
+        self.assertEqual(list(self.st.inventory()["notes"]), ["ACC-SW1"])
+        _set_device_note(self.st, "ACC-SW1", "")
+        self.assertNotIn("notes", self.st.inventory())
+
+    def test_limits(self):
+        with self.assertRaises(ValueError):
+            _set_device_note(self.st, "", "x")
+        with self.assertRaises(ValueError):
+            _set_device_note(self.st, "SW", "x" * 1001)
+
+    def test_read_forms(self):
+        n = device_notes({"notes": {"SW1": "plain text", "SW2": {"text": "", "at": None}, "SW3": {"text": "t", "at": "2026-12-11T10:00"}}})
+        self.assertEqual(n, {"sw1": {"text": "plain text", "at": None}, "sw3": {"text": "t", "at": "2026-12-11T10:00"}})
+        self.assertEqual(device_notes({"notes": ["bad"]}), {})
+
+    def test_inventory_export_column(self):
+        full = {"notes": {"acc-sw1": {"text": "Rack 2.14"}},
+                "analysis": {"inventory": {"rows": [{"id": "ACC-SW1", "host": "ACC-SW1", "ports_used": 1, "ports_total": 2},
+                                                    {"id": "ACC-SW2", "host": "ACC-SW2"}]}}}
+        head, rows = _inventory_table(full)
+        self.assertEqual(head[-1], "Note")
+        self.assertEqual([r[-1] for r in rows], ["Rack 2.14", ""])
+
+
+if __name__ == "__main__":
+    unittest.main()

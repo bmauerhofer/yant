@@ -20,6 +20,7 @@ const REP_VIEWS = [
   ["Routing", ["Routing", "Static routes", "First hop redundancy"]],
   ["Interface errors", ["Interface errors"]],
   ["VLANs", ["VLANs / trunks"]],
+  ["Redundancy", ["Redundancy"]],
   ["Uplinks", ["Uplinks"]],
   ["Inventory", ["Inventory"]],
 ];
@@ -64,6 +65,8 @@ const REP_HINTS = [
   ["VLANs / trunks", /allowed VLAN/i, "tr-allowed", "Make the allowed VLAN lists match on both ends of the trunk."],
   ["VLANs / trunks", /native VLAN/i, "tr-native", "Use the same native VLAN on both ends of the trunk."],
   ["VLANs / trunks", /./, "trunk", "Check the trunk configuration on both ends."],
+  ["Redundancy", /only one uplink/i, "rd-single", "Add a second uplink, ideally to a second upstream switch (or a second stack member)."],
+  ["Redundancy", /./, "rd-dev", "Connect the second uplink to another upstream switch or stack member, so one failure does not cut the switch off."],
   ["Uplinks", /blocked by STP/i, "up-lb", "Use both uplinks: a port-channel or STP load balancing per VLAN group."],
   ["Uplinks", /./, "up-load", "Uplink close to full: add bandwidth (port-channel, faster link) or find what loads it."],
   ["Interface errors", /CRC/, "if-crc", "Check cabling, patch panel, SFP/optics and duplex; swap the patch cable first."],

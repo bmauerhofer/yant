@@ -20,6 +20,7 @@ from . import scope as scope_mod
 from . import routing as routing_mod
 from . import locate as locate_mod
 from . import update as update_mod
+from . import securecrt as crt_mod
 from .store import WRITE_LOCK, update_inventory
 from .discovery import Discovery
 
@@ -418,6 +419,19 @@ def make_handler(store, demo_dir=None, raw_dir=None):
                     body = json.dumps(full, ensure_ascii=False).encode("utf-8")
                     topo_cache.update(key=store.state_key(), body=body)   # after full(): it may save the layout
                 return self._send(200, body)
+            if u.path in ("/api/securecrt/preview", "/api/securecrt.xml", "/api/securecrt.csv"):
+                # SecureCRT sessions of the polled devices (securecrt.py) – no passwords
+                full = store.full()
+                if full is None:
+                    return self._send(404, {"error": "No topology yet"})
+                opts = crt_mod.options(q)
+                if u.path.endswith("/preview"):
+                    return self._send(200, crt_mod.preview(full, opts))
+                sess = crt_mod.sessions(full, opts)["sessions"]
+                stamp = (full.get("generated") or "")[:16].replace("T", "_").replace(":", "")
+                if u.path.endswith(".csv"):
+                    return self._attach(f"securecrt_{stamp}.csv", crt_mod.to_csv(sess), "text/csv; charset=utf-8")
+                return self._attach(f"securecrt_{stamp}.xml", crt_mod.to_xml(sess), "application/xml")
             if u.path in ("/api/inventory.csv", "/api/inventory.xlsx"):
                 full = store.full()
                 if full is None:
@@ -506,6 +520,17 @@ def make_handler(store, demo_dir=None, raw_dir=None):
                                         "current": {"generated": (topo or {}).get("generated"),
                                                     "switches": sum(1 for n in (topo or {}).get("nodes") or []
                                                                     if n.get("managed"))}})
+            if u.path == "/api/compare":
+                # compare mode: the archived network map, shaped like /api/topology
+                try:
+                    full = store.archive_full(q.get("id"))
+                except ValueError as e:
+                    return self._send(404, {"error": str(e)})
+                except Exception as e:      # analysis bug in an old map: say so instead of a broken page
+                    log.exception("Compare: archive could not be analysed")
+                    return self._send(500, {"error": f"Archive could not be analysed: {type(e).__name__}: {e}"})
+                full["nodes"] = [routing_mod.strip_for_ui(n) for n in full["nodes"]]
+                return self._send(200, full)
             if u.path == "/api/archive/export":
                 import io
                 from urllib.parse import quote
@@ -804,6 +829,12 @@ def make_handler(store, demo_dir=None, raw_dir=None):
                     return self._send(200, _set_device_ip(store, body.get("hostname"), body.get("ip")))
                 except ValueError as e:
                     return self._send(400, {"error": str(e)})
+            if u.path == "/api/device-note":
+                body = self._json()
+                try:
+                    return self._send(200, _set_device_note(store, body.get("hostname"), body.get("note")))
+                except ValueError as e:
+                    return self._send(400, {"error": str(e)})
             if u.path == "/api/device-tier":
                 body = self._json()
                 try:
@@ -852,13 +883,15 @@ def _inventory_table(full, ids=None):
         by = {r["id"]: r for r in rows}
         rows = [by[i] for i in ids if i in by]
     header = ["Hostname", "Type", "IP address", "Model", "Members", "Serial numbers", "Software", "Uptime",
-              "Last reload reason", "System restarted at", "Mode", "Ports used", "Ports total", "Port utilization %"]
+              "Last reload reason", "System restarted at", "Mode", "Ports used", "Ports total", "Port utilization %", "Note"]
+    notes = full.get("notes") or {}
     out = []
     for r in rows:
         pct = round(100 * r["ports_used"] / r["ports_total"]) if r.get("ports_total") else None
         out.append([r["host"], _KIND.get(r.get("kind"), r.get("kind")), r.get("ip"), r.get("model"), r.get("members") or 1,
                     ", ".join(r.get("serials") or []), r.get("version"), r.get("uptime"), r.get("reload_reason"),
-                    r.get("restarted_at"), r.get("sw_mode") or "", r.get("ports_used"), r.get("ports_total"), pct])
+                    r.get("restarted_at"), r.get("sw_mode") or "", r.get("ports_used"), r.get("ports_total"), pct,
+                    (notes.get(str(r["host"]).lower()) or notes.get(str(r["id"]).lower()) or {}).get("text") or ""])
     return header, out
 
 
@@ -1146,6 +1179,33 @@ def _set_device_ip(store, hostname, ip):
         cur.pop("devices", None)
     update_inventory(store.inventory_path, cur)       # only the changed keys – comments stay
     return {"ok": True, "fixed_ips": _fixed_ips(cur)}
+
+
+@_locked
+def _set_device_note(store, hostname, note):
+    """Set (or remove with an empty text) the note of a device: 'notes:' in inventory.yaml, key = hostname."""
+    import datetime
+    from .store import NOTE_MAX
+    hostname = str(hostname or "").strip()
+    if not hostname:
+        raise ValueError("hostname missing")
+    text = str(note or "").replace("\r\n", "\n").strip()
+    if len(text) > NOTE_MAX:
+        raise ValueError(f"The note is too long (at most {NOTE_MAX} characters).")
+    cur = dict(store.inventory())
+    notes = dict(cur.get("notes") or {}) if isinstance(cur.get("notes"), dict) else {}
+    key = next((k for k in notes if str(k).lower() == hostname.lower()), hostname)
+    if text:
+        at = datetime.datetime.now().isoformat(timespec="minutes")
+        notes[key] = {"text": text, "at": at}
+    else:
+        notes.pop(key, None)
+    if notes:
+        cur["notes"] = notes
+    else:
+        cur.pop("notes", None)
+    update_inventory(store.inventory_path, cur)       # only the changed keys – comments stay
+    return {"ok": True, "note": {"text": text, "at": at} if text else None}
 
 
 @_locked

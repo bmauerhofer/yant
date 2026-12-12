@@ -12,8 +12,8 @@ const LOOK = (() => {
 })();
 function lookSave() { try { localStorage.setItem("st.look", JSON.stringify(LOOK)); } catch (e) { /* private mode */ } }
 const lookNew = () => LOOK.plan === "new";
-const LOOK_VIEWS = new Set(["topo", "stp", "vtp", "ntp", "errors", "vlans", "uplinks"]);
-const BAND_VIEWS = new Set(["topo", "stp", "vtp", "ntp", "errors", "vlans", "uplinks"]);
+const LOOK_VIEWS = new Set(["topo", "stp", "vtp", "ntp", "errors", "vlans", "uplinks", "redundancy"]);
+const BAND_VIEWS = new Set(["topo", "stp", "vtp", "ntp", "errors", "vlans", "uplinks", "redundancy"]);
 const LVL_COL = { crit: "#D92D20", warn: "#DC6803", info: "#98A2B3" };
 const tierLabel = (t) => ({ 0: "Firewall / WAN", 0.5: "Datacenter core", 0.75: "Datacenter access",
   1: S.data && S.data.two_tier ? "Core / Distribution" : "Core", 2: "Distribution", 3: "Access", 3.5: "Not polled", 4: "Other devices" }[t] || `Tier ${t}`);
@@ -55,6 +55,7 @@ function findingsAll() {
   for (const [id, st] of Object.entries(A.stacks || {})) for (const w of st.warnings || []) add(w.level, `${id}: ${w.text}`, [id], "Stacks");
   for (const w of (A.trunks || {}).issues || []) if (w.level !== "info") add(w.level, w.text, w.nodes, "VLANs / trunks");
   for (const w of (A.uplinks || {}).issues || []) add(w.level, w.text, w.nodes, "Uplinks");
+  for (const w of (A.redundancy || {}).issues || []) add(w.level, w.text, w.nodes, "Redundancy");
   for (const w of (A.l3 || {}).warnings || []) add("warn", w.text, null, "Routing");
   for (const w of ((A.routing || {}).statics || {}).issues || []) if (w.level !== "info") add(w.level, w.text, w.nodes, "Static routes");
   for (const w of (A.stp || {}).warnings || []) add(w.level || "warn", w.text || String(w), w.nodes, "STP");
@@ -407,6 +408,7 @@ function nodeExtras() {
       t.textContent = "?";
       el("title", {}, q).textContent = `Tier "${tierLabel(ti.tier)}" is a guess: ${ti.reasons.join(", ")}.\nRight-click ▸ Tier to set it.`;
     }
+    if (typeof noteMarks === "function") noteMarks(g, n, z);
   }
 }
 
@@ -488,6 +490,7 @@ function lookControls() {
   $("lk-ssh-n").textContent = ns ? `(${ns})` : "";
   const na = Object.keys(accParents()).length;
   $("lk-acc-n").textContent = na ? `(${na})` : "";
+  const nn = Object.keys((S.data && S.data.notes) || {}).length; if ($("lk-notes-n")) $("lk-notes-n").textContent = nn ? `(${nn})` : "";
   laySums();
 }
 (function initLook() {
@@ -503,11 +506,15 @@ function lookControls() {
     <div class="lk-note" id="lk-bands-note" hidden><button class="ghost sm" id="lk-auto">Auto-arrange</button></div>
     <label class="row" id="lk-end-row" title="APs and phones connected to one switch as one chip under the switch (click the chip to show them)">
       <span class="key"><span class="k-chip">▸ 3</span></span><span class="lbl">Group APs / phones</span><input type="checkbox" id="chk-end"><span class="sw2"></span></label>
+    <label class="row" id="lk-notes-row" title="A ✎ on devices with a note – point at it to read the note. Write notes in the device card.">
+      <span class="key"><span class="k-note">✎</span></span><span class="lbl">Notes <span class="muted" id="lk-notes-n"></span></span><input type="checkbox" id="chk-notes"><span class="sw2"></span></label>
     <label class="row" title="Show devices on which the SSH login failed (login/enable rejected, SSH refused, no answer, host key, jumphost). Off: they are hidden">
       <span class="key"><span class="k-nossh">✕</span></span><span class="lbl">Devices without SSH login <span class="muted" id="lk-ssh-n"></span></span><input type="checkbox" id="chk-nossh"><span class="sw2"></span></label>
     <label class="row" id="lk-acc-row" title="Access switches below the same uplink switch as one chip under it (click the chip to show them) – clearer in large networks">
       <span class="key"><span class="k-chip">▸ 9</span></span><span class="lbl">Group access switches <span class="muted" id="lk-acc-n"></span></span><input type="checkbox" id="chk-acc"><span class="sw2"></span></label>`);
   layBuild();
+  $("chk-notes").checked = LOOK.notes !== false;
+  $("chk-notes").onchange = (e) => { LOOK.notes = e.target.checked; lookSave(); render(); };
   $("chk-acc").checked = !!LOOK.groupAcc;
   $("chk-acc").onchange = (e) => { LOOK.groupAcc = e.target.checked; lookSave(); render(); };
   if (LOOK.groupEnd === undefined) LOOK.groupEnd = true;

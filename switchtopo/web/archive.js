@@ -66,7 +66,8 @@ function arcRender(msg) {
       btns = `<button type="button" class="sm" data-arc-no="1">Cancel</button><button type="button" class="sm primary" data-arc-yes="${esc(a.id)}" ${off}>Restore</button>`;
     } else {
       btns = (a.open ? `<span class="arc-tag" title="The current network map was opened from this archive">open now</span>`
-        : `<button type="button" class="sm" data-arc-restore="${esc(a.id)}" ${off}>Restore</button>`) + exp + trash;
+        : `<button type="button" class="sm" data-arc-restore="${esc(a.id)}" ${off}>Restore</button>`) +
+        (ARC.hasData ? `<button type="button" class="sm" data-arc-cmp="${esc(a.id)}" title="Compare this archive with the current network map – before / after in every view">Compare</button>` : "") + exp + trash;
     }
     return `<div class="arc-row${conf ? " conf" : ""}${del ? " del" : ""}${a.open ? " open" : ""}">
       <div class="arc-i"><b>${esc(a.name)}</b><small>${info}</small>${note}</div>${btns}</div>`;

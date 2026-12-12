@@ -238,7 +238,8 @@ function render() {
   $("groupbar").hidden = S.view !== "stp" && S.view !== "vlans";
   $("layers").hidden = S.view === "routing" || poe;
   document.querySelector(".canvas-wrap").classList.toggle("poe", poe);
-  document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x.dataset.view === S.view));
+  document.querySelectorAll("#tabs button[data-view]").forEach((x) => x.classList.toggle("on", x.dataset.view === S.view));
+  tabGroupsSync();
   if (S.view === "vlans") renderVlanBar(); else renderGroupbar();
   if (S.view === "inventory") renderInventory();
   else if (poe) renderDash();
@@ -557,7 +558,7 @@ function borderPt(c, dx, dy, w = W, h = H) {
 
 function renderAreas() {
   const ga = $("areas"), gt = $("areatitles"); ga.innerHTML = ""; gt.innerHTML = "";
-  if (S.view === "vlans" || S.view === "uplinks") return;      // these views colour the links themselves
+  if (S.view === "vlans" || S.view === "uplinks" || S.view === "redundancy") return;      // these views colour the links themselves
   const vis = new Set(visNodes().map((n) => n.id));
   for (const a of loopAreasVisible()) {
     const ids = a.nodes.filter((id) => vis.has(id) && S.pos[id]);
@@ -1145,6 +1146,8 @@ function renderSide() {
     h += vlanSide();
   } else if (S.view === "uplinks") {
     h += uplinkSide();
+  } else if (S.view === "redundancy") {
+    h += redundancySide();
   } else if (S.view === "inventory") {
     h += inventorySide();
   } else if (S.view === "routing") {
@@ -1637,8 +1640,39 @@ function savePositions(ack) {
     body: JSON.stringify({ positions: S.pos, ack_new: ack }) }), 300);
 }
 
+// ------------------------------------------------------------------ view groups (Layer 2, Health): a button with a menu
+// The group shows the active view of it and the sum of its counters; the menu is placed with position: fixed because
+// the tab bar scrolls sideways (overflow) and would cut it off.
+function tabGroupsSync() {
+  document.querySelectorAll("#tabs .tgrp").forEach((g) => {
+    const on = g.querySelector(".tg-menu button.on"), tg = g.querySelector(".tg");
+    tg.classList.toggle("act", !!on);
+    tg.querySelector(".tg-cur").textContent = on ? [...on.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join("").trim() : "";
+    let n = 0, red = false;
+    g.querySelectorAll(".tg-menu .nb").forEach((x) => { if (!x.hidden) { n += +x.textContent || 0; red = red || x.classList.contains("red"); } });
+    const nb = tg.querySelector(".nb");
+    nb.textContent = n ? String(n) : ""; nb.className = "nb " + (red ? "red" : "amb"); nb.hidden = !n;
+  });
+}
+function tabMenuClose() { document.querySelectorAll("#tabs .tg-menu").forEach((m) => { m.hidden = true; }); document.querySelectorAll("#tabs .tg.open").forEach((b) => b.classList.remove("open")); }
+document.querySelectorAll("#tabs .tg").forEach((b) => (b.onclick = (e) => {
+  e.stopPropagation();
+  const m = b.parentElement.querySelector(".tg-menu"), was = !m.hidden;
+  tabMenuClose();
+  if (was) return;
+  const r = b.getBoundingClientRect();
+  m.style.left = Math.max(4, Math.min(r.left, window.innerWidth - 230)) + "px";
+  m.style.top = (r.bottom - 2) + "px";
+  m.hidden = false; b.classList.add("open");
+}));
+document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".tgrp")) tabMenuClose(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") tabMenuClose(); });
+window.addEventListener("resize", tabMenuClose);
+$("tabs").addEventListener("scroll", tabMenuClose);
+
 // ------------------------------------------------------------------ buttons
-document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => {
+document.querySelectorAll("#tabs button[data-view]").forEach((b) => (b.onclick = () => {
+  tabMenuClose();
   const was = S.view; S.view = b.dataset.view; render();
   if ((was === "routing") !== (S.view === "routing")) fitView();
 }));
@@ -1686,6 +1720,7 @@ function openExport(kind) {
 }
 $("btn-drawio").onclick = () => { $("menu-export").hidden = true; busyRun("Exporting to draw.io …", exportDrawio); };   // export.js: the view as shown
 $("btn-eplist").onclick = () => { $("menu-export").hidden = true; epExport(); };      // locate.js
+$("btn-crt").onclick = () => { $("menu-export").hidden = true; openSecureCRT(); };      // securecrt.js
 $("btn-report").onclick = () => { $("menu-export").hidden = true; busyRun("Building the report …", openReport); };    // report.js
 $("btn-cml").onclick = () => {};                                                        // coming soon
 $("btn-export").onclick = (e) => { e.stopPropagation(); $("menu-export").hidden = !$("menu-export").hidden; };
@@ -1986,6 +2021,7 @@ function updateCountsEmpty() {
   document.querySelectorAll("#tabs .nb").forEach((x) => { x.textContent = ""; x.hidden = true; });
   document.querySelectorAll("#layers .nb").forEach((x) => { x.textContent = ""; });
   $("lk-ep-note").hidden = true;
+  tabGroupsSync();
 }
 function setNb(id, n, cls) { const el = $(id); el.textContent = n ? String(n) : ""; el.className = "nb " + cls; el.hidden = !n; }
 function updateCounts() {
@@ -2035,6 +2071,9 @@ function updateCounts() {
   const inv = ((a.inventory || {}).rows || []);
   const nc = inv.filter((r) => r.crash).length, no = inv.filter((r) => r.odd_version).length;
   setNb("nb-inventory", nc + no, nc ? "red" : "amb");
+  const rc = (a.redundancy || {}).counts || {};
+  setNb("nb-redundancy", (rc.crit || 0) + (rc.warn || 0), rc.crit ? "red" : "amb");
+  tabGroupsSync();
   updateLayerCount();
 }
 function updateLayerCount() {

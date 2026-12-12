@@ -229,7 +229,7 @@ class TestDemoViews(unittest.TestCase):
         self.assertEqual([r[0] for r in rows], ["CORE-SW1", "ACC-SW1"])
         z = zipfile.ZipFile(io.BytesIO(workbook(header, rows)))
         sheet = z.read("xl/worksheets/sheet1.xml").decode()
-        self.assertIn("<autoFilter ref=\"A1:N3\"/>", sheet)
+        self.assertIn("<autoFilter ref=\"A1:O3\"/>", sheet)       # O: column "Note"
         self.assertIn("Last reload reason", sheet)
 
 

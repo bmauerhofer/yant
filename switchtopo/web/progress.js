@@ -161,6 +161,7 @@ $("canvas").addEventListener("contextmenu", (e) => {
   m.innerHTML = `<div class="ctx-h">${esc(label(n))}<small>${esc(n.ip || "")}</small></div>
     ${it("rs1", "Re-scan device", rs && !busy, busy ? "A scan is running" : rs ? "" : "Device has no IP address or cannot be polled")}
     ${it("rs2", "Re-scan with neighbours", rs && !busy)}
+    ${typeof canSSH === "function" ? `<hr>${it("ssh", "Open SSH", canSSH(n), canSSH(n) ? SSH_TIP : "No IP address or not an SSH device")}` : ""}
     <hr>${it("cfg", "Running config …", cfg, cfg ? "" : "Only for polled devices")}
     ${it("inv", "Show in inventory", n.managed)}
     ${it("sel", "Show details", true)}
@@ -178,6 +179,7 @@ $("canvas").addEventListener("contextmenu", (e) => {
     const a = b.dataset.act;
     if (a === "rs1" || a === "rs2") return rescan([n.id], a === "rs2");
     if (a.startsWith("tier:")) return setTier(n, a.slice(5));
+    if (a === "ssh") return openSSH(n);
     if (a === "inv") { INV.f = {}; INV.q = label(n); S.sel = n.id; return document.querySelector('#tabs button[data-view="inventory"]').click(); }
     S.sel = n.id;
     if (a === "cfg" && typeof INS !== "undefined") INS.tab = "config";

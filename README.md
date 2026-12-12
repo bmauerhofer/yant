@@ -421,8 +421,10 @@ and `show glbp brief`. The entries of all switches are merged per VLAN and group
 
 ## Web UI
 
-- **Header bar:** views Topology, STP, VTP, NTP-Sync, PoE, Routing and Interface Errors as tabs. The number on a tab shows the notes
-  of that view (red = critical). On the right: search, export (draw.io, CML) and scan.
+- **Header bar:** the views as tabs, grouped: *Topology*, *Layer 2 ▾* (STP, VTP, VLANs, Redundancy, Uplinks),
+  *Routing*, *Health ▾* (NTP-Sync, PoE, Interface errors) and *Inventory*. A group opens a menu with its views; while
+  one of them is shown, the group reads e.g. *Layer 2 › STP*. The number on a tab shows the notes of that view, on a
+  group the sum of its views (red = critical). On the right: search, export (draw.io, CML) and scan.
 - **Search** (key `/`): finds devices by hostname, IP, platform or serial number and ports such as `gi1/0/48`.
   Arrow keys and Enter jump to the match and select it; hidden devices are shown.
 - **Layers** (panel at the top left of the diagram), collapsible with the arrow. Four sections that open and close
@@ -706,6 +708,24 @@ selected and closes on a click into the empty plan. Both are kept in the browser
 - Not possible while a scan is running. Archive and restore are refused when the request does not come from the
   YANT page itself (no JSON body, or an Origin of another site) – another web page cannot move your data.
 
+### Compare with an archive (before / after)
+
+*Archive* → **Compare** next to an archive compares it with the current network map – e.g. before and after a
+rebuild. A yellow bar above the plan switches between:
+- **Before** – the archived plan (devices that are still there keep their current place); devices that were removed
+  later have a red ring, changed ones an amber ring
+- **Changes** – the current plan with the differences marked: new devices and links green, changed devices amber,
+  removed devices as red dashed ghosts at their old place, removed links as red dashed lines
+- **After** – the current plan without marks
+
+Every view shows its own changes: Topology devices, links, software, IP, model, tier and stack members; STP the root
+bridge per VLAN (e.g. *Root bridge VLAN 1,10-34: CORE-SW2 → CORE-SW1*) and the STP mode; VTP mode and domain;
+Redundancy the uplink status; and in every view the findings that are new or fixed (numbers inside a finding, such
+as a percentage, are ignored). The sidebar lists the changes of the view (or of all views); a click, or ◀ ▶ in the
+bar, zooms to it. Access points are summed up in one line. *Exit* ends the comparison; a scan or opening an archive
+ends it too. Comparing changes nothing: neither the archive nor the current map, and positions moved in the
+*Before* plan are not saved. The archive is analysed in a temporary copy in the system temp folder.
+
 ### Delete all data (before handing the tool on)
 
 *Scan* ▸ **Delete all data …** (bottom left in the scan dialog) removes everything the scans collected, e.g. before
@@ -783,6 +803,23 @@ It is a snapshot (`load-interval` of the interface, default 5 minutes) – not a
 **Legend:** a small card at the top right of the plan (and in the sidebar) explains the colours: green below the
 warning threshold (default 50 %), orange from the warning threshold, red from the critical threshold (80 %), gray
 = no rate (not polled, not a switch uplink); the thicker the line, the busier the link.
+
+## Redundancy view
+
+Tab **Layer 2 ▾ → Redundancy** – how each polled switch (and WLC) is connected towards the core. Uplinks are the links
+to neighbours that are closer to the core (shortest path over the switch-to-switch links; core = tier *Core* or
+above, datacenter core, firewall/WAN – set by name, signals or by hand, see *Tiers*). Daisy-chained access switches
+count their neighbour towards the core as uplink. Per device:
+- **redundant** (green) – two or more uplinks to two devices, or to two members of an upstream stack / SVL
+- **one upstream device** (orange) – all uplinks, e.g. both members of a port-channel, end on one device: if it fails,
+  the switch is cut off. A warning when there is a second device at that level (redundancy possible), else a note
+- **one uplink only** (red line, warning) – a broken cable, SFP or port cuts the switch off
+- **not polled** (gray, dashed) – only the links seen from polled neighbours are known; never a finding
+
+The plan colours the uplinks by the status and labels the devices that are not redundant (optionally all). The
+sidebar has the counts (click one to filter), the findings and a table per device with its uplink ports and
+upstream devices; *member n* marks a stack whose uplinks are all on one member (see also the *Stacks* findings).
+The findings appear in the report under *Redundancy*.
 
 ## Inventory view
 
@@ -969,6 +1006,34 @@ The second switch filters: *Critical* only, *+ Warnings* (default) or *+ Notes*.
 and device counts. A device name jumps to the device in the plan. *Print / PDF* prints the report alone; choose
 *Save as PDF* as the printer for a PDF. Layout and filter are kept in the browser.
 
+**SecureCRT sessions:** *Export → SecureCRT sessions* turns the polled devices into SecureCRT sessions (SSH2,
+port 22). APs, phones and end devices are left out; switches, routers, WLCs and firewalls that were seen but not
+polled can be added (folder *Not polled*). The dialog sets:
+- **Folders** – by tier (*Core*, *Distribution*, *Access*, *Datacenter core*, *WLC*, *Router*, *Firewall* …), by
+  model family (*C9300*, *N9K* …) or flat; all below a top folder (default *YANT*)
+- **Session name** – hostname or *hostname (IP)*; **Connect to** – IP address or hostname (DNS)
+- **Username** – optional, prefilled with the username of the scan; empty: SecureCRT asks at login
+- **Format** – XML for SecureCRT *File → Import Settings*, or CSV for VanDyke's script
+  *ImportArbitraryDataFromFileToSecureCRTSessions* (columns session_name, hostname, protocol, port, username, folder)
+
+A preview shows the folder tree before the export. No passwords are exported (YANT does not store any). The import
+adds the folder; existing sessions in SecureCRT stay as they are. All other session settings (terminal, colours,
+logging) come from SecureCRT's default session. The options are kept in the browser.
+
+**Device notes:** the device card (sidebar, Topology view) has *+ Add note* – free text such as site, room, rack,
+contact or a planned replacement (up to 1000 characters; Ctrl+Enter saves, Esc cancels). The note shows as a yellow
+box in the card, with the date of the last change; a click edits or deletes it. In the plan a device with a note has
+a small ✎ at its top left corner – point at it to read the note (layer *Notes* switches the marks off). The note is
+also a column of the inventory export. Notes are saved in `inventory.yaml` under `notes:` (key = hostname), so they
+survive every scan and archive; *Delete all data* with the network settings removes them.
+
+**Open SSH:** the device card in the sidebar and the right-click menu of a device have *Open SSH*. It opens the link
+`ssh://user@IP`; Windows starts the program registered for ssh:// links – SecureCRT, PuTTY, WinSCP or another one.
+To use SecureCRT, register it as the program for SSH links (in SecureCRT under *Options → Global Options*, or in
+Windows under *Settings → Apps → Default apps → Choose defaults by link type → SSH*). The username is the one of the
+SecureCRT dialog, otherwise the one of the scan. The browser asks once before it opens the program. Available for
+devices with an IP address except APs, phones and end devices.
+
 **Cisco CML** (*coming soon* – greyed out in the web UI; the command line `python -m switchtopo export cml -o lab.yaml` works as before).
 Import in CML via *Import Lab*. Included are:
 - nodes with position, node definition as configured (`iosvl2`, `cat9000v`, `ioll2-xe`; firewall as `asav`;
@@ -1063,9 +1128,10 @@ switchtopo/
   export_cml.py     CML lab export with startup configuration
   locate.py         endpoint search (MAC/ARP tables -> switch port)
   update.py         update notice (asks GitHub once at start, downloads nothing)
+  securecrt.py      SecureCRT sessions of the polled devices (XML / CSV)
   server.py         web server + API (standard library only)
   web/              web UI (HTML/JS/CSS, no external libraries); look.js: new plan display, report.js: written report, busy.js: busy indicator,
-                    locate.js: endpoint search, update.js: update notice,
+                    locate.js: endpoint search, update.js: update notice, securecrt.js: SecureCRT export, notes.js: device notes, compare.js: compare with an archive,
                     inspector.js: inspector sidebar, progress.js: scan progress and re-scan
 demo/               demo generator (nxos_demo.py: Nexus vPC pair, routing_demo.py: routing tables,
                     extra_demo.py: port lists, trunks, rates, running configs), demo inventory
