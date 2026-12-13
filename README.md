@@ -1,4 +1,4 @@
-# YANT
+# YANT - Yet Another Network Tool
 
 Topology diagram for Cisco switches with additional views for **STP**, **VTP**, **PoE** and **interface errors**.
 Discovery runs via **CDP/LLDP**; the diagram is shown in the browser and can be edited in draw.io style.
