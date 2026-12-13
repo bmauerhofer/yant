@@ -494,7 +494,7 @@ class Store:
     # settings in inventory.yaml that belong to one network (customer): removed by wipe(settings=True).
     # General settings (workers, timeouts, thresholds, login protection, CML …) stay.
     NETWORK_KEYS = ("seeds", "scope", "mgmt_networks", "scan_mode", "targets", "target_neighbors", "max_hops",
-                    "credentials", "jumphost", "wlc", "devices", "skip_hosts", "tiers", "notes")
+                    "credentials", "jumphost", "wlc", "devices", "skip_hosts", "tiers", "notes", "scan_profiles", "scan_profile")
 
     def wipe(self, archives=False, host_keys=False, settings=False):
         """Delete all data of the scanned networks, e.g. before handing the tool on: the current network map,
@@ -634,6 +634,18 @@ class Store:
         write_json(self.layout_path, lay, indent=1)
 
     @property
+    def internet_path(self):
+        return os.path.join(self.data_dir, "internet.json")
+
+    def internet(self):
+        """Last traceroute and the exits set / removed by hand (internet.py)."""
+        st = self._read(self.internet_path, {})
+        return st if isinstance(st, dict) else {}
+
+    def save_internet(self, st):
+        write_json(self.internet_path, st, indent=1, ensure_ascii=False)
+
+    @property
     def overrides_path(self):
         return os.path.join(self.data_dir, "overrides.json")
 
@@ -751,6 +763,8 @@ class Store:
         res["tier_info"] = tinfo
         res["two_tier"] = L.two_tier(tinfo)
         res["notes"] = device_notes(inv)
+        from . import internet
+        res["internet"] = internet.build(topo, self.internet())
         poe = inv.get("poe") or {}
         prev, prev_ts = self.prev_counters(topo.get("generated"))
         res["analysis"] = analyze(topo, tiers, inv.get("tc_warn", 20), poe.get("warn_pct", 80), poe.get("crit_pct", 90),

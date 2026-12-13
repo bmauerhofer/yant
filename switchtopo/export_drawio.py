@@ -13,6 +13,7 @@ from .layout import NODE_W, NODE_H
 
 ROOT_GLOW = {"root": "#1D9E75", "backup": "#7F56D9", "vtp": "#1D9E75"}
 PRIMARY_COL = "#D97706"
+CLOUD_W, CLOUD_H = 106, 57      # internet exit, as in the web UI
 ROLE = {"root": ("R", "#1D9E75"), "designated": ("D", "#378ADD"), "alternate": ("A", "#E24B4A"),
         "backup": ("B", "#BA7517"), "disabled": ("X", "#888780"), "master": ("M", "#7F77DD")}
 
@@ -324,6 +325,32 @@ def build(full, include_endpoints=False, icons=False, include_aps=True, include_
                f"dashed=1;dashPattern=6 4;strokeWidth=2;strokeColor=#7F77DD;labelBackgroundColor="
                f"{'#E24B4A' if bad else '#7F77DD'};fontColor=#ffffff;fontStyle=1;",
                label=("⚠ " if bad else "") + "<br>".join(escape(t["text"]) for t in v["tags"]))
+    above = 0       # the info text lies above the clouds
+    for i, e in enumerate((full.get("internet") or {}).get("exits") or []):      # internet exit (internet.py)
+        if e["node"] not in ids:
+            continue
+        x, y = pos[e["node"]]["x"], pos[e["node"]]["y"]
+        q = e.get("pos") or {"x": (NODE_W - CLOUD_W) / 2, "y": -110}
+        above = min(above, y + q["y"])
+        sure = e["status"] != "presumed"
+        f_, s_ = ("#e8f2fc", "#2a7ab0") if sure else ("#f8fafc", "#98a2b3")
+        dash = "" if sure else "dashed=1;"
+        p.node(f"inet{i}", f"<b>{'Internet' if sure else 'Internet?'}</b><br>"
+                           + {"presumed": "presumed", "confirmed": "confirmed", "manual": "set by you"}[e["status"]],
+               f"ellipse;shape=cloud;whiteSpace=wrap;html=1;fontSize=11;strokeWidth=2;fillColor={f_};strokeColor={s_};{dash}",
+               x + q["x"], y + q["y"], CLOUD_W, CLOUD_H, data={"found_by": e["title"], "details": " | ".join(e["text"])})
+        p.edge(f"inet{i}", f"inet{i}", ep(e["node"], ""), f"strokeWidth=2;strokeColor={s_};{dash}")
+    for i, e in enumerate((full.get("internet") or {}).get("firewalls") or []):  # internet firewall: frame and title
+        if e["node"] not in ids:
+            continue
+        x, y = pos[e["node"]]["x"], pos[e["node"]]["y"]
+        sure = e["status"] != "presumed"
+        p.text(f"inetfw{i}", "", x - 10, y - 10, NODE_W + 20, NODE_H + 20)
+        p.root[-1].set("style", "rounded=1;arcSize=16;fillColor=none;strokeColor=#D97706;strokeWidth=2;html=1;pointerEvents=0;"
+                       + ("" if sure else "dashed=1;"))
+        p.text(f"inetfwl{i}", "<b>Internet firewall" + ("" if sure else "?") + "</b>", x + NODE_W / 2 - 59, y - 21, 118, 20)
+        p.root[-1].set("style", "rounded=1;arcSize=50;fillColor=#854F0B;strokeColor=none;fontColor=#ffffff;fontSize=11;"
+                                "align=center;verticalAlign=middle;html=1;")
     l3w = (full["analysis"].get("l3") or {}).get("warnings", [])
     info = [f"Created with YANT · {escape(full.get('generated', ''))} · Source: {escape(full.get('source', ''))}"
             " · <font color=\"#7F77DD\"><b>purple</b></font> = Layer 3 link with routing protocol, dashed = routing adjacency without a direct link"]
@@ -336,7 +363,8 @@ def build(full, include_endpoints=False, icons=False, include_aps=True, include_
     if noacc:
         info.append("Not polled: " + ", ".join(f"{escape(n.get('label') or n['id'])} ({escape(n['access']['text'])})"
                                                     for n in noacc))
-    p.text("info", "<br>".join(info), 10, -(30 + 16 * len(info)), 900, 20 + 16 * len(info))
+    long = sum(1 + len(x) // 150 for x in info) if above else len(info)       # wrapped lines
+    p.text("info", "<br>".join(info), 10, above - (30 + 16 * long), 900, 20 + 16 * long)
 
     # ---------------- STP per group
     stp = full["analysis"]["stp"]

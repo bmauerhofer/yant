@@ -216,6 +216,7 @@ async function drawioXml(prog) {
     if (done.has(e) || !visible(e)) return;
     if (e.classList && (e.classList.contains("hit") || e.classList.contains("kind-ic"))) return;   // click areas, small type icons
     if (!parent && e.getAttribute("data-l") && (tag === "g" || tag === "rect" || tag === "text") && linkLabel(e, tag)) return;
+    if (tag === "g" && e.classList.contains("inet-c")) return cloud(e);
     if (tag === "g") {
       // a device / tile / chip: one draw.io group – its first box is the group, everything else inside
       if (e.classList.contains("node") && !parent) return group(e);
@@ -302,6 +303,24 @@ async function drawioXml(prog) {
     }
     if (tag === "polygon") filled(e, matOf(e), parent);
   };
+  // the internet cloud: one draw.io cloud with its text, the line docked to the cloud and to its device
+  const cloud = (g) => {
+    const ln = g.querySelector(".inet-ln"), p = g.querySelector(".inet-p"), [t1, t2] = g.querySelectorAll("text");
+    const dev = nodeCell[g.getAttribute("data-inet")], m = matOf(p), bb = p.getBBox(), ml = matOf(ln);
+    const a = P(m, bb.x, bb.y), b = P(m, bb.x + bb.width, bb.y + bb.height);
+    const at = (k) => P(ml, num(ln.getAttribute("x" + k)), num(ln.getAttribute("y" + k)));
+    const col = (t) => (hex(getComputedStyle(t).fill) || { c: "#000000" }).c, size = (t) => R(num(getComputedStyle(t).fontSize, 12));
+    const x = inetD().exits.find((i) => i.node === g.getAttribute("data-inet"));
+    const mark = cells.length;
+    const id = vertex(`ellipse;shape=cloud;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingTop=4;fontFamily=Helvetica;` +
+      `fontSize=${size(t1)};fontColor=${col(t1)};${fillStyle(p)}${strokeStyle(p, 1).s}`, a.x, a.y, b.x - a.x, b.y - a.y,
+    `<b>${esc(t1.textContent)}</b><br><font color="${col(t2)}" style="font-size: ${size(t2)}px">${esc(t2.textContent)}</font>`, null);
+    if (x) cells[mark] = cells[mark].replace("<mxCell ", () => `<mxCell tooltip="${esc([x.title, ...x.text].join("\n"))}" `);
+    const up = at(1).y > (a.y + b.y) / 2, d = dev && dock(at(2), [g.getAttribute("data-inet")], "entry");
+    edge(`${strokeStyle(ln, 1).s}endArrow=none;startArrow=none;rounded=0;html=1;exitX=0.5;exitY=${up ? 0.9 : 0.12};exitPerimeter=0;${d ? d.s : ""}`,
+      [at(1), at(2)], null, id, d ? d.id : null);
+    cells.push(...cells.splice(mark, 1));                    // the cloud above its line
+  };
   // closed, filled shapes (arrow heads drawn by hand, icons): as a polygon via draw.io's stencil-less "shape=mxgraph.basic.polygon"
   // is not portable – they become small filled boxes only if large enough, otherwise they are left out
   const filled = (e, m, parent) => {
@@ -343,9 +362,9 @@ async function drawioXml(prog) {
     const key = g.dataset && (g.dataset.id || g.dataset.rk);
     if (key && !nodeCell[key]) nodeCell[key] = P0;
     if (g.dataset && g.dataset.id) {
-      // loop highlight (halo around the box, title pill above it): part of the device, so it moves along in draw.io.
+      // loop highlight, internet firewall (halo around the box, title pill above it): part of the device, so it moves along in draw.io.
       // Written first, so the device's own texts lie above the halo.
-      for (const hl of vp.querySelectorAll("#areas [data-n], #areatitles [data-n]")) {
+      for (const hl of vp.querySelectorAll("#areas [data-n], #areatitles [data-n], #inet-fw [data-n]")) {
         if (hl.getAttribute("data-n") !== g.dataset.id || done.has(hl)) continue;
         conv(hl, P0);
         done.add(hl);

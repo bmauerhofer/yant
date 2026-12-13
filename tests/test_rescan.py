@@ -40,6 +40,36 @@ class TestRescan(RescanBase):
         self.assertIsNotNone(raw)
         self.assertIn("CORE-SW1", {d["hostname"] for d in raw["devices"].values()})
 
+    def test_data_of_another_map_refused(self):
+        other = dict(self.full, generated="2020-01-01T00:00:00")
+        with self.assertRaisesRegex(RuntimeError, "do not belong to this network map"):
+            Discovery(self.inv, self.pw, demo_dir=DEMO, data_dir=self.tmp).rescan(self.tmp, other, ["ACC-SW2"])
+
+    def test_nothing_written_without_a_folder(self):
+        with mock.patch.object(Discovery, "save_raw") as m:
+            Discovery(self.inv, self.pw, demo_dir=DEMO, progress=lambda x: None).run()
+        m.assert_not_called()
+
+    def test_archive_only_after_success(self):
+        st = Store(tempfile.mkdtemp(), os.path.join(DEMO, "inventory.yaml"))
+        self.addCleanup(shutil.rmtree, st.data_dir, True)
+
+        def scan(**k):
+            DemoSession._calls.clear()
+            job = ScanJob()
+            self.assertTrue(job.start(st, dict(self.inv, **k), self.pw, DEMO, None, archive="Old map"))
+            for _ in range(600):
+                if not job.running:
+                    return job.status()
+                time.sleep(0.05)
+            self.fail("not finished")
+        st.save_topology(dict(self.full, generated="2026-01-01T00:00:00"))
+        self.assertTrue(scan(seeds=["10.99.99.99"], scope=["10.99.99.0/24"])["error"])
+        self.assertEqual((st.archives(), st.topology()["generated"]), ([], "2026-01-01T00:00:00"))      # nothing moved
+        self.assertFalse(scan().get("error"))
+        self.assertEqual([(a["name"], a["generated"]) for a in st.archives()], [("Old map", "2026-01-01T00:00:00")])
+        self.assertEqual(load_raw(st.data_dir)["generated"], st.topology()["generated"])
+
     def test_targets(self):
         ids = [t["id"] for t in rescan_targets(self.full, ["ACC-SW2"])]
         self.assertEqual(ids, ["ACC-SW2"])

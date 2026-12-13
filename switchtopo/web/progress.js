@@ -162,6 +162,9 @@ $("canvas").addEventListener("contextmenu", (e) => {
     ${it("rs1", "Re-scan device", rs && !busy, busy ? "A scan is running" : rs ? "" : "Device has no IP address or cannot be polled")}
     ${it("rs2", "Re-scan with neighbours", rs && !busy)}
     ${typeof canSSH === "function" ? `<hr>${it("ssh", "Open SSH", canSSH(n), canSSH(n) ? SSH_TIP : "No IP address or not an SSH device")}` : ""}
+    ${typeof noteAble === "function" ? `<hr>${it("note", noteOf(n) ? "Edit note …" : "Add note …", noteAble(n) && !noteLocked(), noteLocked() ? "Not in the Before plan of a comparison" : noteAble(n) ? "" : "Not for this kind of device")}` : ""}
+    ${typeof inetAble === "function" && inetAble(n) ? it(inetIs(n) ? "inet:remove" : "inet:set", inetIs(n) ? "Remove internet exit" : "Set as internet exit", true) : ""}
+    ${typeof inetFwAble === "function" && (inetFwAble(n) || inetFwIs(n)) && !inetLocked() ? it(inetFwIs(n) ? "inet:fw_remove" : "inet:fw_set", inetFwIs(n) ? "Remove internet firewall" : "Set as internet firewall", true) : ""}
     <hr>${it("cfg", "Running config …", cfg, cfg ? "" : "Only for polled devices")}
     ${it("inv", "Show in inventory", n.managed)}
     ${it("sel", "Show details", true)}
@@ -180,6 +183,8 @@ $("canvas").addEventListener("contextmenu", (e) => {
     if (a === "rs1" || a === "rs2") return rescan([n.id], a === "rs2");
     if (a.startsWith("tier:")) return setTier(n, a.slice(5));
     if (a === "ssh") return openSSH(n);
+    if (a === "note") return noteDialog(n);
+    if (a.startsWith("inet:")) return inetChange(a.slice(5), n.id);
     if (a === "inv") { INV.f = {}; INV.q = label(n); S.sel = n.id; return document.querySelector('#tabs button[data-view="inventory"]').click(); }
     S.sel = n.id;
     if (a === "cfg" && typeof INS !== "undefined") INS.tab = "config";

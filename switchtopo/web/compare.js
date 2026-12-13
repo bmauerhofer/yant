@@ -97,8 +97,9 @@ function cmpDiff(B, A) {
   }
   // redundancy status
   const rs = (d) => Object.fromEntries((((d.analysis || {}).redundancy || {}).rows || []).map((r) => [r.node, r.status]));
-  const rsb = rs(B), rsa = rs(A), RS = { ok: "redundant", one_device: "one upstream device", single: "one uplink only", unknown: "not polled", none: "no path to core" };
-  for (const [id, s] of Object.entries(rsa)) if (rsb[id] && rsb[id] !== s) add(s === "ok" ? "fixed" : "chg", "redundancy", `${nm(A, id)}: uplinks ${RS[rsb[id]]} → ${RS[s]}`, [id], ["redundancy"]);
+  const rsb = rs(B), rsa = rs(A), RS = { ok: "redundant", ring: "redundant via ring", one_device: "one upstream device", single: "one uplink only", unknown: "not polled", none: "no path to core" };
+  const RK = { ok: 4, ring: 3, one_device: 2, single: 1 };       // ring instead of two uplinks is a step back
+  for (const [id, s] of Object.entries(rsa)) if (rsb[id] && rsb[id] !== s) add(RK[s] >= 3 && RK[s] > (RK[rsb[id]] || 0) ? "fixed" : "chg", "redundancy", `${nm(A, id)}: uplinks ${RS[rsb[id]]} → ${RS[s]}`, [id], ["redundancy"]);
   // findings: new and fixed (numbers ignored, so "88 %" → "91 %" is not a change)
   const fk = (f) => `${f.area}|${String(f.text).replace(/\d+([.,]\d+)?/g, "#")}`;
   const fb = cmpFindings(B), fa = cmpFindings(A);
@@ -205,13 +206,14 @@ function cmpPosMap() {
 }
 
 // ---------------------------------------------------------------- marks in the plan (after every render)
-function cmpDraw() {
+function cmpDraw(noBar) {      // noBar: while a device is dragged
+  if (noBar && !CMP.on) return;
   let ov = $("cmp-ov");
   if (!CMP.on || !S.data || CMP.mode === "after" || S.view === "routing" || S.view === "poe" || S.view === "inventory") { if (ov) ov.remove(); cmpBar(); return; }
   if (!ov) { ov = document.createElementNS(SVGNS, "g"); ov.id = "cmp-ov"; }
   vp.appendChild(ov);          // on top of the plan
   ov.innerHTML = "";
-  cmpBar();
+  if (!noBar) cmpBar();
   const v = cmpInView(), before = CMP.mode === "before";
   const shown = new Set([...document.querySelectorAll("#nodes g.node[data-id]")].map((g) => g.dataset.id));
   const per = {};      // node -> changes
@@ -308,6 +310,8 @@ function cmpSideBind(side) {
   };
   const _save = savePositions;
   savePositions = function (ack) { if (CMP.on && CMP.mode === "before") return; return _save(ack); };   // nothing of the old plan is saved
+  const _band = bandDrop;       // "before": free placement, no tier is saved
+  bandDrop = function (id, ev, from) { return CMP.on && CMP.mode === "before" ? false : _band(id, ev, from); };
   const _load = loadMap;
   loadMap = function (fit, bz) { if (CMP.on) cmpExit(true); return _load(fit, bz); };   // new scan / archive opened: compare ends
 })();

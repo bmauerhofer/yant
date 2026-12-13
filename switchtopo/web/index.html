@@ -124,6 +124,17 @@
     <p class="muted" id="scan-hint">Only show commands are executed via SSH – nothing is configured.</p>
     <div id="scan-pmk" class="warn" hidden></div>
 
+    <div class="prf" id="prf">
+      <span class="prf-l">Profile</span>
+      <div class="prf-row"><button type="button" id="prf-sel" aria-haspopup="true" aria-expanded="false"></button>
+        <button type="button" id="prf-save" title="Save the settings below in this profile">Save</button>
+        <button type="button" id="prf-new" title="Save the settings below as a new profile">Save as new</button></div>
+      <div class="prf-menu" id="prf-menu" hidden></div>
+      <div class="prf-name" id="prf-name" hidden><input id="prf-in" maxlength="60" placeholder="Name, e.g. Headquarters" autocomplete="off">
+        <button type="button" id="prf-in-ok" class="primary">Save</button><button type="button" id="prf-in-no">Cancel</button></div>
+      <div class="msg err" id="prf-msg" hidden></div>
+    </div>
+
     <div id="sv-full">
       <div class="grid2">
         <div class="full mcards">
@@ -254,6 +265,7 @@
       <label class="opt"><input type="radio" name="f-mode" value="full">
         <span><b>Full scan</b><small>Poll everything again – e.g. after configuration changes to VLANs, routing or HSRP.</small></span></label>
     </div>
+    <div class="msg warn" id="prf-ask" hidden></div>
     <div id="scan-msg" class="msg" hidden></div>
     <pre id="scan-log" class="log"></pre>
     <div class="row-btn">
@@ -357,5 +369,7 @@
 <script src="/static/securecrt.js"></script>
 <script src="/static/notes.js"></script>
 <script src="/static/compare.js"></script>
+<script src="/static/profiles.js"></script>
+<script src="/static/internet.js"></script>
 </body>
 </html>

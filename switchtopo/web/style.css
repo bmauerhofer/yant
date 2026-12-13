@@ -898,3 +898,57 @@ dialog.crt .crt-note { font-size: 12px; margin: 10px 0 8px; }
 .cmp-row .cmp-x { overflow-wrap: anywhere; }
 #cmp-ov .cmp-ring, #cmp-ov .cmp-ghost, #cmp-ov .cmp-ln { pointer-events: visiblePainted; }
 #cmp-ov .cmp-ring { pointer-events: none; }
+
+/* scan profiles (profiles.js) */
+.prf { position: relative; margin: 0 0 12px; }
+.prf-l { font-size: 12px; color: #475467; display: block; margin-bottom: 3px; }
+.prf-row, .prf-name { display: flex; gap: 8px; }
+.prf-name { margin-top: 6px; } .prf-name[hidden] { display: none; } .prf-name input { flex: 1; }
+#prf-sel { flex: 1; display: flex; align-items: center; justify-content: space-between; text-align: left; background: #fff; min-width: 0; }
+#prf-sel > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #prf-sel svg { width: 14px; height: 14px; flex: none; }
+.prf-ch { color: #b54708; font-weight: 400; margin-left: 4px; }
+.prf-menu { position: absolute; z-index: 5; left: 0; right: 0; top: 56px; max-height: 320px; overflow: auto; background: #fff; border: 1px solid #d0d5dd; border-radius: 8px; box-shadow: 0 8px 24px rgba(16,24,40,.14); padding: 4px; }
+.prf-menu[hidden] { display: none; }
+.prf-it { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; height: auto; padding: 7px 8px; border: 0; background: none; text-align: left; border-radius: 6px; font-weight: 400; color: #101828; }
+button.prf-it:hover { background: #f2f4f7; } .prf-it.on { background: #eff4ff; }
+.prf-it small { display: block; font-size: 11.5px; color: #667085; }
+.prf-it.edit { grid-template-columns: minmax(0, 1fr) auto auto; padding: 4px 6px; }
+.prf-mng { color: #1d4ed8; border-top: 1px solid #eaecf0; border-radius: 0 0 6px 6px; }
+.prf-none { margin: 8px; font-size: 12.5px; }
+.prf-askb { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+/* note dialog */
+#dlg-note { width: min(440px, 92vw); } #dlg-note textarea { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; }
+
+/* internet exit: cloud in the plan, dialog with the live traceroute (internet.js) */
+.inet-c { cursor: pointer; }
+.inet-p { fill: #f8fafc; stroke: #98a2b3; stroke-width: 2; stroke-dasharray: 6 5; }
+.inet-ln { stroke: #98a2b3; stroke-width: 2; stroke-dasharray: 6 4; }
+.inet-hit { stroke: transparent; stroke-width: 14; }
+.inet-t { font-size: 13px; font-weight: bold; fill: #475467; } .inet-s { font-size: 10.5px; fill: #667085; }
+.inet-c.sure .inet-p { fill: #e8f2fc; stroke: #2a7ab0; stroke-dasharray: none; }
+.inet-c.sure .inet-ln { stroke: #2a7ab0; stroke-width: 2.5; stroke-dasharray: none; }
+.inet-c.sure .inet-t { fill: #0c447c; } .inet-c.sure .inet-s { fill: #185fa5; }
+.inet-c:hover .inet-p { stroke-width: 3; }
+.inet-f { cursor: pointer; } .inet-f .fr { fill: #d97706; fill-opacity: .18; stroke: #d97706; stroke-width: 2; } .inet-f .pl { fill: #854f0b; }
+.inet-f text { font-size: 12px; font-weight: bold; fill: #fff; } .inet-f.maybe .fr { stroke-dasharray: 6 4; fill-opacity: .08; }
+.inet-tt { font-weight: 600; margin-top: 2px; }
+.inet-via { display: flex; gap: 12px; margin: 5px 0; font-size: 12px; color: #98a2b3; } .inet-via .on { color: #0f6e56; font-weight: 600; }
+.inet-ul { margin: 4px 0; padding-left: 16px; max-width: 340px; } .inet-ul li { margin: 2px 0; }
+.side-bar #side-inet { margin-right: auto; color: #1d4ed8; white-space: nowrap; }
+#dlg-inet { width: min(500px, 94vw); } #dlg-inet label { margin-top: 10px; }
+.inet-p0 { margin: 0; font-size: 12.5px; } .inet-hint { font-size: 12px; margin-top: 4px; }
+.inet-err { color: #b42318; font-size: 12px; min-height: 16px; margin-top: 3px; }
+.inet-bar { height: 6px; border-radius: 3px; background: #e4e7ec; overflow: hidden; margin: 10px 0 4px; }
+.inet-bar i { display: block; height: 100%; background: #2a7ab0; border-radius: 3px; } .inet-bar.err i { background: #e24b4a; }
+.inet-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+.inet-hops { max-height: 46vh; overflow: auto; margin: 6px 0; }
+.inet-hops > div { display: grid; grid-template-columns: 22px 118px minmax(0, 1fr) 66px; gap: 8px; padding: 6px 0; border-top: 1px solid #eaecf0; align-items: center; }
+.inet-hops small { text-align: right; }
+.inet-k { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 6px; background: #f2f4f7; color: #475467; }
+.inet-k.plan { background: #e8f2fc; color: #185fa5; } .inet-k.ext { background: #e3f5ec; color: #0f6e56; }
+.inet-res { border: 1px solid #f5c26b; background: #fffaeb; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; margin: 8px 0; }
+.inet-res.ok { border-color: #a6dcc4; background: #f0faf5; } .inet-res .inet-ul { max-width: none; }
+/* fixed height while it runs: the Stop button must not move away under the pointer with every hop */
+#inet-live.run { height: 250px; display: flex; flex-direction: column; }
+#inet-live.run .inet-hops { flex: 1; min-height: 0; overflow-y: auto; align-content: start; }
+.inet-fwl { font-size: 12.5px; margin: 8px 0; }

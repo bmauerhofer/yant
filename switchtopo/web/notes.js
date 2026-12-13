@@ -10,6 +10,7 @@ function noteOf(n) {
   return n ? all[noteKey(n)] || all[String(n.id).toLowerCase()] || null : null;
 }
 const noteAble = (n) => !!n && !String(n.id).startsWith("inf:") && !["endpoint", "server"].includes(n.type);
+const noteLocked = () => typeof CMP !== "undefined" && CMP.on && CMP.mode === "before";      // archived plan: read only
 let noteEdit = null;      // id of the device whose note is being edited
 
 function noteWhen(at) {
@@ -20,7 +21,7 @@ function noteWhen(at) {
 
 // ---------------------------------------------------------------- device card
 function noteBox(n) {
-  if (!noteAble(n) || (typeof CMP !== "undefined" && CMP.on && CMP.mode === "before")) return "";
+  if (!noteAble(n) || noteLocked()) return "";
   const nt = noteOf(n);
   if (noteEdit === n.id) {
     return `<div class="note-box edit"><textarea id="note-ta" maxlength="${NOTE_MAX}" rows="3"
@@ -60,13 +61,32 @@ async function noteSave(n, text) {
     r = await fetch("/api/device-note", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ hostname: n.hostname || n.id, note: text }) });
     j = await r.json().catch(() => ({}));
-  } catch (e) { alert("Server unreachable"); return; }
-  if (!r.ok) { alert(j.error || "Could not save the note"); return; }
+  } catch (e) { alert("Server unreachable"); return false; }
+  if (!r.ok) { alert(j.error || "Could not save the note"); return false; }
   S.data.notes = S.data.notes || {};
   delete S.data.notes[String(n.id).toLowerCase()];
   if (j.note) S.data.notes[noteKey(n)] = j.note; else delete S.data.notes[noteKey(n)];
   noteEdit = null;
   render();
+  return true;
+}
+
+// right-click menu: works in every view, also with a collapsed sidebar
+function noteDialog(n) {
+  let dlg = $("dlg-note");
+  if (!dlg) { dlg = document.createElement("dialog"); dlg.id = "dlg-note"; document.body.appendChild(dlg); }
+  const nt = noteOf(n);
+  dlg.innerHTML = `<h3>Note <small class="muted">${esc(label(n))}</small></h3>
+    <textarea id="nd-ta" maxlength="${NOTE_MAX}" rows="5" placeholder="Site, room, rack, contact, planned replacement …">${esc(nt ? nt.text : "")}</textarea>
+    <div class="row-btn">${nt ? '<button type="button" id="nd-del">Delete</button>' : ""}<span class="grow"></span>
+      <button type="button" id="nd-no">Cancel</button><button type="button" class="primary" id="nd-ok">Save</button></div>`;
+  const ta = $("nd-ta"), save = async (t) => { if (await noteSave(n, t)) dlg.close(); };
+  $("nd-no").onclick = () => dlg.close();
+  $("nd-ok").onclick = () => save(ta.value);
+  if (nt) $("nd-del").onclick = () => save("");
+  ta.onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) save(ta.value); };
+  dlg.showModal();
+  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
 }
 
 // ---------------------------------------------------------------- mark in the plan (called from look.js nodeExtras)

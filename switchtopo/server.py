@@ -15,12 +15,14 @@ from urllib.parse import urlparse, parse_qs
 
 from . import __version__, logs
 from . import configs as cfg_mod
+from . import internet as inet_mod
 from . import export_cml, export_drawio
 from . import scope as scope_mod
 from . import routing as routing_mod
 from . import locate as locate_mod
 from . import update as update_mod
 from . import securecrt as crt_mod
+from . import profiles as prf_mod
 from .store import WRITE_LOCK, update_inventory
 from .discovery import Discovery
 
@@ -185,7 +187,9 @@ class ScanJob:
         self._spawn(work)
         return True
 
-    def start(self, store, inv, passwords, demo_dir, raw_dir, previous=None):
+    def start(self, store, inv, passwords, demo_dir, raw_dir, previous=None, archive=None):
+        """archive: name under which the current map is archived – only once the scan has succeeded, right before its
+        result is saved. If the scan fails or is stopped, the current map stays."""
         if not self._begin("quick" if previous else "full"):
             return False
 
@@ -194,7 +198,12 @@ class ScanJob:
                 log.info("%s scan started (YANT v%s)", "Quick" if previous else "Full", __version__)
                 d = self.disc = Discovery(inv, passwords, demo_dir=demo_dir, raw_dir=raw_dir, progress=self._progress,
                                           previous=previous, data_dir=store.data_dir, log_dir=_session_logs(store))
-                topo = d.run(store.data_dir)
+
+                def before_save():
+                    if archive and store.has_data():
+                        self._progress(f"Archiving the previous network map as “{archive}” …")
+                        store.archive(archive)
+                topo = d.run(store.data_dir, before_save)
                 if not any(n.get("managed") for n in topo["nodes"]):
                     why = "; ".join(f"{e['ip']}: {e['error']}" for e in topo["errors"][:3])
                     raise RuntimeError("No switch reachable" + (f" – {why}" if why else
@@ -261,6 +270,7 @@ def refresh_poe(store, inv, pw, demo_dir):
 def make_handler(store, demo_dir=None, raw_dir=None):
     job = ScanJob()
     cfg_jobs = cfg_mod.Jobs()
+    inet_jobs = inet_mod.Jobs()
     session_creds = {}   # credentials of the last scan – in memory only, never on disk
     session_extra = {}   # per-device credentials (IP -> user/pw) – in memory only
     topo_cache = {"lock": threading.Lock()}   # last /api/topology answer and the file state it was made from
@@ -510,6 +520,11 @@ def make_handler(store, demo_dir=None, raw_dir=None):
                     name, data = cfg_mod.Jobs.zip(cj)
                     return self._attach(name, data, "application/zip")
                 return self._send(404, {"error": "not found"})
+            if u.path == "/api/internet/status":
+                ij = inet_jobs.get((parse_qs(u.query).get("job") or [""])[0])
+                if ij is None:
+                    return self._send(404, {"error": "Unknown or expired job."})
+                return self._send(200, inet_mod.Jobs.status(ij))
             if u.path == "/api/archives":
                 topo = None
                 try:
@@ -564,6 +579,7 @@ def make_handler(store, demo_dir=None, raw_dir=None):
                     "username": cred.get("username", ""), "jumphost": _jump_settings(inv),
                     "wlc": (inv.get("wlc") or {}).get("host", "") if isinstance(inv.get("wlc"), dict) else (inv.get("wlc") or ""),
                     "password_from_env": bool(os.environ.get(cred.get("password_env") or "")),
+                    "profiles": prf_mod.listing(inv), "scan_profile": prf_mod.find(inv, inv.get("scan_profile")),
                     "inventory_exists": os.path.exists(store.inventory_path), "demo": bool(demo_dir)})
             if u.path == "/api/discover/status":
                 return self._send(200, job.status())
@@ -764,7 +780,10 @@ def make_handler(store, demo_dir=None, raw_dir=None):
                 bad = _check_jumphost(inv, pw, demo_dir, store.data_dir)
                 if bad:      # unknown host key, wrong jumphost login …: ask in the dialog instead of a failed scan
                     return self._send(400, dict(bad, started=False))
-                ok = job.start(store, inv, pw, demo_dir, raw_dir, previous=prev)
+                arc = " ".join(str(body.get("archive") or "").split())[:80] or None
+                ok = job.start(store, inv, pw, demo_dir, raw_dir, previous=prev, archive=arc)
+                if ok and "profile" in body and body.get("save"):
+                    _profile_used(store, body.get("profile"))
                 return self._send(200 if ok else 409, {"started": ok, "error": None if ok else job.busy_text()})
             if u.path == "/api/poe/refresh":
                 body = self._json()
@@ -803,6 +822,57 @@ def make_handler(store, demo_dir=None, raw_dir=None):
                     return self._send(400, {"error": "No device selected."})
                 ok = job.start_rescan(store, cr[0], cr[1], demo_dir, ids, bool(body.get("neighbors")))
                 return self._send(200 if ok else 409, {"started": ok, "error": None if ok else job.busy_text()})
+            if u.path == "/api/internet/find":
+                body = self._json()
+                try:
+                    target = inet_mod.check_target(body.get("target"))
+                    cr = self._creds(body)
+                except ValueError as e:
+                    return self._send(400, {"error": str(e)})
+                if cr is None:
+                    return self._send(401, {"need_password": True})
+                if not job.hold("A traceroute"):         # no scan, archive or restore while it runs
+                    return self._send(409, {"error": job.busy_text()})
+                try:
+                    full = store.full()
+                    node = next((n for n in (full or {}).get("nodes") or [] if n["id"] == body.get("from")
+                                 and n.get("managed") and n.get("ip")), None)
+                    if node is None:
+                        raise ValueError("Select a polled device to start on.")
+
+                    def save(tr):
+                        with WRITE_LOCK:
+                            store.save_internet(inet_mod.with_trace(store.internet(), tr, full))
+                    ij = inet_jobs.start(Discovery(cr[0], cr[1], demo_dir=demo_dir, data_dir=store.data_dir),
+                                         node, target, full, save, job.release)
+                except ValueError as e:
+                    job.release()
+                    return self._send(400, {"error": str(e)})
+                except BaseException:
+                    job.release()
+                    raise
+                return self._send(200, inet_mod.Jobs.status(ij))
+            if u.path == "/api/internet/stop":
+                ij = inet_jobs.get(self._json().get("job"))
+                if ij is not None:
+                    ij["stop"].set()
+                return self._send(200, {"ok": True})
+            if u.path == "/api/internet":
+                body = self._json()
+                full = store.full()
+                if full is None:
+                    return self._send(400, {"error": "No topology yet – run a scan first."})
+                ids = {n["id"] for n in full["nodes"]}
+                node, to = body.get("node"), body.get("to")
+                if (body.get("action") != "auto" and node not in ids) or (to is not None and to not in ids):
+                    return self._send(400, {"error": "Unknown device."})
+                try:
+                    with WRITE_LOCK:
+                        st = inet_mod.change(store.internet(), body.get("action"), node, to, body.get("pos"))
+                        store.save_internet(st)
+                except ValueError as e:
+                    return self._send(400, {"error": str(e)})
+                return self._send(200, {"internet": inet_mod.build(full, st)})
             if u.path == "/api/config/fetch":
                 body = self._json()
                 try:
@@ -827,6 +897,12 @@ def make_handler(store, demo_dir=None, raw_dir=None):
                 body = self._json()
                 try:
                     return self._send(200, _set_device_ip(store, body.get("hostname"), body.get("ip")))
+                except ValueError as e:
+                    return self._send(400, {"error": str(e)})
+            if u.path == "/api/scan-profile":
+                body = self._json()
+                try:
+                    return self._send(200, _change_profile(store, body))
                 except ValueError as e:
                     return self._send(400, {"error": str(e)})
             if u.path == "/api/device-note":
@@ -1179,6 +1255,21 @@ def _set_device_ip(store, hostname, ip):
         cur.pop("devices", None)
     update_inventory(store.inventory_path, cur)       # only the changed keys – comments stay
     return {"ok": True, "fixed_ips": _fixed_ips(cur)}
+
+
+@_locked
+def _change_profile(store, body):
+    inv = prf_mod.change(store.inventory(), body.get("action"), body.get("name"), body.get("settings"), body.get("new_name"))
+    update_inventory(store.inventory_path, inv)
+    return {"ok": True, "profiles": prf_mod.listing(inv), "scan_profile": inv.get("scan_profile")}
+
+
+@_locked
+def _profile_used(store, name):
+    cur = store.inventory()
+    new = prf_mod.used(cur, name)
+    if new != cur:
+        update_inventory(store.inventory_path, new)
 
 
 @_locked

@@ -81,6 +81,47 @@ class TestRedundancy(unittest.TestCase):
         self.assertEqual((r["rows"], r["have"]), ([], False))
 
 
+class TestRing(unittest.TestCase):
+    """Gateway – SW1; ring SW1-SW2-SW3-SW4-SW5-SW6-SW1; stubs SW1-SW12-SW11 and SW2-SW13."""
+    def run_net(self, drop=(), kinds=None, extra=()):
+        ids = ["GW", "SW1", "SW2", "SW3", "SW4", "SW5", "SW6", "SW11", "SW12", "SW13"]
+        nodes = [{"id": i, "hostname": i, "type": "switch", "managed": i != "GW"} for i in ids]
+        pairs = [("GW", "SW1"), ("SW1", "SW2"), ("SW2", "SW3"), ("SW3", "SW4"), ("SW4", "SW5"), ("SW5", "SW6"),
+                 ("SW6", "SW1"), ("SW1", "SW12"), ("SW12", "SW11"), ("SW2", "SW13")] + list(extra)
+        links = [link(f"{a}-{b}", a, f"Gi1/0/{n}", b, f"Gi1/0/{n + 20}") for n, (a, b) in enumerate(pairs, 1)
+                 if (a, b) not in drop]
+        k = dict({i: "sw" for i in ids}, GW="fw", **(kinds or {}))
+        r = views.analyze_redundancy({"nodes": nodes, "links": links}, k, dict({i: 3 for i in ids}, GW=0), {})
+        return r, {x["node"]: x for x in r["rows"]}
+
+    def test_ring_is_redundant(self):
+        r, rows = self.run_net()
+        s = {k: v["status"] for k, v in rows.items()}
+        self.assertEqual({i: s[i] for i in ("SW2", "SW3", "SW5", "SW6")}, dict.fromkeys(("SW2", "SW3", "SW5", "SW6"), "ring"))
+        self.assertEqual(s["SW4"], "ok")
+        self.assertEqual({i: s[i] for i in ("SW1", "SW11", "SW12", "SW13")}, dict.fromkeys(("SW1", "SW11", "SW12", "SW13"), "single"))
+        self.assertEqual(rows["SW2"]["backup"], ["SW2", "SW3", "SW4", "SW5", "SW6", "SW1", "GW"])
+        self.assertIn("together with SW11", rows["SW12"]["text"])
+        one = [i["nodes"][0] for i in r["issues"] if "only one uplink" in i["text"]]
+        self.assertEqual(sorted(one), ["SW1", "SW11", "SW12", "SW13"])
+
+    def test_device_failure(self):
+        r, _ = self.run_net()
+        spof = [i for i in r["issues"] if "single point of failure" in i["text"]]
+        self.assertEqual([(i["nodes"], i["level"]) for i in spof], [(["SW1"], "info")])
+        self.assertIn("8 devices are cut off", spof[0]["text"])
+
+    def test_open_ring(self):
+        r, rows = self.run_net(drop={("SW4", "SW5")})
+        self.assertNotIn("ring", {x["status"] for x in r["rows"]})
+        self.assertEqual(rows["SW4"]["status"], "single")
+
+    def test_wlc_is_no_way_for_others(self):
+        _, rows = self.run_net(drop={("SW3", "SW4")}, kinds={"SW4": "wlc"}, extra=[("SW4", "SW13")])
+        self.assertEqual(rows["SW13"]["status"], "single")       # SW13 and SW5 share only a WLC
+        self.assertEqual(rows["SW5"]["status"], "single")
+
+
 class TestNotes(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp()

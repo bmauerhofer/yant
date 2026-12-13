@@ -129,6 +129,15 @@ class QuickScan(unittest.TestCase):
         # transit network IP is not retried in the quick scan
         self.assertEqual(next(n for n in tq["nodes"] if n["id"] == "DIST-SVL")["tried_ips"], [])
 
+    def test_gateway_is_always_read(self):
+        def old_gw(t):      # the default route has changed since the last scan, no VLAN has
+            n = next(n for n in t["nodes"] if n["id"] == "ACC-SW1")
+            self.assertTrue(n["gateways"])
+            self.now, n["gateways"] = n["gateways"], ["10.0.0.99"]
+        _, t2, _ = self.scan2("quick", old_gw)
+        self.assertTrue(t2["timing"]["devices"]["ACC-SW1"]["quick"])
+        self.assertEqual(next(n for n in t2["nodes"] if n["id"] == "ACC-SW1")["gateways"], self.now)
+
     def test_reload_means_full_query(self):
         def older(t):   # at the last scan CORE-SW2 had been up longer than now -> reload in between
             next(n for n in t["nodes"] if n["id"] == "CORE-SW2")["uptime"] = "3 years, 1 week"

@@ -293,6 +293,7 @@ function accRevealSel() {
   S._accRev = S.sel;
   const m = accParents();
   const p = m[S.sel] || S._accP.behind[S.sel];
+  if (p && typeof inetRevealed === "function" && inetRevealed(S.sel)) return;      // visible without its group
   if (p) { S.expandAcc = S.expandAcc || new Set(); S.expandAcc.add(p); }
 }
 function accChipAt(p) { return accOn() && Object.values(accParents()).includes(p); }

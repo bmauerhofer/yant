@@ -557,16 +557,17 @@ class Discovery:
                 run(k)
             if P.is_error(raw["clock"]):      # very old IOS without 'show clock detail'
                 run("clock", "show clock")
-            # VLAN list and gateways rarely change: reuse them in a quick scan as long as the VTP revision
-            # and the number of VLANs are unchanged
+            # the VLAN list rarely changes: reuse it in a quick scan as long as the VTP revision and the number of
+            # VLANs are unchanged. The gateways are always read: the default route can change without any VLAN
+            run("default_gw")
+            run("default_route")
             vtp_now = P.parse_vtp_status(raw["vtp"])
             pv = (prev or {}).get("vtp") or {}
             if prev is not None and prev.get("vlans") is not None and \
                     all(vtp_now.get(k) == pv.get(k) for k in ("revision", "vlan_count", "last_modified_at")):
-                timing["skipped"] += ["vlan_brief", "default_gw", "default_route"]
+                timing["skipped"].append("vlan_brief")
             else:
-                for k in ("vlan_brief", "default_gw", "default_route"):
-                    run(k)
+                run("vlan_brief")
             # MAC address table without uplinks: only ports without a known neighbour (and AP ports) are evaluated.
             # On cores this is most of the entries. If the switch rejects the filter: unfiltered.
             flt = _mac_exclude(d)
@@ -637,12 +638,18 @@ class Discovery:
             }
             for k, v in d.pop("_reuse_routing", {}).items():
                 d["routing"][k] = v
+            d["gateways"] = []
+            gw = P.parse_default_gateway(raw["default_gw"])
+            if gw:
+                d["gateways"].append(gw)
+            for h in P.parse_default_route(raw["default_route"]):
+                if h not in d["gateways"]:
+                    d["gateways"].append(h)
             if prev is not None and prev.get("interfaces_ip") == ips and prev.get("mgmt", {}).get("ip") == ip \
-                    and "default_gw" not in raw:
-                # same L3 interfaces as in the last scan: reuse prefixes and gateways
+                    and "vlan_brief" not in raw:
+                # same L3 interfaces as in the last scan: reuse the prefixes
                 d["mgmt"] = dict(prev["mgmt"])
                 d["interfaces_prefix"] = dict(prev.get("interfaces_prefix") or {})
-                d["gateways"] = list(prev.get("gateways") or [])
                 timing["skipped"].append("ip_prefix")
                 self._collect_arp(d, run)
                 routing.collect(self, d, raw, run, timing, prev)
@@ -672,13 +679,6 @@ class Discovery:
                     pre = P.parse_ip_interface_prefix(run("ip_prefix", f"show ip interface {ifn} | include Internet address"))
                     if pre:
                         d["interfaces_prefix"][ifn] = pre[1]
-            d["gateways"] = []
-            gw = P.parse_default_gateway(raw["default_gw"])
-            if gw:
-                d["gateways"].append(gw)
-            for h in P.parse_default_route(raw["default_route"]):
-                if h not in d["gateways"]:
-                    d["gateways"].append(h)
             self._collect_arp(d, run)
             routing.collect(self, d, raw, run, timing, prev)
             timing["total"] = round(time.time() - t_login, 3)
@@ -1318,7 +1318,7 @@ class Discovery:
             n.pop("note", None)
 
     # ------------------------------------------------------------ Firewall/Gateway
-    def detect_gateways(self, data_dir="data"):
+    def detect_gateways(self, data_dir=None):
         known_ips = {n["ip"] for n in self.nodes.values() if n.get("ip")}
         # default gateway is a polled device (e.g. router with several SVIs)? Then no extra node
         own = {}
@@ -1445,7 +1445,7 @@ class Discovery:
                     return l
         return None
 
-    def detect_routing_peers(self, data_dir="data"):
+    def detect_routing_peers(self, data_dir=None):
         """Routing neighbours (OSPF/EIGRP/BGP/IS-IS) without a CDP/LLDP link: find them and draw them.
 
         - polled device or known neighbour (by IP): nothing to add – the analysis connects them
@@ -1576,7 +1576,7 @@ class Discovery:
         self._gw_retry.append((host, gw, int(nb.get("depth") or 1)))
         return True
 
-    def gateway_round(self, data_dir="data"):
+    def gateway_round(self, data_dir=None):
         """Neighbours that are presumably the default gateway: log in via the gateway IP, then rebuild."""
         if not self._gw_retry:
             return
@@ -1659,7 +1659,9 @@ class Discovery:
                     if o.get("name") and o["name"] != nid:
                         n["label"] = o["name"]
 
-    def run(self, data_dir="data"):
+    def run(self, data_dir=None, before_save=None):
+        """Scan. Without data_dir nothing is written. before_save() is called before anything is written to data_dir. Without any polled device nothing is
+        written: the raw data of the current map stay usable for re-scans."""
         started = datetime.datetime.now()
         self._keep = str(self.inv.get("keep_sessions", True)).lower() not in ("false", "0", "no", "off")
         try:
@@ -1681,7 +1683,11 @@ class Discovery:
             self._stop_if_cancelled()
         finally:
             self.close()
-        self.save_raw(data_dir, started.isoformat(timespec="seconds"))
+        if any(n.get("managed") for n in self.nodes.values()):
+            if before_save:
+                before_save()
+            if data_dir:
+                self.save_raw(data_dir, started.isoformat(timespec="seconds"))
         return {
             "wlc": wlc,
             "generated": started.isoformat(timespec="seconds"),
@@ -1732,7 +1738,14 @@ def _save_raw(self, data_dir, generated):
         tmp = _raw_path(data_dir) + ".tmp"
         with gzip.open(tmp, "wt", encoding="utf-8") as f:
             json.dump(payload, f, default=str)
-        os.replace(tmp, _raw_path(data_dir))
+        for i in range(12):             # Dropbox or a virus scanner may hold the file for a moment
+            try:
+                os.replace(tmp, _raw_path(data_dir))
+                break
+            except PermissionError:
+                if i == 11:
+                    raise
+                time.sleep(0.05 * (i + 1))
     except OSError as e:
         log.warning("could not save %s: %s", RAW_FILE, e)
 
@@ -1780,6 +1793,9 @@ def _rescan(self, data_dir, prev, ids, neighbors=False):
     raw = load_raw(data_dir)
     if raw is None:
         raise RuntimeError("A re-scan needs the data of a full scan with this version – please run a scan first.")
+    if raw.get("generated") != prev.get("generated"):      # e.g. the file could not be saved: never mix two networks
+        raise RuntimeError("The saved device data do not belong to this network map – please run a scan first "
+                           "(a quick scan is enough), then re-scan single devices.")
     started = datetime.datetime.now()
     self._keep = True
     self.devices = raw.get("devices") or {}

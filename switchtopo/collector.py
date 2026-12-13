@@ -558,6 +558,40 @@ class SSHSession:
         return out
 
 
+    def stream(self, cmd, seconds, stop=lambda: False):
+        """Run a long command and yield its output while it arrives (traceroute). Ends at the prompt, after
+        'seconds' or as soon as stop() is true – then Ctrl+Shift+6 is sent and the session is not used any more."""
+        if self.broken:
+            self._reconnect()
+        conn = self.conn
+        conn.clear_buffer()
+        conn.write_channel(cmd + "\n")
+        prompt = re.compile(self.expect or self.prompt_rx or GENERIC_PROMPT)
+        buf, echo, end = "", False, time.time() + seconds
+        while True:
+            part = conn.read_channel().replace("\x00", "")
+            if part:
+                buf += part
+                if echo:
+                    yield part
+                elif "\n" in buf:                  # the first line is the echo of the command
+                    echo, buf = True, buf.split("\n", 1)[1]
+                    if buf:
+                        yield buf
+                tail = buf.replace("\r", "").rsplit("\n", 1)[-1]
+                if echo and tail.strip() and prompt.search(tail):
+                    return
+            if stop() or time.time() > end:
+                self.broken = True
+                try:
+                    conn.write_channel("\x1e")
+                except Exception:
+                    pass
+                return
+            if not part:
+                time.sleep(0.15)
+
+
 class DemoSession:
     """Reads prepared CLI output from demo/devices/<ip>/<command>.txt"""
 
@@ -605,6 +639,23 @@ class DemoSession:
         if self.LATENCY:   # large outputs take longer – as on real switches
             time.sleep(self.LATENCY * (1 + out.count("\n") / 25))
         return out
+
+    STREAM_DELAY = 0.45      # seconds per line of stream()
+
+    def stream(self, cmd, seconds, stop=lambda: False):
+        """Traceroute: demo file of 'traceroute 8.8.8.8' (other targets: same way); without a file nothing answers."""
+        target = cmd.split()[1]
+        p = cmd_file(self.dir, "traceroute 8.8.8.8")
+        if os.path.exists(p):
+            with open(p, encoding="utf-8") as f:
+                lines = f.read().replace("8.8.8.8", target).splitlines(True)
+        else:
+            lines = [f"Tracing the route to {target}\n"] + [f"{i:3}  *\n" for i in range(1, 16)]
+        for x in lines:
+            time.sleep(self.STREAM_DELAY)
+            yield x
+            if stop():
+                return
 
     def _run(self, cmd: str) -> str:
         # Output filter as on the switch: derive '<command> | include|exclude <regex>' from the full output

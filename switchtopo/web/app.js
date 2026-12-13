@@ -101,7 +101,7 @@ async function loadMap(fit, bz) {
     $("empty").hidden = false;
     $("empty").innerHTML = '<div>No topology yet.<br><button class="primary" id="empty-scan">Set up the first scan</button>' +
       '<br><button class="ghost" id="empty-arc" hidden></button></div>';
-    $("empty-scan").onclick = openScan;
+    $("empty-scan").onclick = () => openScan();
     if (typeof arcEmpty === "function") arcEmpty();
     $("meta").textContent = ""; updateCountsEmpty();
     if (!load.prompted) { load.prompted = true; openScan(); }
@@ -139,7 +139,7 @@ function nodeIdx() {
 }
 const nodesById = () => { const x = nodeIdx(); return x.obj || (x.obj = Object.fromEntries(x.map)); };
 function visNodes() {
-  return S.data.nodes.filter((n) => {
+  const base = S.data.nodes.filter((n) => {
     if (typeof lookHidden === "function" && lookHidden(n)) return false;   // look.js: grouped / without SSH
     if (n.type === "ap") return S.aps;
     if (n.type === "phone") return S.phones;
@@ -148,6 +148,10 @@ function visNodes() {
     if (ENDPOINT_TYPES.has(n.type)) return S.endpoints;
     return true;
   });
+  const more = typeof inetReveal === "function" ? inetReveal(base) : null;     // internet.js: the way to the cloud
+  if (!more || !more.size) return base;
+  const ids = new Set(base.map((n) => n.id));
+  return S.data.nodes.filter((n) => ids.has(n.id) || more.has(n.id));
 }
 function visLinks() { const ids = new Set(visNodes().map((n) => n.id)); return S.data.links.filter((l) => ids.has(l.a) && ids.has(l.b)); }
 
@@ -973,7 +977,7 @@ function moveTip(e) {
   let x = e.clientX - r.left + 14, y = e.clientY - r.top + 14;
   if (x + t.offsetWidth > r.width) x = e.clientX - r.left - t.offsetWidth - 14;
   if (y + t.offsetHeight > r.height - 30) y = e.clientY - r.top - t.offsetHeight - 14;
-  t.style.left = x + "px"; t.style.top = y + "px";
+  t.style.left = Math.max(4, x) + "px"; t.style.top = Math.max(4, y) + "px";
 }
 function hideTip() { $("tip").hidden = true; }
 function l3Detail(x) {
@@ -1573,9 +1577,10 @@ function fitView() {
   if (S.view === "routing") return fitRouting();
   const ids = visNodes().map((n) => n.id).filter((id) => S.pos[id]);
   if (!ids.length) return;
-  const xs = ids.map((i) => S.pos[i].x), ys = ids.map((i) => S.pos[i].y);
+  const ib = typeof inetBoxes === "function" ? inetBoxes() : [];          // the internet cloud belongs to the plan
+  const xs = ids.map((i) => S.pos[i].x).concat(ib.map((b) => b.x)), ys = ids.map((i) => S.pos[i].y).concat(ib.map((b) => b.y));
   const x0 = Math.min(...xs) - 40, y0 = Math.min(...ys) - 40;
-  const x1 = Math.max(...ids.map((i) => S.pos[i].x + sizeOf(i).w)) + 40, y1 = Math.max(...ids.map((i) => S.pos[i].y + sizeOf(i).h)) + 40;
+  const x1 = Math.max(...ids.map((i) => S.pos[i].x + sizeOf(i).w), ...ib.map((b) => b.x + b.w)) + 40, y1 = Math.max(...ids.map((i) => S.pos[i].y + sizeOf(i).h), ...ib.map((b) => b.y + b.h)) + 40;
   const r = svg.getBoundingClientRect();
   const k = Math.min(r.width / (x1 - x0), r.height / (y1 - y0), 1.5);
   S.t = { k, x: (r.width - (x1 - x0) * k) / 2 - x0 * k, y: (r.height - (y1 - y0) * k) / 2 - y0 * k };
@@ -1589,6 +1594,12 @@ function zoom(f, cx, cy) {
 }
 svg.addEventListener("wheel", (e) => { e.preventDefault(); const r = svg.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
 
+// the plan only – the sidebar stays as it is (e.g. a note being written)
+function redrawPlan() {
+  renderNodes(); renderLinks(); viewAfterRender();
+  if (typeof lookAfterRender === "function") lookAfterRender();
+  if (typeof cmpDraw === "function") cmpDraw(true);
+}
 let drag = null;
 function startDrag(e, id, g) {
   e.stopPropagation();
@@ -1603,6 +1614,8 @@ function startDrag(e, id, g) {
     S.pos[id] = { x: Math.round((p.x - drag.ox) / SNAP) * SNAP, y: Math.round((p.y - drag.oy) / SNAP) * SNAP };
     g.setAttribute("transform", `translate(${S.pos[id].x},${S.pos[id].y})`);
     renderLinks();
+    viewAfterRender();                                        // labels of the view and compare marks follow the device
+    if (typeof cmpDraw === "function") cmpDraw(true);
   };
   g.onpointerup = (ev) => {
     g.onpointermove = g.onpointerup = null;
@@ -1610,7 +1623,7 @@ function startDrag(e, id, g) {
     if (drag && drag.moved) {
       if (!(typeof bandDrop === "function" && bandDrop(id, ev, drag.from))) {
         savePositions(false);
-        if (typeof drawBands === "function") drawBands();     // the band follows the moved device
+        redrawPlan();     // bands, chips, labels and marks at the new place
       }
     }
     else { S.sel = S.sel === id ? null : id; render(); }

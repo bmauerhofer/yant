@@ -6,6 +6,7 @@
 const REP = (() => {
   let v = {};
   try { v = JSON.parse(localStorage.getItem("st.report") || "{}") || {}; } catch (e) { v = {}; }
+  if (!["view", "device", "actions"].includes(v.mode)) delete v.mode;
   return Object.assign({ mode: "view", lvl: "warn" }, v);
 })();
 function repSave() { try { localStorage.setItem("st.report", JSON.stringify({ mode: REP.mode, lvl: REP.lvl })); } catch (e) { /* private mode */ } }
@@ -66,6 +67,7 @@ const REP_HINTS = [
   ["VLANs / trunks", /native VLAN/i, "tr-native", "Use the same native VLAN on both ends of the trunk."],
   ["VLANs / trunks", /./, "trunk", "Check the trunk configuration on both ends."],
   ["Redundancy", /only one uplink/i, "rd-single", "Add a second uplink, ideally to a second upstream switch (or a second stack member)."],
+  ["Redundancy", /single point of failure/i, "rd-spof", "Connect the ring or the switches behind it to a second device towards the core, so one device failure does not cut them off."],
   ["Redundancy", /./, "rd-dev", "Connect the second uplink to another upstream switch or stack member, so one failure does not cut the switch off."],
   ["Uplinks", /blocked by STP/i, "up-lb", "Use both uplinks: a port-channel or STP load balancing per VLAN group."],
   ["Uplinks", /./, "up-load", "Uplink close to full: add bandwidth (port-channel, faster link) or find what loads it."],

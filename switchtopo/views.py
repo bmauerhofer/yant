@@ -430,8 +430,10 @@ def _member_no(ifn):
 def analyze_redundancy(topo, kinds, tiers=None, stacks=None):
     """How each polled switch (and WLC) is connected towards the core: the links to neighbours that are closer to the
     core (shortest path over switch-to-switch links; core = tier 1 or above, datacenter core, firewall/WAN).
-    status: ok (two or more uplinks to two devices, or to two members of a stack / SVL), one_device (all uplinks end
-    on one device), single (one physical uplink), none (no path to the core found among the polled links)."""
+    status: ok (two or more uplinks to two devices, or to two members of a stack / SVL), ring (one uplink or one
+    upstream device, but another way to the core when it fails, e.g. the other way round a ring), one_device (all
+    uplinks end on one device), single (one physical uplink), none (no path to the core found among the polled links).
+    Cabling only: whether STP and the allowed VLANs let the other way take over is not checked."""
     nodes = {n["id"]: n for n in topo["nodes"]}
     tiers = tiers or {}
     stacks = stacks or {}
@@ -457,6 +459,37 @@ def analyze_redundancy(topo, kinds, tiers=None, stacks=None):
                     nxt.append(o)
         todo = nxt
     host = lambda i: (nodes.get(i) or {}).get("hostname") or i
+
+    def ways(no_link=None, no_node=None):
+        """{device: next device towards the core} without one link or one device. Only switches pass traffic on – a WLC,
+        firewall or router with two links is not a second way for the switches next to it."""
+        via = {r: None for r in roots if r != no_node}
+        cur = list(via)
+        while cur:
+            nxt = []
+            for x in cur:
+                if x not in roots and kinds.get(x) not in ("sw", "l3"):
+                    continue
+                for l, o, _ in adj[x]:
+                    if o not in via and o != no_node and (no_link is None or l["id"] != no_link):
+                        via[o] = x
+                        nxt.append(o)
+            cur = nxt
+        return via
+
+    def backup(i, via):
+        """The other way: [i, next device, …, core]"""
+        path, seen = [i], {i}
+        while via.get(path[-1]) is not None and via[path[-1]] not in seen:
+            path.append(via[path[-1]])
+            seen.add(path[-1])
+        return path
+
+    def names(ids, most=3):
+        ids = sorted(ids, key=lambda x: host(x).lower())
+        return ", ".join(host(x) for x in ids[:most]) + (f" and {len(ids) - most} more" if len(ids) > most else "")
+
+    base = ways()
     # devices per distance that could carry an uplink: is redundancy possible at all at that level?
     per_level = Counter(dist[i] for i in sw if kinds.get(i) in ("sw", "l3", "router", "fw") and i in dist)
     rows, issues = [], []
@@ -505,9 +538,17 @@ def analyze_redundancy(topo, kinds, tiers=None, stacks=None):
             row["text"] = "No uplink towards the core found"
         elif row["phys"] <= 1:
             u = row["ups"][0]
-            row.update(status="single", level="warn",
-                       text=f"{h}: only one uplink ({short(u['port'])} → {host(u['to'])} {short(u['to_port'])}) – "
-                            f"a broken cable, SFP or port cuts {h} off")
+            via = ways(no_link=u["link"])
+            if i in base and i in via:
+                row["backup"] = backup(i, via)
+                row.update(status="ring", text=f"Redundant via ring: if the uplink to {host(u['to'])} fails, the way over "
+                                               f"{' → '.join(host(x) for x in row['backup'][1:])} remains")
+            else:
+                row["cuts"] = sorted(x for x in base if x not in via and x != i) if i in base else []
+                row.update(status="single", level="warn",
+                           text=f"{h}: only one uplink ({short(u['port'])} → {host(u['to'])} {short(u['to_port'])}) – "
+                                f"a broken cable, SFP or port cuts {h} off" +
+                                (f", together with {names(row['cuts'])}" if row["cuts"] else ""))
         elif len(row["devices"]) >= 2:
             row["status"] = "ok"
         elif len({m for o, m in rem}) >= 2:
@@ -515,12 +556,31 @@ def analyze_redundancy(topo, kinds, tiers=None, stacks=None):
         else:
             up = row["devices"][0]
             alt = per_level.get(d - 1, 0) >= 2
+            via = ways(no_node=up)
+            if i in base and i in via:
+                row["backup"] = backup(i, via)
+                row.update(status="ring", text=f"Redundant via ring: if {host(up)} fails, the way over "
+                                               f"{' → '.join(host(x) for x in row['backup'][1:])} remains")
+                continue
             row.update(status="one_device", level="warn" if alt else "info",
                        text=f"{h}: all {row['phys']} uplinks end on {host(up)} – if it fails, {h} is cut off" +
                             ("" if alt else " (no second device at that level)"))
         if row["level"]:
             issues.append({"level": row["level"], "text": row["text"], "nodes": [i] + row["devices"][:1],
                            "link": row["ups"][0]["link"] if row["ups"] else None})
+    # a ring survives a broken cable, but not the failure of the device it hangs on
+    ring = {r["node"] for r in rows if r["status"] == "ring"}
+    for x in sorted(base, key=lambda y: host(y).lower()) if ring else []:
+        if kinds.get(x) not in ("sw", "l3") or len(adj[x]) < 2 or len((stacks.get(x) or {}).get("members") or []) > 1:
+            continue
+        via = ways(no_node=x)
+        cut = [o for o in base if o != x and o not in via]
+        if ring & set(cut):
+            alt = per_level.get(dist[x], 0) >= 2
+            issues.append({"level": "warn" if alt else "info", "nodes": [x], "link": None,
+                           "text": f"{host(x)}: single point of failure – if the device fails, {len(cut)} "
+                                   f"device{'s are' if len(cut) != 1 else ' is'} cut off ({names(cut)}), also those in a ring" +
+                                   ("" if alt else " (no second device at that level)")})
     summary = Counter(r["status"] for r in rows)
     return {"rows": rows, "issues": issues, "have": True, "summary": dict(summary),
             "counts": {k: sum(1 for x in issues if x["level"] == k) for k in _LVL}}

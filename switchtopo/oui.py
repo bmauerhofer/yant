@@ -48,7 +48,7 @@ def _load(data_dir):
 def vendor(mac: str, data_dir="data"):
     global _cache
     if _cache is None:
-        _cache = _load(data_dir)
+        _cache = _load(data_dir or "data")
     h = re.sub(r"[^0-9a-fA-F]", "", mac or "").lower()[:6]
     return _cache.get(h)
 

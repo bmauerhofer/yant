@@ -4,7 +4,8 @@ Topology diagram for Cisco switches with additional views for **STP**, **VTP**, 
 Discovery runs via **CDP/LLDP**; the diagram is shown in the browser and can be edited in draw.io style.
 Export of the view on the screen to **draw.io** (a lab file for **Cisco CML**: coming soon).
 
-**Only show commands** are executed; nothing is configured.
+**Only show commands** are executed; nothing is configured. One exception, only on request: *Find internet exit* runs
+a `traceroute` (changes nothing either, but sends test packets to the internet, see *Internet exit*).
 
 Runs on **Windows, macOS and Linux** – Python 3.9 or newer is required.
 
@@ -108,6 +109,15 @@ The settings:
 - **Test connection:** logs in to the first switch (via the jumphost, if set) and shows hostname, OS, model, version
   and the number of CDP neighbors
 - **Remember settings:** saves scan mode, seed, IP list, networks, hop limit, scan speed, jumphost and usernames in `inventory.yaml`, passwords **never**
+
+**Scan profiles:** at the top of the dialog all settings can be saved under a name (*Save as profile* / *Save as new*),
+e.g. one per site. Choosing a profile fills the dialog; *changed* marks unsaved changes, *Save* keeps them. *Manage
+profiles* renames and deletes. A profile holds scan mode, seed, IP list, networks, hop limit, excluded names, speed,
+login protection, routing, WLC, the username and the jumphost with its username – **never a password**: password,
+enable secret and jumphost password are typed for each scan and are cleared when you choose another profile. If the
+profile starts somewhere else than the current map, the scan is set to *Full scan* and YANT asks whether to archive the
+current map first, because the scan replaces it (archived only when the scan has succeeded; if it fails, the map stays). Profiles are in `inventory.yaml` under `scan_profiles`; *Delete all
+data* with the network settings removes them.
 
 There is no device type to choose: YANT picks the SSH driver **per device** from the platform that CDP/LLDP
 reports (Nexus → `cisco_nxos`, everything else → `cisco_ios`, which also covers IOS-XE). Seeds without CDP information
@@ -299,7 +309,7 @@ jumphost:
 - **SSH:** Netmiko with `fast_cli` – shorter wait times per command.
 - **Quick scan** (selectable in the scan dialog, command line `discover --quick`): all switches of the
   last scan start immediately in parallel, each via the IP that worked last time. Reused instead of polled are
-  the VLAN list and gateways (as long as VTP revision, VLAN count and last VTP change are unchanged), prefixes of
+  the VLAN list (as long as VTP revision, VLAN count and last VTP change are unchanged), prefixes of
   the L3 interfaces (as long as the interface IPs are unchanged), running routing protocols and routing interfaces
   (neighbors are read again), HSRP version/timers (as long as the groups are unchanged) and PoE (only switches
   that had PoE). After a reload or device replacement (uptime/serial number) the switch is polled completely.
@@ -669,6 +679,52 @@ selected and closes on a click into the empty plan. Both are kept in the browser
   with speed – click to jump), **L3** (IP interfaces, HSRP/VRRP, routing neighbours) and **Config** (re-scan,
   running configuration).
 
+## Internet exit
+The Topology view shows a **cloud** at the last device towards the internet. Point at it to see how the position was
+found; the text in the cloud says it in short:
+
+| Cloud | Line | Found by |
+|---|---|---|
+| `presumed` | dashed | **Default route** only: followed from router to router (routing tables if they were read, otherwise the default gateway of the devices). It shows where the traffic leaves the scanned network – not whether the internet or, for example, the headquarters is behind it. |
+| `confirmed` | solid | **Traceroute**: a public address answered behind this device. *Traceroute + default route*: the device itself did not answer (usual for firewalls), or both lead to it. |
+| `set by you` | solid | Set by hand; always wins. |
+
+**Find internet exit** (top of the sidebar; a cloud symbol when the sidebar is collapsed) runs a traceroute on a polled
+device – by default the one where the default route leaves the network – and shows it live. The target is `8.8.8.8`;
+only public IPv4 addresses are accepted (checked in the dialog and on the server). YANT logs in again with the
+credentials of the last scan (also over the jumphost) and asks for the password only if it was restarted since.
+- IOS / IOS-XE: `traceroute 8.8.8.8 numeric timeout 1 probe 1 ttl 1 15`; if the device rejects the options, and on NX-OS,
+  the plain `traceroute 8.8.8.8` (slower: 3 probes per hop). It stops at the first public address that answers.
+- No public address answers (firewall blocks traceroute, internet only over a proxy): nothing is confirmed, the exit
+  stays presumed, one confirmed earlier stays confirmed. The user needs the right to run `traceroute` (TACACS command authorization).
+- While it runs, no scan, archive or restore can start. *Stop* or closing the dialog ends it; then nothing is saved.
+- Two default routes to firewalls that do not answer: both stay presumed – the traceroute does not tell which one it was.
+- Public addresses used inside the own network do not count as internet, if YANT knows them: interfaces of polled
+  devices, networks from OSPF / EIGRP / IS-IS / RIP (with *Routing tables*) and the scope of the scan.
+- If the default route changes after the traceroute (e.g. a new firewall), the exit is only presumed again.
+- With several exits the traceroute only confirms the one its start device uses at that moment.
+
+Afterwards the button is called *Internet exit* and zooms to the cloud. Click or right-click the cloud: check again, show the
+traceroute, confirm, move to another device, remove; *Back to automatic* forgets all changes by hand. The right-click
+menu of a device has *Set as internet exit*. The cloud can be dragged. Everything is saved in `data/internet.json` and
+archived with the map; a traceroute older than the last scan is marked as such.
+
+If the cloud belongs to a device that is hidden at the moment (switched off under *Layers*, or grouped), this device and
+the hidden ones on the way to it are shown as long as the cloud is there; removing the cloud hides them again. The way is
+the one of the traceroute, or else the shortest one from the device where the default route leaves the network. A cloud
+that is only presumed shows hidden devices once *Find internet exit* has been used.
+
+**Internet firewall:** the last device towards the internet is often the router of the provider. The firewall on the way
+to it gets an orange frame with the title *Internet firewall*, as long as there is a cloud in the plan:
+- solid – the firewall answered the traceroute, or it is itself a confirmed exit, or you set it
+- dashed, *Internet firewall?* – only the default route leads to it (it did not answer, or no traceroute was run yet)
+- no frame – no firewall was seen on the way. YANT does not guess; set it yourself: right-click the device → *Set as
+  internet firewall*, or the menu of the cloud → *Set internet firewall …* (also for devices YANT did not recognise as a
+  firewall). Your choice replaces the automatic one; with *Set as internet firewall* on a second device both are marked.
+
+The draw.io export contains the cloud (Topology view) as a cloud shape, with its line docked to the device, and the
+frame of the internet firewall.
+
 ## Saving and transfer
 
 - All files in the data folder (`topology.json`, `layout.json`, histories) and `inventory.yaml` are written via a
@@ -811,10 +867,18 @@ to neighbours that are closer to the core (shortest path over the switch-to-swit
 above, datacenter core, firewall/WAN – set by name, signals or by hand, see *Tiers*). Daisy-chained access switches
 count their neighbour towards the core as uplink. Per device:
 - **redundant** (green) – two or more uplinks to two devices, or to two members of an upstream stack / SVL
+- **redundant via ring** (green) – only one uplink or one upstream device, but another way to the core when it fails,
+  e.g. the other way round a ring of switches. YANT removes the uplink (or the upstream device) and looks whether the
+  device still reaches the core; only switches count as a way, not a WLC, router or firewall in between. The tooltip
+  shows the second way. Cabling only: whether STP and the allowed VLANs let it take over is not checked
 - **one upstream device** (orange) – all uplinks, e.g. both members of a port-channel, end on one device: if it fails,
   the switch is cut off. A warning when there is a second device at that level (redundancy possible), else a note
-- **one uplink only** (red line, warning) – a broken cable, SFP or port cuts the switch off
+- **one uplink only** (red line, warning) – a broken cable, SFP or port cuts the switch off; the finding names the
+  switches behind it that are cut off with it
 - **not polled** (gray, dashed) – only the links seen from polled neighbours are known; never a finding
+
+A ring survives a broken cable, but not the failure of the switch it hangs on: that switch gets the finding *single
+point of failure* with the devices it would cut off (a warning when there is a second device at that level, else a note).
 
 The plan colours the uplinks by the status and labels the devices that are not redundant (optionally all). The
 sidebar has the counts (click one to filter), the findings and a table per device with its uplink ports and
@@ -1020,7 +1084,7 @@ A preview shows the folder tree before the export. No passwords are exported (YA
 adds the folder; existing sessions in SecureCRT stay as they are. All other session settings (terminal, colours,
 logging) come from SecureCRT's default session. The options are kept in the browser.
 
-**Device notes:** the device card (sidebar, Topology view) has *+ Add note* – free text such as site, room, rack,
+**Device notes:** the device card (sidebar, Topology view) has *+ Add note*, the right-click menu of a device *Add note …* (in every view) – free text such as site, room, rack,
 contact or a planned replacement (up to 1000 characters; Ctrl+Enter saves, Esc cancels). The note shows as a yellow
 box in the card, with the date of the last change; a click edits or deletes it. In the plan a device with a note has
 a small ✎ at its top left corner – point at it to read the note (layer *Notes* switches the marks off). The note is
@@ -1129,9 +1193,11 @@ switchtopo/
   locate.py         endpoint search (MAC/ARP tables -> switch port)
   update.py         update notice (asks GitHub once at start, downloads nothing)
   securecrt.py      SecureCRT sessions of the polled devices (XML / CSV)
+  internet.py       internet exit: default route, traceroute on request, changes by hand
+  profiles.py       scan profiles in inventory.yaml (never passwords)
   server.py         web server + API (standard library only)
   web/              web UI (HTML/JS/CSS, no external libraries); look.js: new plan display, report.js: written report, busy.js: busy indicator,
-                    locate.js: endpoint search, update.js: update notice, securecrt.js: SecureCRT export, notes.js: device notes, compare.js: compare with an archive,
+                    locate.js: endpoint search, update.js: update notice, securecrt.js: SecureCRT export, notes.js: device notes, compare.js: compare with an archive, profiles.js: scan profiles, internet.js: internet exit,
                     inspector.js: inspector sidebar, progress.js: scan progress and re-scan
 demo/               demo generator (nxos_demo.py: Nexus vPC pair, routing_demo.py: routing tables,
                     extra_demo.py: port lists, trunks, rates, running configs), demo inventory
