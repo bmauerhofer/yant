@@ -8,6 +8,7 @@ import datetime
 import xml.etree.ElementTree as ET
 from html import escape
 
+from .endpoints import is_server
 from .ifnames import short
 from .layout import NODE_W, NODE_H
 
@@ -151,7 +152,7 @@ def _visible(full, include_endpoints, include_aps=True, include_inferred=True):
             continue
         if t in INFERRED and not include_inferred:
             continue
-        if t in ("phone", "unknown", "server") and not include_endpoints:
+        if (t in ("phone", "unknown") or is_server(n)) and not include_endpoints:
             continue
         out.append(n)
     return out

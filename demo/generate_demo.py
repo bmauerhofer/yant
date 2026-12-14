@@ -903,6 +903,17 @@ Vlan20                 10.0.0.20       YES NVRAM  up                    up
 }
 
 
+def ipv6_brief(k):
+    """IPv6 only on the cores (documentation prefix 2001:db8::/32); one access switch has link-local addresses only."""
+    out = "Vlan1                  [administratively down/down]\n    unassigned\n"
+    if k in ("c1", "c2"):
+        h = 2 if k == "c1" else 3
+        for v, st in ((10, "up/up"), (20, "up/up"), (30, "down/down")):
+            out += f"Vlan{v:<18} [{st}]\n    FE80::{h}\n    2001:DB8:{v}::{h}\n"
+        return out + f"Vlan69                 [up/up]\n    FE80::{h}\n"
+    return out + "Vlan69                 [up/up]\n    " + ("FE80::11\n" if SW[k]["name"] == "ACC-SW1" else "unassigned\n")
+
+
 def wlc_cdp_own():
     out = []
     for k, (core_if, wlc_if) in WLC_UPLINKS.items():
@@ -1075,6 +1086,7 @@ def main():
               + "".join(f"{ifn:<22} {ip:<15} YES NVRAM  up                    up      \n"
                         for ifn, ip in SVI_L3.get(k, {}).items())
               + "TenGigabitEthernet1/0/1 unassigned     YES unset  up                    up      \n")
+        write(k, "show ipv6 interface brief", ipv6_brief(k))
         if k in ("c1", "c2"):
             write(k, "show standby brief", hsrp_brief(k))
             write(k, "show standby | include - Group|Hello time|Authentication", hsrp_detail(k))

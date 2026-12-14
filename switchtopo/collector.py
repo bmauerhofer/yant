@@ -42,6 +42,7 @@ COMMANDS = {
     "vtp": "show vtp status",
     "vlan_brief": "show vlan brief",
     "ip_brief": "show ip interface brief",
+    "ipv6_brief": "show ipv6 interface brief",     # only to tell whether IPv6 is in use (device card)
     "default_gw": "show ip default-gateway",
     "default_route": "show ip route 0.0.0.0",
     "poe": "show power inline",

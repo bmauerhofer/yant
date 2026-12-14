@@ -13,6 +13,11 @@ async function aboutFetch() {
 }
 
 function aboutLines(a) {
+  if (SHARED) {
+    const t = (x) => String(x || "").replace("T", " ").slice(0, 16);
+    return [["Version", `v${a.version}`], ["Scan", t(YANT_SHARE.generated)], ["Exported", t(YANT_SHARE.created)],
+      ["File", "read only, works without YANT and offline"]];
+  }
   return [
     ["Version", `v${a.version}`],
     ["Released", fmtDate(a.released)],

@@ -88,7 +88,7 @@ function drawBands() {
   const gb = $("bands");
   gb.innerHTML = "";
   S.bandsState = "off"; S.bandList = [];
-  if (!lookNew() || !LOOK.bands || !BAND_VIEWS.has(S.view) || !S.data.tier_info) return;
+  if (!lookNew() || !LOOK.bands || !BAND_VIEWS.has(S.view) || !S.data.tier_info || (typeof altName === "function" && altName() !== "plan")) return;
   const info = S.data.tier_info, box = {};
   let X0 = Infinity, X1 = -Infinity;
   for (const n of visNodes()) {
@@ -146,6 +146,7 @@ function drawBands() {
 // datacenter, distribution, access). Alt key or bands off: free placement. Returns true if handled.
 const BAND_KEY = { 0.5: "datacenter", 0.75: "datacenter_access", 1: "core", 2: "distribution", 3: "access" };
 function bandDrop(id, ev, from) {
+  if (SHARED) return false;      // free placement on the screen, no tier is changed
   if (!lookNew() || !LOOK.bands || S.bandsState !== "on" || !BAND_VIEWS.has(S.view) || (ev && ev.altKey)) return false;
   const n = byId(id), p = S.pos[id], z = sizeOf(id), cy = p.y + z.h / 2;
   const ti = (S.data.tier_info || {})[id] || {};
@@ -187,6 +188,28 @@ function endParents() {      // end device -> its only switch neighbour
 }
 const NO_SSH = new Set(["auth", "enable", "refused", "timeout", "error", "jump", "hostkey", "forwarding", "dns"]);
 const noSsh = (n) => !n.managed && n.access && NO_SSH.has(n.access.status);
+// ---------------------------------------------------------------- links to management ports (toggle, off by default)
+// mgmt0, Management1, GigabitEthernet0 and 0/0 of switches, e0M (NetApp) … – not Gi0 of an AP or phone (its only uplink)
+// and not Gi0/0 of a router or firewall (a normal port there)
+function isMgmtPort(n, ifn) {
+  if (!n || !ifn || n.type === "ap" || n.type === "phone") return false;
+  const i = String(ifn).trim();
+  if (/^(mgmt|management|me0$|fxp0$|e0m$)/i.test(i)) return true;
+  if (/^(Gi|Fa|Te|Tw)[a-z]*\s?0$/i.test(i)) return n.type === "switch" || n.type === "router" || n.type === "wlc";
+  if (/^(Gi|Te|Tw)[a-z]*\s?0\/0$|^Fa[a-z]*\s?1$/i.test(i)) {
+    return n.type === "switch" && !/\bCISCO\s?(8|1[89]|2[89]|3[89])\d\d|\bISR|IOSv|\bvios/i.test(n.platform || "");
+  }
+  return false;
+}
+function mgmtLinks() {
+  if (S._mg && S._mg.d === S.data) return S._mg.s;
+  const s = new Set(S.data.links.filter((l) => l.a !== l.b && (isMgmtPort(byId(l.a), l.a_if) || isMgmtPort(byId(l.b), l.b_if))).map((l) => l.id));
+  S._mg = { d: S.data, s };
+  return s;
+}
+const isMgmtLink = (l) => mgmtLinks().has(l.id);
+// not drawn: such a link while the toggle is off – except the selected one (findings, search) and one in a loop
+const mgmtOff = (l) => !LOOK.mgmt && isMgmtLink(l) && S.selLink !== l.id && !loopsOf().links[l.id];
 // hidden in the plan: collapsed end devices, devices without SSH login (toggle)
 function lookHidden(n) {
   if (!LOOK.showNoSsh && noSsh(n)) return true;
@@ -236,10 +259,12 @@ function accParents() {
   const isSw = (id) => { const n = byId(id); return n && (n.type === "switch" || n.type === "router" || n.managed); };
   const nb = {};
   for (const l of S.data.links) { (nb[l.a] = nb[l.a] || new Set()).add(l.b); (nb[l.b] = nb[l.b] || new Set()).add(l.a); }
+  const nbU = {};                                         // a management port is no uplink
+  for (const l of S.data.links) if (!isMgmtLink(l)) { (nbU[l.a] = nbU[l.a] || new Set()).add(l.b); (nbU[l.b] = nbU[l.b] || new Set()).add(l.a); }
   const acc = S.data.nodes.filter((n) => tier(n.id) === 3 && isSw(n.id)).map((n) => n.id);
   const m = {};
   for (const id of acc) {
-    const up = [...(nb[id] || [])].filter((x) => isSw(x) && tier(x) != null && tier(x) < 3);
+    const up = [...(nbU[id] || [])].filter((x) => isSw(x) && tier(x) != null && tier(x) < 3);
     if (!up.length) continue;
     const best = Math.max(...up.map(tier));                 // the closest tier above: distribution before core
     m[id] = up.filter((x) => tier(x) === best).sort()[0];
@@ -327,11 +352,11 @@ const LAY_SECS = [
   { k: "dev", t: "Devices", rows: ["chk-aps", "chk-phones", "chk-nossh", "chk-inferred", "chk-servers", "chk-endpoints"] },
   { k: "grp", t: "Grouping", rows: ["chk-end", "chk-acc"] },
   { k: "ovl", t: "Overlays", rows: ["chk-l3", "chk-fhrp", "chk-loops", "chk-loopspot"] },
-  { k: "lbl", t: "Display", rows: ["chk-hlerr", "chk-bands", "chk-ports"] },
+  { k: "lbl", t: "Display", rows: ["chk-hlerr", "chk-bands", "chk-ports", "chk-mgmt"] },
 ];
 const LAY_SHORT = { "chk-aps": "APs", "chk-phones": "phones", "chk-nossh": "no SSH", "chk-inferred": "inferred",
   "chk-endpoints": "other", "chk-servers": "servers", "chk-end": "APs / phones", "chk-acc": "access switches", "chk-l3": "L3", "chk-fhrp": "FHRP",
-  "chk-loops": "loops", "chk-loopspot": "suspected", "chk-hlerr": "findings", "chk-bands": "tier bands", "chk-ports": "interfaces" };
+  "chk-loops": "loops", "chk-loopspot": "suspected", "chk-hlerr": "findings", "chk-bands": "tier bands", "chk-ports": "interfaces", "chk-mgmt": "mgmt links" };
 function layBuild() {
   const body = $("layers").querySelector(".body");
   const open = LOOK.laySec || "dev";
@@ -368,10 +393,10 @@ function laySums() {
 // ---------------------------------------------------------------- links: width by speed, port-channel double line
 function styleLinks() {
   const byL = Object.fromEntries(S.data.links.map((l) => [l.id, l]));
-  for (const line of [...document.querySelectorAll("#links line.link[data-l]")]) {
-    if (line.getAttribute("stroke") !== "#000" || line.hasAttribute("stroke-dasharray")) continue;   // keeps status colors
+  for (const line of [...document.querySelectorAll("#links .link[data-l]")]) {
     const l = byL[line.dataset.l];
-    if (!l) continue;
+    if (!l || line.getAttribute("stroke") !== "#000") continue;                                       // keeps status colors
+    if (line.hasAttribute("stroke-dasharray") && !(typeof altCross === "function" && altCross(l))) continue;
     const g = linkSpeed(l), po = (l.members || []).length > 1;
     line.setAttribute("stroke", "#475467");
     line.classList.add("plain");
@@ -427,18 +452,20 @@ function applyFocus() {
     for (const e of document.querySelectorAll(`#links [data-a], #badges [data-a]`)) {
       if (keep.has(e.dataset.a) && keep.has(e.dataset.b)) e.classList.add("fx");
     }
+    for (const e of document.querySelectorAll("#links .alttrunk.bad")) e.classList.add("fx");
     return;
   }
   if (!lookNew() || !id || !LOOK_VIEWS.has(S.view) || !document.querySelector(`#nodes g.node[data-id="${CSS.escape(id)}"]`)) {
     svgEl.classList.remove("focus"); return;
   }
   const keep = new Set([id]);
-  for (const l of S.data.links) { if (l.a === id) keep.add(l.b); if (l.b === id) keep.add(l.a); }
+  for (const l of S.data.links) { if (mgmtOff(l)) continue; if (l.a === id) keep.add(l.b); if (l.b === id) keep.add(l.a); }
   svgEl.classList.add("focus");
   for (const g of document.querySelectorAll("#nodes g.node[data-id]")) if (keep.has(g.dataset.id)) g.classList.add("fx");
   for (const e of document.querySelectorAll(`#links [data-a], #badges [data-a]`)) {
     if (e.dataset.a === id || e.dataset.b === id) e.classList.add("fx");
   }
+  if (typeof altFocus === "function") altFocus();        // Blocks / Tree: the whole way up to the core
 }
 
 // ---------------------------------------------------------------- detail level by zoom
@@ -484,7 +511,7 @@ function lookControls() {
   const b = $("lk-bands-note");
   if (!b) return;
   b.hidden = true;
-  $("lk-bands-row").hidden = !lookNew();
+  $("lk-bands-row").hidden = !lookNew() || (typeof altName === "function" && altName() !== "plan");
   $("lk-end-row").hidden = !lookNew();
   $("lk-hlerr-row").hidden = !lookNew();
   const ns = S.data ? S.data.nodes.filter(noSsh).length : 0;
@@ -492,6 +519,8 @@ function lookControls() {
   const na = Object.keys(accParents()).length;
   $("lk-acc-n").textContent = na ? `(${na})` : "";
   const nn = Object.keys((S.data && S.data.notes) || {}).length; if ($("lk-notes-n")) $("lk-notes-n").textContent = nn ? `(${nn})` : "";
+  const nm = S.data ? mgmtLinks().size : 0;
+  $("lk-mgmt-n").textContent = nm ? `(${nm})` : "";
   laySums();
 }
 (function initLook() {
@@ -504,6 +533,8 @@ function lookControls() {
       <span class="key"><span class="k-band"></span></span><span class="lbl">Tier bands</span><input type="checkbox" id="chk-bands"><span class="sw2"></span></label>
     <label class="row" id="lk-hlerr-row" title="Highlight the devices with critical findings or warnings, the others pale – like a selected device">
       <span class="key"><span class="k-hl"></span></span><span class="lbl">Highlight devices with findings</span><input type="checkbox" id="chk-hlerr"><span class="sw2"></span></label>
+    <label class="row" id="lk-mgmt-row" title="Links to management ports (mgmt0, GigabitEthernet0 and 0/0 of switches, Management1, e0M …). Off: they are hidden, the devices stay">
+      <span class="key"><span class="k-line" style="background:#98a2b3"></span></span><span class="lbl">Links to management ports <span class="muted" id="lk-mgmt-n"></span></span><input type="checkbox" id="chk-mgmt"><span class="sw2"></span></label>
     <div class="lk-note" id="lk-bands-note" hidden><button class="ghost sm" id="lk-auto">Auto-arrange</button></div>
     <label class="row" id="lk-end-row" title="APs and phones connected to one switch as one chip under the switch (click the chip to show them)">
       <span class="key"><span class="k-chip">▸ 3</span></span><span class="lbl">Group APs / phones</span><input type="checkbox" id="chk-end"><span class="sw2"></span></label>
@@ -516,6 +547,8 @@ function lookControls() {
   layBuild();
   $("chk-notes").checked = LOOK.notes !== false;
   $("chk-notes").onchange = (e) => { LOOK.notes = e.target.checked; lookSave(); render(); };
+  $("chk-mgmt").checked = !!LOOK.mgmt;
+  $("chk-mgmt").onchange = (e) => { LOOK.mgmt = e.target.checked; lookSave(); render(); };
   $("chk-acc").checked = !!LOOK.groupAcc;
   $("chk-acc").onchange = (e) => { LOOK.groupAcc = e.target.checked; lookSave(); render(); };
   if (LOOK.groupEnd === undefined) LOOK.groupEnd = true;
@@ -557,20 +590,22 @@ function lookControls() {
 
 // ---------------------------------------------------------------- set the tier (right-click menu)
 async function setTier(n, tier) {
+  if (SHARED) return;
   const r = await fetch("/api/device-tier", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ hostname: n.id, tier }) });
   if (!r.ok) { const j = await r.json().catch(() => ({})); return alert(j.error || "Could not save the tier"); }
   const num = { core: 1, datacenter: 0.5, datacenter_access: 0.75, distribution: 2, access: 3 }[tier];
   const info = S.data.tier_info || {};
-  if (num != null && S.pos[n.id]) {   // move the device into the row of its new tier
-    const ys = Object.entries(info).filter(([i, v]) => v.tier === num && i !== n.id && S.pos[i]).map(([i]) => S.pos[i].y).sort((a, b) => a - b);
+  const PP = S.planPos || S.pos;      // of the plan; Blocks and Tree follow the tier by themselves
+  if (num != null && PP[n.id]) {   // move the device into the row of its new tier
+    const ys = Object.entries(info).filter(([i, v]) => v.tier === num && i !== n.id && PP[i]).map(([i]) => PP[i].y).sort((a, b) => a - b);
     if (ys.length) {
-      const y = ys[Math.floor(ys.length / 2)], me = sizeOf(n.id), p = S.pos[n.id];
+      const y = ys[Math.floor(ys.length / 2)], me = sizeOf(n.id), p = PP[n.id];
       p.y = y;
-      const row = Object.keys(S.pos).filter((i) => i !== n.id && Math.abs(S.pos[i].y - y) < me.h);
-      const hit = (x) => row.some((i) => x < S.pos[i].x + sizeOf(i).w + 20 && x + me.w + 20 > S.pos[i].x);
-      if (hit(p.x)) p.x = Math.round((Math.max(...row.map((i) => S.pos[i].x + sizeOf(i).w)) + 40) / 10) * 10;   // free place at the end of the row
-      await fetch("/api/layout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ positions: S.pos }) });
+      const row = Object.keys(PP).filter((i) => i !== n.id && Math.abs(PP[i].y - y) < me.h);
+      const hit = (x) => row.some((i) => x < PP[i].x + sizeOf(i).w + 20 && x + me.w + 20 > PP[i].x);
+      if (hit(p.x)) p.x = Math.round((Math.max(...row.map((i) => PP[i].x + sizeOf(i).w)) + 40) / 10) * 10;   // free place at the end of the row
+      await fetch("/api/layout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ positions: PP }) });
     }
   }
   await load(false);

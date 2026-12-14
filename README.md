@@ -2,7 +2,7 @@
 
 Topology diagram for Cisco switches with additional views for **STP**, **VTP**, **PoE** and **interface errors**.
 Discovery runs via **CDP/LLDP**; the diagram is shown in the browser and can be edited in draw.io style.
-Export of the view on the screen to **draw.io** (a lab file for **Cisco CML**: coming soon).
+Export of the view on the screen to **draw.io**.
 
 **Only show commands** are executed; nothing is configured. One exception, only on request: *Find internet exit* runs
 a `traceroute` (changes nothing either, but sends test packets to the internet, see *Internet exit*).
@@ -12,6 +12,23 @@ Runs on **Windows, macOS and Linux** – Python 3.9 or newer is required.
 **Version:** shown under the name beside the logo (at every window width); a click on the logo always opens *About YANT*
 with version, Python / Netmiko version, system and data folder (*Copy info* for bug reports).
 `python -m switchtopo --version` prints it on the command line. The number is kept in `switchtopo/__init__.py`.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/user-attachments/assets/7eec9534-8730-471d-a701-b5b156ce9d06"><img src="https://github.com/user-attachments/assets/7eec9534-8730-471d-a701-b5b156ce9d06" width="400" alt="YANT"></a></td>
+    <td align="center"><a href="https://github.com/user-attachments/assets/24354465-5433-4bde-bd1d-36cafafeb921"><img src="https://github.com/user-attachments/assets/24354465-5433-4bde-bd1d-36cafafeb921" width="400" alt="YANT"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/user-attachments/assets/40d51c57-5f78-4f09-a337-b6a807af94b1"><img src="https://github.com/user-attachments/assets/40d51c57-5f78-4f09-a337-b6a807af94b1" width="400" alt="YANT"></a></td>
+    <td align="center"><a href="https://github.com/user-attachments/assets/ad68d211-fbdf-470b-8503-4c7926a08133"><img src="https://github.com/user-attachments/assets/ad68d211-fbdf-470b-8503-4c7926a08133" width="400" alt="YANT"></a></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><a href="https://github.com/user-attachments/assets/3b82f330-5ca3-4b3a-88fb-99315683b5e9"><img src="https://github.com/user-attachments/assets/3b82f330-5ca3-4b3a-88fb-99315683b5e9" width="600" alt="YANT"></a></td>
+  </tr>
+</table>
+
 
 ## Starting
 
@@ -181,7 +198,7 @@ optionally on the WLC `show ap summary`, `show vtp status`, `show vlan brief`,
 `show power inline`, `show mac address-table`, `show switch`, `show switch stack-ports summary`,
 `show stackwise-virtual` (+ `dual-active-detection`), `show interfaces`, `show interfaces status`, `show interfaces trunk`,
 `show ip protocols`, `show ip ospf interface brief`, `show ip ospf neighbor`, `show ip eigrp interfaces`,
-`show ip eigrp neighbors`, `show ip bgp summary`, `show isis neighbors`, `show ip interface brief`,
+`show ip eigrp neighbors`, `show ip bgp summary`, `show isis neighbors`, `show ip interface brief`, `show ipv6 interface brief`,
 `show ip interface | include line protocol|Internet address` (switches with several L3 interfaces: all prefixes incl. SVIs in one command; otherwise `show ip interface <if> | include Internet address`), `show standby brief`, `show vrrp brief`,
 `show glbp brief`, `show ip default-gateway`, `show ip route 0.0.0.0`, `show ip arp <ip>`,
 `show mac address-table address <mac>`; on devices that route `show vrf` and `show ip static route [vrf <name>]`
@@ -192,6 +209,10 @@ With *Read routing tables* additionally on devices that route: `show ip route su
 OSPF); on NX-OS `show ip route summary vrf all`, `show ip route vrf all`,
 `show ip ospf database external detail vrf all | include …`. Static routes on NX-OS (always):
 `show ip route static vrf all` and `show ip static-route vrf all`.
+
+**IPv6:** YANT evaluates IPv4 only (discovery, login, routing, HSRP/VRRP, endpoint search). It only detects whether a
+polled device uses IPv6: the device card shows *active on n interfaces* with the addresses. Interfaces with nothing but a
+link-local address (`FE80::`) do not count as active. Data from scans before this version show *not read yet*.
 
 On Nexus switches YANT uses its own NX-OS command set, see [Cisco NX-OS (Nexus)](#cisco-nx-os-nexus).
 
@@ -209,6 +230,7 @@ views as for IOS/IOS-XE (topology, STP, VTP, errors, L3/routing, first hop redun
 | Neighbours | `show cdp neighbors detail`, `show lldp neighbors detail` (NX-OS format) |
 | Enabled features (decides which further commands run) | `show feature` |
 | IP addresses (all VRFs), prefixes | `show ip interface brief vrf all`, `show ip interface vrf all` |
+| IPv6 in use | `show ipv6 interface brief vrf all` |
 | Port-channels | `show port-channel summary` |
 | Spanning tree (incl. vPC ports and peer-link) | `show spanning-tree summary`, `show spanning-tree detail` |
 | vPC | `show vpc brief` |
@@ -434,7 +456,7 @@ and `show glbp brief`. The entries of all switches are merged per VLAN and group
 - **Header bar:** the views as tabs, grouped: *Topology*, *Layer 2 ▾* (STP, VTP, VLANs, Redundancy, Uplinks),
   *Routing*, *Health ▾* (NTP-Sync, PoE, Interface errors) and *Inventory*. A group opens a menu with its views; while
   one of them is shown, the group reads e.g. *Layer 2 › STP*. The number on a tab shows the notes of that view, on a
-  group the sum of its views (red = critical). On the right: search, export (draw.io, CML) and scan.
+  group the sum of its views (red = critical). On the right: search, export and scan.
 - **Search** (key `/`): finds devices by hostname, IP, platform or serial number and ports such as `gi1/0/48`.
   Arrow keys and Enter jump to the match and select it; hidden devices are shown.
 - **Layers** (panel at the top left of the diagram), collapsible with the arrow. Four sections that open and close
@@ -599,6 +621,43 @@ server is working (archiving, restoring, fetching configs from the switches) the
 
 The plan always uses the display below and the sidebar the *Inspector* (the former *Classic* views were removed).
 
+**Plan · Blocks · Tree** (top left in the Topology view) – three displays of the same network:
+- **Plan** (default): the plan as arranged by hand or by *Auto-arrange*. All other views and *Compare* use it.
+- **Blocks** (for large networks): every distribution switch (pair) – or core switch, where the access switches hang
+  directly on the core – is one box with the switches below it as tiles. A tile names its uplinks (*2 uplinks*,
+  *via ACC-SW2*) instead of drawing them; the line to the own uplink switch appears when the device is selected. Always drawn
+  are lines between blocks with their speed, links between access switches (dashed), loops and links with a warning. A
+  switch with uplinks into two blocks stands in the block with most links. Lines that only pass behind a block are pale.
+  With *Group access switches* (Layers box) the access switches of a block become one chip.
+  A block is hierarchical: the uplink switches on top, below them the switches connected to them, below each of these
+  what hangs behind it (in a light frame). Datacenter access switches stand in the block of their datacenter core.
+  Links to management ports do not count as uplinks; a device connected only that way is marked *mgmt via …*.
+- **Datacenter block:** the Nexus switch (vPC pair) with the most other Cisco switches connected to it is the core and stands
+  on top. Below it every vPC pair and every switch with devices behind it is a branch of its own; single switches, other
+  devices (routers, servers, fabric interconnects …) and the management network stand in the panels *Switches on the core*,
+  *Other devices* and *Management* beside them.
+  - Uplinks are **bundled** into one right-angled line per branch, with number and speed (*4 × 10 G*); the more links, the
+    thicker. A loop or a link with a warning colours the bundled line, a routed link too (with the layer *L3/Routing* on). Point at
+    the line for the list of its links (faults first), click it or the device to see the single links.
+  - A second datacenter core that is connected to the first one is a branch below it, unless it leads to the same switches
+    (redundant cores). By hand: right-click ▸ *Tier* ▸ *DC core* keeps a switch on top, *DC acc.* puts it below the core.
+- **Tree**: one row per tier with right-angled lines. The two interface names of a link stand above the lower device:
+  the upper one belongs to the upper device.
+- **vPC pairs** always stand side by side in a frame *vPC domain …*, like the members of a StackWise Virtual pair, and move
+  together in Blocks and Tree. In the Plan the frame appears where the two switches stand next to each other.
+- A selected device stays selected when the display changes; in Blocks and Tree its whole way up to the core is highlighted.
+- **Moving by hand:** in *Blocks* whole blocks (drag the frame or the uplink switch) and devices outside of blocks move
+  freely; a tile can be re-ordered among the devices below the same switch. **Drop a device on another block** and it
+  becomes part of that block, with everything that hangs only behind it; drag an uplink switch there and its whole
+  block joins. Dragged out again, it returns to its automatic place. In *Tree* devices move sideways; the row stays, it stands for the tier (change it with
+  right-click ▸ *Tier*).
+- Each display keeps its own arrangement (`data/layout.json`), also after a scan; the plan is never changed by the
+  others. New switches appear at the end of their block; a switch connected to another uplink switch changes its block by itself. The
+  arrange button (bottom right) sets only the display on the screen back to automatic.
+
+**Dark mode:** the moon / sun button in the header switches between light and dark; the choice is kept in this browser.
+Print, the report as PDF and the draw.io export always use the light colours.
+
 **Plan:**
 - **Tier bands** (Layers box ▸ Display, off by default; Topology, STP, VTP, NTP-Sync, Interface errors, VLANs, Uplinks): fixed lanes *Firewall / WAN*, *Datacenter core*, *Datacenter access*,
   *Core*, *Distribution*, *Access*, *Not polled*, *Other devices* (*Core / Distribution* in a two-tier
@@ -629,13 +688,17 @@ The plan always uses the display below and the sidebar the *Inspector* (the form
     (PC, docking station, a few VMs); without the explicit capability *Station* at most 2 switch ports
   - *server / storage* (kept, layer *Servers / storage*): platform or description of a server, storage system or
     server network card (NetApp AFF/FAS, ProLiant, PowerEdge, UCS C, ESXi, Broadcom/Intel/Mellanox server NICs …) or
-    the CDP capability *Host* only
+    the CDP capability *Host* only. Cisco UCS fabric interconnects report themselves as switches, but are shown and
+    hidden with this layer too
   - anything else stays (*Other devices*), e.g. a device without capabilities seen on 35 ports
   - **several end devices on one switch port**: a switch or hub must be in between – shown as *Unmanaged switch*
     with the names as evidence. Before, the first PC on such a port hid the small switch.
   - kept anyway: devices listed under `devices:` in `inventory.yaml` (hostname or IP) and devices with a manual type.
     `endpoints: {filter: false}` keeps all of them, `max_macs` changes the limit of 3. The scan data itself is not
     changed – the filter applies when the map is prepared, also to scans made before.
+- **Links to management ports** (Layers box ▸ Display, off by default): links to `mgmt0`, `Management1`, `GigabitEthernet0`
+  and `0/0` of switches, `e0M` (NetApp) … are hidden in all views; the devices stay. A link selected in the findings and
+  one that is part of a loop are shown anyway.
 - **Highlight devices with findings** (Layers box ▸ Display, off by default): the devices with critical findings or
   warnings stand out, all others are pale – as when a device is clicked. A selected device takes precedence.
 - **Group APs / phones** (Layers box, on by default): APs and phones connected to one switch are shown as one chip
@@ -1057,6 +1120,17 @@ draw.io tooltips. The page is named after the view, e.g. *STP – VLANs 1,10-34*
 The command line (`python -m switchtopo export drawio -o topology.drawio`) still writes the older multi-page file
 (Topology, STP per VLAN group, VTP, Interface Errors) without the browser.
 
+**HTML file (for people without YANT):** *Export → HTML file* saves the whole network map as one file, e.g.
+`network-map-2026-12-14.html`. The recipient opens it with a double click in a current version of Edge, Chrome, Firefox or Safari –
+no YANT, no installation, no internet connection. Inside are all views, the layers, zoom, the device cards, notes,
+search (also for MAC and IP addresses of end devices), route trace and packet path, the report and the draw.io export.
+- **Read only:** scanning, archiving, Open SSH, tiers and notes are off. Devices can be moved on the screen; after a
+  reload they are back in place. The file is a snapshot of the last scan and does not update itself.
+- **Not in the file:** running configurations, passwords, user names, the jumphost and the log lines of the switches.
+- **In the file:** host names, IP and MAC addresses, models, serial numbers, software versions, routing tables and device
+  notes. The file has no password – pass it on only to people who may know this.
+- The page cannot contact any other computer (Content-Security-Policy).
+
 **Report:** *Export → Report* (or the *Report* button above the findings in the sidebar) opens a written report of
 all findings. A switch at the top changes the layout:
 - **By view** – one section per view (Topology, STP, VTP, NTP-Sync, PoE, Routing, Interface errors, VLANs, Uplinks,
@@ -1098,7 +1172,7 @@ Windows under *Settings → Apps → Default apps → Choose defaults by link ty
 SecureCRT dialog, otherwise the one of the scan. The browser asks once before it opens the program. Available for
 devices with an IP address except APs, phones and end devices.
 
-**Cisco CML** (*coming soon* – greyed out in the web UI; the command line `python -m switchtopo export cml -o lab.yaml` works as before).
+**Cisco CML** (command line only: `python -m switchtopo export cml -o lab.yaml`; not in the web UI).
 Import in CML via *Import Lab*. Included are:
 - nodes with position, node definition as configured (`iosvl2`, `cat9000v`, `ioll2-xe`; firewall as `asav`;
   Nexus as `nxosv9000` with an NX-OS startup configuration: features, VLANs, STP, vPC domain and peer-link, vPC
@@ -1190,6 +1264,7 @@ switchtopo/
   layout.py         tiers and auto layout
   export_drawio.py  .drawio export
   export_cml.py     CML lab export with startup configuration
+  share.py          the map as one HTML file for people without YANT (with web/share.js in place of the server)
   locate.py         endpoint search (MAC/ARP tables -> switch port)
   update.py         update notice (asks GitHub once at start, downloads nothing)
   securecrt.py      SecureCRT sessions of the polled devices (XML / CSV)
@@ -1198,6 +1273,7 @@ switchtopo/
   server.py         web server + API (standard library only)
   web/              web UI (HTML/JS/CSS, no external libraries); look.js: new plan display, report.js: written report, busy.js: busy indicator,
                     locate.js: endpoint search, update.js: update notice, securecrt.js: SecureCRT export, notes.js: device notes, compare.js: compare with an archive, profiles.js: scan profiles, internet.js: internet exit,
+                    altmap.js: displays Blocks and Tree, theme.js: dark mode,
                     inspector.js: inspector sidebar, progress.js: scan progress and re-scan
 demo/               demo generator (nxos_demo.py: Nexus vPC pair, routing_demo.py: routing tables,
                     extra_demo.py: port lists, trunks, rates, running configs), demo inventory

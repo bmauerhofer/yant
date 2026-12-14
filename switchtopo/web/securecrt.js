@@ -95,7 +95,7 @@ async function crtPreview() {
 let sshUser = "";
 fetch("/api/settings").then((r) => r.json()).then((s) => { sshUser = s.username || ""; }).catch(() => {});
 const SSH_TYPES = new Set(["switch", "router", "wlc", "firewall", "stp_switch", "unknown"]);
-const canSSH = (n) => !!n && !!n.ip && !String(n.id).startsWith("inf:") && (n.managed ? n.type !== "ap" : SSH_TYPES.has(n.type));
+const canSSH = (n) => !SHARED && !!n && !!n.ip && !String(n.id).startsWith("inf:") && (n.managed ? n.type !== "ap" : SSH_TYPES.has(n.type));
 function sshUrl(n) {
   const u = (CRT.user !== null && CRT.user !== undefined && CRT.user !== "" ? CRT.user : sshUser).trim();
   const host = String(n.ip).includes(":") ? `[${n.ip}]` : String(n.ip);

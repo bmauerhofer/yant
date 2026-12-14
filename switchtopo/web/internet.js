@@ -92,9 +92,13 @@ async function inetChange(action, node, more) {
 }
 
 // ---------------------------------------------------------------- cloud in the plan
+// place set by hand: one for the plan, others for the Blocks / Tree display (altmap.js)
+const inetAlt = () => typeof altName === "function" && altName() !== "plan";
+const inetPos = (e) => (inetAlt() ? (altSaved(altName()).inet || {})[e.node] : e.pos);
 function inetPlace(e, taken) {      // position of the cloud: saved, or the first free place above the device
   const p = S.pos[e.node], z = sizeOf(e.node);
-  if (e.pos) return { x: p.x + e.pos.x, y: p.y + e.pos.y, w: INET_W, h: INET_H };
+  const own = inetPos(e);
+  if (own) return { x: p.x + own.x, y: p.y + own.y, w: INET_W, h: INET_H };
   const mid = p.x + (z.w - INET_W) / 2;
   const hit = (b) => taken.some((q) => b.x < q.x + q.w + 12 && b.x + b.w + 12 > q.x && b.y < q.y + q.h + 12 && b.y + b.h + 12 > q.y);
   for (const dy of [110, 160, 220]) for (const dx of [0, 130, -130, 260, -260]) {
@@ -108,6 +112,7 @@ function inetBoxes() {              // also used by fitView (app.js)
   const ex = inetShown();
   if (!ex.length) return [];
   const taken = visNodes().filter((n) => S.pos[n.id]).map((n) => { const p = S.pos[n.id], z = sizeOf(n.id); return { x: p.x, y: p.y, w: z.w, h: z.h }; });
+  if (inetAlt()) taken.push(...ALT.boxes);
   return ex.map((e) => { const b = inetPlace(e, taken); taken.push(b); return Object.assign(b, { e }); });
 }
 function inetLine(b) {              // from the cloud to its device
@@ -174,7 +179,7 @@ function inetTip(ev, e) {
     ${e.status === "presumed" ? '<div class="muted">The default route only shows where the traffic leaves your network, not whether the internet is behind it.</div>' : ""}
     ${inetFw().length ? `<div>Internet firewall: ${inetFw().map((f) => esc(label(byId(f.node))) + (f.status === "presumed" ? " (presumed)" : "")).join(", ")}</div>` : ""}
     ${rev ? `<div class="muted">${rev === 1 ? "1 device that is" : rev + " devices that are"} otherwise hidden ${rev === 1 ? "is" : "are"} shown for the way to the internet, until the cloud is removed.</div>` : ""}
-    ${inetLocked() ? "" : '<div class="muted">Click for options · drag to move</div>'}`;
+    ${inetLocked() ? (SHARED && inetD().trace ? '<div class="muted">Click for the traceroute</div>' : "") : '<div class="muted">Click for options · drag to move</div>'}`;
   $("tip").hidden = false;
   moveTip(ev);
 }
@@ -190,15 +195,17 @@ function inetDrag(ev, b, c) {
     if (inetLocked()) return;
     if (!moved) { moved = true; hideTip(); }
     const w = toWorld(m);
-    b.e.pos = { x: Math.round((from.x + w.x - w0.x - p.x) / SNAP) * SNAP, y: Math.round((from.y + w.y - w0.y - p.y) / SNAP) * SNAP };
-    b.x = p.x + b.e.pos.x; b.y = p.y + b.e.pos.y;
+    const q = { x: Math.round((from.x + w.x - w0.x - p.x) / SNAP) * SNAP, y: Math.round((from.y + w.y - w0.y - p.y) / SNAP) * SNAP };
+    if (inetAlt()) { const a = altSaved(altName()); (a.inet = a.inet || {})[b.e.node] = q; } else b.e.pos = q;
+    b.x = p.x + q.x; b.y = p.y + q.y;
     c.querySelector(".inet-b").setAttribute("transform", `translate(${b.x - from.x},${b.y - from.y})`);
     const ln = inetLine(b);                                  // the line follows
     c.querySelectorAll("line").forEach((x) => { for (const k in ln) x.setAttribute(k, ln[k]); });
   };
   c.onpointerup = (u) => {
     c.onpointermove = c.onpointerup = c.onpointercancel = null;
-    if (moved) { inetDraw(); inetPost("/api/internet", { action: "place", node: b.e.node, pos: b.e.pos }); }
+    if (moved && inetAlt()) { inetDraw(); altSave(); }
+    else if (moved) { inetDraw(); inetPost("/api/internet", { action: "place", node: b.e.node, pos: b.e.pos }); }
     else inetMenu(u, b.e);
   };
   c.onpointercancel = () => { c.onpointermove = c.onpointerup = c.onpointercancel = null; inetDraw(); };
@@ -220,6 +227,7 @@ function inetMenuAt(ev, act) {      // shows #ctx at the pointer; act(action) is
   };
 }
 function inetFwMenu(ev, e) {
+  if (SHARED && inetD().trace) inetResult();       // exported file: only look
   if (inetLocked()) return;
   hideTip();
   $("ctx").innerHTML = `<div class="ctx-h">Internet firewall<small>${esc(e.title)}</small></div>
@@ -230,6 +238,7 @@ function inetFwMenu(ev, e) {
   inetMenuAt(ev, (a) => (a === "pick" ? inetFwPick() : a === "show" ? inetResult() : inetChange(a, e.node)));
 }
 function inetMenu(ev, e) {
+  if (SHARED && inetD().trace) inetResult();
   if (inetLocked()) return;
   hideTip();
   const m = $("ctx"), D = inetD(), it = inetIt;
@@ -424,8 +433,8 @@ function inetZoom() {
 
 // ---------------------------------------------------------------- button: top of the sidebar, or the narrow rail
 const inetGo = () => (inetSure() && inetBoxes().length ? inetZoom() : inetAsk());
-const inetBtnOn = () => !!S.data && S.view === "topo" && !inetLocked();
-const inetBtnTip = () => (inetSure() ? "Show the internet exit in the plan (click the cloud to check it again)" : "Find the last device towards the internet with a traceroute");
+const inetBtnOn = () => !!S.data && S.view === "topo" && (SHARED ? inetSure() && inetBoxes().length > 0 : !inetLocked());
+const inetBtnTip = () => (SHARED ? "Show the internet exit in the plan" : inetSure() ? "Show the internet exit in the plan (click the cloud to check it again)" : "Find the last device towards the internet with a traceroute");
 (function inetHooks() {
   const _v = viewAfterRender;
   viewAfterRender = function () { _v(); inetDraw(); };

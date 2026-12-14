@@ -22,6 +22,7 @@ from . import parsers as P
 from . import oui
 from . import nxos
 from .ifnames import short
+from .endpoints import UCS_FI_RX
 from .analysis import routing_neighbors
 from . import scope as _scope
 from . import routing
@@ -61,9 +62,6 @@ def _cred_for(ip, inv, passwords):
     name = chosen.get("name", "default")
     return dict(username=chosen.get("username", ""), password=passwords.get(name, ""),
                 secret=passwords.get(name + ":enable") or None)
-
-
-UCS_FI_RX = re.compile(r"\bUCS-FI-|\bUCS[- ]?6[1-9]\d\d\b|Fabric Interconnect", re.I)
 
 
 def skip_patterns(v):
@@ -553,8 +551,9 @@ class Discovery:
                 return d
 
             for k in ("etherchannel", "stp_summary", "stp_log", "errdisable", "cpu", "vtp", "switch", "interfaces",
-                      "int_status", "trunk", "int_errors", "clock", "inconsistent"):
+                      "int_status", "trunk", "int_errors", "clock", "inconsistent", "ipv6_brief"):
                 run(k)
+            d["ipv6"] = P.parse_ipv6_brief(raw["ipv6_brief"])
             if P.is_error(raw["clock"]):      # very old IOS without 'show clock detail'
                 run("clock", "show clock")
             # the VLAN list rarely changes: reuse it in a quick scan as long as the VTP revision and the number of
@@ -1182,7 +1181,7 @@ class Discovery:
                 "macs": d["macs"], "int_status": d["int_status"], "trunks": d.get("trunks"), "int_errors": d["int_errors"],
                 "errdisabled": d["errdisabled"], "cpu": d["cpu"], "stack": d["stack"],
                 "wlc": {k: v for k, v in d["wlc"].items() if k != "ap_list"} if d.get("wlc") else None, "ifstats": d["ifstats"], "portchannels": d["po"],
-                "interfaces_ip": d["interfaces_ip"], "own_macs": d.get("own_macs", []),
+                "interfaces_ip": d["interfaces_ip"], "ipv6": d.get("ipv6"), "own_macs": d.get("own_macs", []),
                 "ips": sorted({a for a in (d.get("interfaces_ip") or {}).values() if a and a != ip},
                               key=lambda x: tuple(int(o) for o in x.split("."))),
                 "tried_ips": [t["ip"] for t in d.get("tried_ips") or []],

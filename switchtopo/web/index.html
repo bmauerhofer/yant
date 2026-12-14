@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YANT</title>
 <link rel="stylesheet" href="/static/style.css">
+<script>try { if (localStorage.getItem("st.theme") === "dark") document.documentElement.classList.add("dark"); } catch (e) { /* private mode */ }</script>
 <link rel="icon" type="image/svg+xml" href="/static/yant.svg">
 <link rel="icon" type="image/png" href="/static/yant.png">
 <link rel="apple-touch-icon" href="/static/yant.png">
@@ -47,16 +48,18 @@
     <div class="results" id="q-res" hidden></div>
   </div>
   <div class="menu-wrap">
-    <button id="btn-export" class="ghost" title="Export: draw.io, report, running configs"><i data-ic="dl"></i><span class="bx">Export</span><i data-ic="chev"></i></button>
+    <button id="btn-export" class="ghost" title="Export: report, HTML file, draw.io, running configs"><i data-ic="dl"></i><span class="bx">Export</span><i data-ic="chev"></i></button>
     <div class="menu" id="menu-export" hidden>
       <button id="btn-report"><b>Report</b><small>Findings by view, by device or as an action list – print or PDF</small></button>
+      <button id="btn-html"><b>HTML file</b><small>The whole map for people without YANT: opens in any browser, offline, read only (no running configs)</small></button>
       <button id="btn-drawio"><b>draw.io</b><small>The current view, as shown on the screen</small></button>
-      <button id="btn-cml" disabled title="Coming soon"><b>Cisco CML <span class="soon">coming soon</span></b><small>Lab YAML with startup configuration</small></button>
       <button id="btn-eplist"><b>Endpoint list</b><small>All end devices with MAC, IP, vendor, switch port and VLAN (Excel)</small></button>
       <button id="btn-crt"><b>SecureCRT sessions</b><small>The polled devices (no APs) as sessions to import into SecureCRT</small></button>
       <button id="btn-cfg"><b>Running configs</b><small>show running-config of one, several or all devices (ZIP)</small></button>
     </div>
   </div>
+  <span class="share-tag" id="share-tag">Read only</span>
+  <button id="btn-theme" class="ghost icon" type="button" title="Dark mode"></button>
   <button id="btn-archive" class="ghost" title="Archive the current network map and start over, or restore an archive"><i data-ic="arch"></i><span class="bx">Archive</span></button>
   <button id="btn-scan" class="primary"><i data-ic="scan"></i>Scan</button>
 </header>
@@ -94,7 +97,7 @@
         <label class="row" title="Show access points (CDP/LLDP, WLC, PoE)"><span class="key"><span class="k-ap"></span></span><span class="lbl">Access Points <span class="nb gray" id="cnt-aps"></span></span><input type="checkbox" id="chk-aps"><span class="sw2"></span></label>
         <label class="row" title="Hubs, unmanaged switches and switches without CDP/LLDP, detected via MAC address table, duplex and STP"><span class="key"><span class="k-inf"></span></span><span class="lbl">Inferred devices <span class="nb gray" id="cnt-inf"></span></span><input type="checkbox" id="chk-inferred" checked><span class="sw2"></span></label>
         <label class="row" title="IP phones seen via CDP/LLDP"><span class="key"><span class="k-phone"></span></span><span class="lbl">IP phones <span class="nb gray" id="cnt-phones"></span></span><input type="checkbox" id="chk-phones"><span class="sw2"></span></label>
-        <label class="row" title="Servers and storage systems seen via CDP/LLDP (NetApp, ProLiant, PowerEdge, server network cards, CDP 'Host')"><span class="key"><span class="k-srv"></span></span><span class="lbl">Servers / storage <span class="nb gray" id="cnt-srv"></span></span><input type="checkbox" id="chk-servers"><span class="sw2"></span></label>
+        <label class="row" title="Servers and storage systems seen via CDP/LLDP (NetApp, ProLiant, PowerEdge, server network cards, CDP 'Host') and Cisco UCS fabric interconnects"><span class="key"><span class="k-srv"></span></span><span class="lbl">Servers / storage <span class="nb gray" id="cnt-srv"></span></span><input type="checkbox" id="chk-servers"><span class="sw2"></span></label>
         <label class="row" title="Devices of unknown type seen via CDP/LLDP that are not plain end devices (e.g. seen on many ports). PCs, printers, cameras … are left out of the plan entirely"><span class="key"><span class="k-dev"></span></span><span class="lbl">Other devices <span class="nb gray" id="cnt-dev"></span></span><input type="checkbox" id="chk-endpoints"><span class="sw2"></span></label>
         <div class="lk-note" id="lk-ep-note" hidden></div>
         <label class="row" title="Confirmed loops (red): MAC flapping, ring without a blocked port"><span class="key"><span class="k-line" style="background:#E24B4A"></span></span><span class="lbl">Loops <span class="nb red" id="cnt-loops"></span></span><input type="checkbox" id="chk-loops" checked><span class="sw2"></span></label>
@@ -351,6 +354,7 @@
 </dialog>
 
 <script src="/static/icons.js"></script>
+<script src="/static/theme.js"></script>
 <script src="/static/busy.js"></script>
 <script src="/static/app.js"></script>
 <script src="/static/routing.js"></script>
@@ -371,5 +375,6 @@
 <script src="/static/compare.js"></script>
 <script src="/static/profiles.js"></script>
 <script src="/static/internet.js"></script>
+<script src="/static/altmap.js"></script>
 </body>
 </html>

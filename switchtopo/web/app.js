@@ -76,6 +76,8 @@ function fmtAge(s) {
 const label = (n) => n.label || n.id;
 
 // ------------------------------------------------------------------ loading
+// exported HTML file (share.py, share.js): the map without a server – read only
+const SHARED = !!window.YANT_SHARE;
 // loading the map (with the busy indicator until it is drawn)
 async function load(fit = true) {
   const end = busyStart("Loading network map …");
@@ -138,13 +140,15 @@ function nodeIdx() {
   return NODE_IDX;
 }
 const nodesById = () => { const x = nodeIdx(); return x.obj || (x.obj = Object.fromEntries(x.map)); };
+// layer "Servers / storage": servers, storage and UCS fabric interconnects (type switch, marked by endpoints.py)
+const isServer = (n) => n.type === "server" || !!n.server_side;
 function visNodes() {
   const base = S.data.nodes.filter((n) => {
     if (typeof lookHidden === "function" && lookHidden(n)) return false;   // look.js: grouped / without SSH
     if (n.type === "ap") return S.aps;
     if (n.type === "phone") return S.phones;
     if (INFERRED_TYPES.has(n.type)) return S.inferred;
-    if (n.type === "server") return S.servers;
+    if (isServer(n)) return S.servers;
     if (ENDPOINT_TYPES.has(n.type)) return S.endpoints;
     return true;
   });
@@ -153,7 +157,7 @@ function visNodes() {
   const ids = new Set(base.map((n) => n.id));
   return S.data.nodes.filter((n) => ids.has(n.id) || more.has(n.id));
 }
-function visLinks() { const ids = new Set(visNodes().map((n) => n.id)); return S.data.links.filter((l) => ids.has(l.a) && ids.has(l.b)); }
+function visLinks() { const ids = new Set(visNodes().map((n) => n.id)); return S.data.links.filter((l) => ids.has(l.a) && ids.has(l.b) && !mgmtOff(l)); }
 
 // ------------------------------------------------------------------ appearance per view
 function nodeLook(n) {
@@ -258,7 +262,8 @@ function renderNodes() {
   const newSet = new Set(S.data.new_nodes || []);
   for (const n of visNodes()) {
     const p = S.pos[n.id] || { x: 0, y: 0 };
-    const L = nodeLook(n), [f, s] = FILL[L.color];
+    const L = nodeLook(n), [f, s] = FILL[L.color], as = typeof altSub === "function" ? altSub(n) : null;
+    if (as && !L.ellipse) L.subs = [as];         // tile of a block: its uplinks instead of the platform
     const ng = el("g", { class: "node" + (S.sel === n.id ? " sel" : ""), transform: `translate(${p.x},${p.y})`, "data-id": n.id }, g);
     const common = { fill: f, stroke: L.stroke || s, "stroke-width": L.stroke ? 1.6 : 1 };
     if (L.dashed) common["stroke-dasharray"] = "4 2";
@@ -596,7 +601,7 @@ function renderAreas() {
 function renderLinks() {
   renderAreas();
   const gl = $("links"), gb = $("badges"); gl.innerHTML = ""; gb.innerHTML = "";
-  const links = visLinks().filter((l) => l.a !== l.b);   // self-loops: arc, see drawSelfLoops
+  const links = visLinks().filter((l) => l.a !== l.b && !(typeof altHides === "function" && altHides(l)));   // self-loops: arc, see drawSelfLoops
   const pairCount = {}, pairIdx = {};
   for (const l of links) { const k = [l.a, l.b].sort().join("|"); pairCount[k] = (pairCount[k] || 0) + 1; }
   const g = S.view === "stp" ? grp() : null;
@@ -608,7 +613,8 @@ function renderLinks() {
     const c = { x: pts.reduce((s, q) => s + q[0], 0) / pts.length, y: pts.reduce((s, q) => s + q[1], 0) / pts.length };
     for (const lid of a.links) if (!loopCenter[lid]) loopCenter[lid] = c;
   }
-  for (const l of links) {
+  for (const l of typeof altOrder === "function" ? altOrder(links) : links) {
+    if (l.cover) { altCover(gl); continue; }     // Blocks: see altmap.js
     S._lk = l;
     const k = [l.a, l.b].sort().join("|");
     const i = (pairIdx[k] = (pairIdx[k] || 0) + 1) - 1;
@@ -618,7 +624,11 @@ function renderLinks() {
     const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
     const nx = -dy / len * off, ny = dx / len * off;
     a = { x: a.x + nx, y: a.y + ny }; b = { x: b.x + nx, y: b.y + ny };
-    const pa = borderPt(a, dx, dy, aw, ah), pb = borderPt(b, -dx, -dy, bw, bh);
+    // Tree display (altmap.js): right-angled way instead of the straight line
+    const way = typeof altWay === "function" ? altWay(l) : null;
+    const pa = way ? way.pts[0] : borderPt(a, dx, dy, aw, ah), pb = way ? way.pts[way.pts.length - 1] : borderPt(b, -dx, -dy, bw, bh);
+    const mid = way ? altMid(way.pts) : { x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 };
+    const ln = (o) => (way ? el("path", { d: altPath(way.pts), fill: "none", ...o }, gl) : el("line", { x1: pa.x, y1: pa.y, x2: pb.x, y2: pb.y, ...o }, gl));
     const ra = g && (g.roles[l.a] || {})[l.a_if], rb = g && (g.roles[l.b] || {})[l.b_if];
     const blocked = [ra, rb].some((r) => r && (r.state === "blocking" || r.state === "discarding"));
     const po = l.members.length > 1, warn = (l.warnings || []).length > 0;
@@ -631,7 +641,8 @@ function renderLinks() {
     if (l3 && S.view === "stp") stroke = "#c8c8c8";   // routed: no spanning tree
     const inferredLink = l.inferred;
     if (inferredLink) { stroke = l.protocols && l.protocols.includes("stp") ? "#378ADD" : "#666"; width = 1.3; }
-    const line = el("line", { x1: pa.x, y1: pa.y, x2: pb.x, y2: pb.y, stroke, "stroke-width": width, class: "link" }, gl);
+    const line = ln({ stroke, "stroke-width": width, class: "link" });
+    if (typeof altCross === "function" && altCross(l)) line.setAttribute("stroke-dasharray", "7 4");
     if (blocked) line.setAttribute("stroke-dasharray", "6 4");
     if (inferredLink) line.setAttribute("stroke-dasharray", "5 3");
     let lp = S.view === "topo" || S.view === "stp" ? loopsOf().links[l.id] : null;
@@ -645,7 +656,8 @@ function renderLinks() {
         const c = loopCenter[l.id];
         // cross product < 0: line runs counter-clockwise -> swap end points
         if (c && (pa.x - c.x) * (pb.y - c.y) - (pa.y - c.y) * (pb.x - c.x) < 0) {
-          line.setAttribute("x1", pb.x); line.setAttribute("y1", pb.y); line.setAttribute("x2", pa.x); line.setAttribute("y2", pa.y);
+          if (way) line.setAttribute("d", altPath(way.pts.slice().reverse()));
+          else { line.setAttribute("x1", pb.x); line.setAttribute("y1", pb.y); line.setAttribute("x2", pa.x); line.setAttribute("y2", pa.y); }
         }
       }
     }
@@ -657,7 +669,7 @@ function renderLinks() {
     }
     if (S.selLink === l.id) { line.setAttribute("stroke-width", +line.getAttribute("stroke-width") + 2.5); }
     viewLinkStyle(l, line, pa, pb, po);
-    const hit = el("line", { x1: pa.x, y1: pa.y, x2: pb.x, y2: pb.y, stroke: "transparent", "stroke-width": 14, class: "hit" }, gl);
+    const hit = ln({ stroke: "transparent", "stroke-width": way ? 9 : 14, class: "hit" });
     hit.addEventListener("pointerenter", (e) => showTip(e, l));
     hit.addEventListener("pointermove", moveTip);
     hit.addEventListener("pointerleave", hideTip);
@@ -670,18 +682,17 @@ function renderLinks() {
       (warn ? "\n⚠ " + l.warnings.join(", ") : "");
     const sv = !l3 && sviOf(l);
     if (sv && S.view === "topo" && S.l3) {   // routing adjacency via SVI on this Layer 2 link
-      el("line", { x1: pa.x, y1: pa.y, x2: pb.x, y2: pb.y, stroke: sv.status === "warn" ? L3_WARN : L3_COL,
-        "stroke-width": 2, "stroke-dasharray": "6 4", class: "link", "pointer-events": "none" }, gl);
+      ln({ stroke: sv.status === "warn" ? L3_WARN : L3_COL, "stroke-width": 2, "stroke-dasharray": "6 4", class: "link", "pointer-events": "none" });
       tip.textContent += `\nRouting via SVI: ${sv.label}\n` + sv.ends.map((e) => `${label(byId(e.node))} ${short(e.interface)}: ${e.ip || "?"}${e.prefix != null ? "/" + e.prefix : ""}`).join("\n") +
         (sv.warnings.length ? "\n⚠ " + sv.warnings.join("\n⚠ ") : "");
-      const mx = (pa.x + pb.x) / 2, my = (pa.y + pb.y) / 2 + (po ? 16 : 0);
+      const mx = mid.x, my = mid.y + (po ? 16 : 0);
       sv.tags.forEach((t, i) => l3Badge(gb, mx, my + (i - (sv.tags.length - 1) / 2) * 20,
         (t.warn ? "⚠ " : "") + t.text, t.warn ? L3_WARN : L3_COL, tip.textContent));
     }
     if (l3 && S.view === "topo" && S.l3) {
-      let mx = (pa.x + pb.x) / 2, my = (pa.y + pb.y) / 2;
+      let mx = mid.x, my = mid.y;
       const glen = Math.hypot(pb.x - pa.x, pb.y - pa.y);
-      if (off !== 0 && glen < 300) {   // short parallel links: label outside next to the line
+      if (!way && off !== 0 && glen < 300) {   // short parallel links: label outside next to the line
         const sgn = Math.sign(off), nux = -dy / len, nuy = dx / len;
         const push = 20 + (l3.tags.length - 1) * 10;
         mx += nux * sgn * push; my += nuy * sgn * push;
@@ -690,12 +701,13 @@ function renderLinks() {
         (t.warn ? "⚠ " : "") + t.text, t.warn ? L3_WARN : L3_COL, tip.textContent));
     }
     const vpcA = S.data.analysis.vpc || {};
-    if ((vpcA.peer_links || []).includes(l.id) && S.view === "topo") {
+    if ((vpcA.peer_links || []).includes(l.id) && S.view === "topo" && !altPairLink(l)) {
       const dom = (vpcA.nodes || {})[l.a] || {};
       const col = dom.status === "crit" ? "#E24B4A" : dom.status === "warn" ? "#EF9F27" : VPC_COL;
-      l3Badge(gb, (pa.x + pb.x) / 2, (pa.y + pb.y) / 2 + 14, `vPC peer-link`, col, `vPC domain ${dom.domain || "?"} · peer-link ${short(l.a_if)}`);
+      l3Badge(gb, mid.x, mid.y + 14, `vPC peer-link`, col, `vPC domain ${dom.domain || "?"} · peer-link ${short(l.a_if)}`);
     }
     if (l3 && S.view === "stp") continue;
+    if (typeof altLabels === "function" && altLabels(l, way, gb, mid, po)) continue;      // labels of the Tree / Blocks display
     // labels at both ends; for short links offset above/below the line
     const gap = Math.hypot(pb.x - pa.x, pb.y - pa.y);
     const ux = (pb.x - pa.x) / (gap || 1), uy = (pb.y - pa.y) / (gap || 1);
@@ -1441,7 +1453,7 @@ function inferredCard() {
 // fixed login IP per device (inventory.yaml 'devices'), chosen in the device card
 function loginIpBox(n, fixedIp) {
   const sw = n.type === "switch" || n.type === "router";
-  if (!sw || (!n.managed && !n.access)) return "";
+  if (!sw || SHARED || (!n.managed && !n.access)) return "";
   const opts = [];
   const add = (ip, note) => { if (ip && !opts.some((o) => o.ip === ip)) opts.push({ ip, note }); };
   if (fixedIp) add(fixedIp, "fixed");
@@ -1463,6 +1475,21 @@ function loginIpBox(n, fixedIp) {
       "Automatic" removes the entry.</p></div>`;
 }
 
+// IPv6 in use? (only detected, YANT evaluates IPv4) – FE80:: addresses alone do not count
+function ipv6Box(n) {
+  const mut = (t) => kv("IPv6", `<span class="muted">${t}</span>`);
+  if (!n.managed) return n.access ? mut("not polled") : "";
+  const v = n.ipv6;
+  if (!v) return mut("not read yet – scan again");
+  if (!v.ok) return mut("not reported by the device");
+  const ifs = v.interfaces || [], up = ifs.filter((i) => i.up).length, ll = v.link_local || 0;
+  const num = (c) => `${c} interface${c === 1 ? "" : "s"}`;
+  if (!ifs.length) return mut(ll ? `link-local only (${num(ll)})` : "not in use");
+  const rows = ifs.map((i) => `<tr><td>${esc(short(i.name))}${i.up ? "" : ' <span class="muted">down</span>'}</td><td>${i.ips.map(esc).join("<br>")}</td></tr>`).join("");
+  return kv("IPv6", `<span class="v6chip">${up ? `active on ${num(up)}` : "configured, interfaces down"}</span>
+      <details class="v6" ${ifs.length <= 6 ? "open" : ""}><summary>Addresses</summary><table class="t">${rows}</table></details>
+      ${ll ? `<span class="muted">link-local only: ${num(ll)}</span>` : ""}`);
+}
 function nodeCard(part = "all") {
   // part: "all" (classic sidebar) or one tab of the inspector: "overview", "ports", "l3", "config" (without card frame)
   if (!S.sel) return "";
@@ -1475,7 +1502,7 @@ function nodeCard(part = "all") {
   if (n.login_via_gateway) ipTxt.push('<span class="muted">polled via the default gateway IP – CDP/LLDP only reported another address</span>');
   if ((n.ips || []).length) ipTxt.push(`<span class="muted">other: ${esc(n.ips.slice(0, 8).join(", "))}${n.ips.length > 8 ? ` (+${n.ips.length - 8})` : ""}</span>`);
   if ((n.tried_ips || []).filter((x) => x !== n.ip).length) ipTxt.push(`<span class="muted">tried first: ${esc(n.tried_ips.filter((x) => x !== n.ip).join(", "))} – unreachable</span>`);
-  h += kv("IP", ipTxt.join("<br>")) + kv("Platform", esc(n.platform || "–"));
+  h += kv("IP", ipTxt.join("<br>")) + ipv6Box(n) + kv("Platform", esc(n.platform || "–"));
   if (P("l3")) h += routingNodeExtra(n);
   if (n.version) h += kv("Software", esc((n.os === "nxos" ? "NX-OS " : "") + n.version) +
     (n.driver ? ` <span class="muted">· driver ${esc(n.driver)}</span>` : ""));
@@ -1532,7 +1559,7 @@ function nodeCard(part = "all") {
     h += kv("Possible cause", esc(n.access.hint));
     if (n.access.detail) h += kv("Message", `<span class="muted">${esc(n.access.detail)}</span>`);
     if ((n.access.seen_by || []).length) h += kv("Seen by", esc(n.access.seen_by.join(", ")));
-    if (["auth", "enable"].includes(n.access.status) && n.ip) {
+    if (["auth", "enable"].includes(n.access.status) && n.ip && !SHARED) {
       h += `<div style="margin-top:10px;padding-top:8px;border-top:1px solid #eee"><b>Try other credentials</b>
         <div class="grid2" style="margin:6px 0">
           <label>Username <input id="rt-user" autocomplete="off"></label>
@@ -1552,7 +1579,7 @@ function nodeCard(part = "all") {
   if (n.evidence && n.evidence.length) {
     h += `<div style="margin-top:8px"><b>Evidence</b><ul style="margin:4px 0 0 16px;padding:0">${n.evidence.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></div>`;
   }
-  if (n.inferred && String(n.id).startsWith("inf:")) {
+  if (n.inferred && String(n.id).startsWith("inf:") && !SHARED) {
     const T = (S.data.inference || {}).override_types || {};
     h += `<div style="margin-top:8px"><label class="chk">Correction: <select id="ov-sel" data-id="${esc(n.id)}">
       <option value="auto">automatic (${esc(n.label)})</option>
@@ -1577,7 +1604,7 @@ function fitView() {
   if (S.view === "routing") return fitRouting();
   const ids = visNodes().map((n) => n.id).filter((id) => S.pos[id]);
   if (!ids.length) return;
-  const ib = typeof inetBoxes === "function" ? inetBoxes() : [];          // the internet cloud belongs to the plan
+  const ib = (typeof inetBoxes === "function" ? inetBoxes() : []).concat(typeof ALT !== "undefined" && altName() === "blocks" ? ALT.boxes : []);   // the internet cloud and the frames of the blocks belong to the plan
   const xs = ids.map((i) => S.pos[i].x).concat(ib.map((b) => b.x)), ys = ids.map((i) => S.pos[i].y).concat(ib.map((b) => b.y));
   const x0 = Math.min(...xs) - 40, y0 = Math.min(...ys) - 40;
   const x1 = Math.max(...ids.map((i) => S.pos[i].x + sizeOf(i).w), ...ib.map((b) => b.x + b.w)) + 40, y1 = Math.max(...ids.map((i) => S.pos[i].y + sizeOf(i).h), ...ib.map((b) => b.y + b.h)) + 40;
@@ -1602,6 +1629,7 @@ function redrawPlan() {
 }
 let drag = null;
 function startDrag(e, id, g) {
+  if (typeof altStartDrag === "function" && altStartDrag(e, id, g)) return;      // Blocks / Tree: own rules (altmap.js)
   e.stopPropagation();
   g.setPointerCapture(e.pointerId);
   const w = toWorld(e);
@@ -1650,7 +1678,7 @@ let saveTimer = null;
 function savePositions(ack) {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => fetch("/api/layout", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ positions: S.pos, ack_new: ack }) }), 300);
+    body: JSON.stringify({ positions: S.planPos || S.pos, ack_new: ack }) }), 300);
 }
 
 // ------------------------------------------------------------------ view groups (Layer 2, Health): a button with a menu
@@ -1734,8 +1762,8 @@ function openExport(kind) {
 $("btn-drawio").onclick = () => { $("menu-export").hidden = true; busyRun("Exporting to draw.io …", exportDrawio); };   // export.js: the view as shown
 $("btn-eplist").onclick = () => { $("menu-export").hidden = true; epExport(); };      // locate.js
 $("btn-crt").onclick = () => { $("menu-export").hidden = true; openSecureCRT(); };      // securecrt.js
+$("btn-html").onclick = () => { $("menu-export").hidden = true; exportHtml(); };      // export.js: share.py builds it
 $("btn-report").onclick = () => { $("menu-export").hidden = true; busyRun("Building the report …", openReport); };    // report.js
-$("btn-cml").onclick = () => {};                                                        // coming soon
 $("btn-export").onclick = (e) => { e.stopPropagation(); $("menu-export").hidden = !$("menu-export").hidden; };
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".menu-wrap")) $("menu-export").hidden = true;
@@ -2023,7 +2051,8 @@ $("scan-form").onsubmit = async (e) => {
 };
 
 window.addEventListener("resize", () => S.data && applyT());
-load();
+// after all scripts: they add their parts (cloud, Blocks / Tree …) to render()
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => load(), { once: true }); else load();
 
 
 // ------------------------------------------------------------------ header bar, layers panel, search
@@ -2045,7 +2074,7 @@ function updateCounts() {
   $("cnt-aps").textContent = cnt((n) => n.type === "ap") || "";
   $("cnt-inf").textContent = cnt((n) => INFERRED_TYPES.has(n.type)) || "";
   $("cnt-dev").textContent = cnt((n) => ENDPOINT_TYPES.has(n.type)) || "";
-  $("cnt-srv").textContent = cnt((n) => n.type === "server") || "";
+  $("cnt-srv").textContent = cnt(isServer) || "";
   const ep = S.data.endpoints, note = $("lk-ep-note");      // end devices left out (endpoints.py)
   note.hidden = !(ep && ep.count);
   if (ep && ep.count) {
@@ -2156,7 +2185,7 @@ function pickHit(h) {
   if (n.type === "ap" && !S.aps) $("chk-aps").click();
   if (INFERRED_TYPES.has(n.type) && !S.inferred) $("chk-inferred").click();
   if (ENDPOINT_TYPES.has(n.type) && !S.endpoints) $("chk-endpoints").click();
-  if (n.type === "server" && !S.servers) $("chk-servers").click();
+  if (isServer(n) && !S.servers) $("chk-servers").click();
   if (n.type === "phone" && !S.phones) $("chk-phones").click();
   if (typeof noSsh === "function" && noSsh(n) && !LOOK.showNoSsh) $("chk-nossh").click();
   if (h.kind === "link") { const l = S.data.links.find((x) => x.id === h.id); S.selLink = h.id; S.sel = null; render(); zoomTo([l.a, l.b]); }

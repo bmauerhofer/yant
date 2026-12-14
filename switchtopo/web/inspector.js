@@ -4,7 +4,7 @@
 "use strict";
 
 const INS = { tab: "overview", lvl: null, all: false, open: {} };
-const INS_TABS = [["overview", "Overview"], ["ports", "Ports"], ["l3", "L3"], ["config", "Config"]];
+const INS_TABS = [["overview", "Overview"], ["ports", "Ports"], ["l3", "L3"], ["config", "Config"]].filter(([k]) => k !== "config" || !SHARED);
 const LVL_TXT = { crit: "Critical", warn: "Warnings", info: "Notes" };
 
 function inspectorSide() {
@@ -63,7 +63,7 @@ function inspectorDevice(n) {
   const ti = (d.tier_info || {})[n.id];
   const inv = ((d.analysis.inventory || {}).rows || []).find((r) => r.id === n.id);
   const sub = [n.ip, n.platform, n.version && (n.os === "nxos" ? "NX-OS " : "") + n.version].filter(Boolean).map(esc).join(" · ");
-  const tierSel = n.type === "switch" && ti ? `<select id="ins-tier" title="${esc((ti.reasons || []).join(", "))}">
+  const tierSel = n.type === "switch" && ti && !SHARED ? `<select id="ins-tier" title="${esc((ti.reasons || []).join(", "))}">
       <option value="">${esc(tierLabel(ti.tier))} · ${ti.source === "manual" ? "set manually" : ti.confidence === "low" ? "guess" : "automatic"}</option>
       ${[["core", "Core"], ["datacenter", "Datacenter core"], ["datacenter_access", "Datacenter access"], ["distribution", "Distribution"], ["access", "Access"]].map(([v, t]) => `<option value="${v}">Set: ${t}</option>`).join("")}
       ${ti.source === "manual" ? '<option value="__auto">Automatic again</option>' : ""}</select>` : "";

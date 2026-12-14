@@ -169,6 +169,15 @@ def ip_brief(k):
     return "\n".join(lines) + "\n"
 
 
+def ipv6_brief(k):
+    s = NX[k]
+    return ('IPv6 Interface Status for VRF "default"(1)\n'
+            "Interface        IPv6 Address/Link-local Address       Interface Status\n"
+            "                                                       prot/link/admin\n"
+            f"Lo0              2001:db8:ffff::{s['lo'].rsplit('.', 1)[1]:<22} up/up/up\n"
+            "                 fe80::2de:fbff:fe00:1\n")
+
+
 def ip_detail(k):
     s = NX[k]
     rows = [(f"Vlan{v}", svi(k, v), f"10.{v}.0.0", 24) for v in VLANS] + \
@@ -495,6 +504,7 @@ def write_all(write):
         files = {
             "show version": version(k), "show cdp neighbors detail": cdp(k), "show lldp neighbors detail": lldp(k),
             "show ip interface brief vrf all": ip_brief(k), "show ip interface vrf all": ip_detail(k),
+            "show ipv6 interface brief vrf all": ipv6_brief(k),
             "show feature": features(k), "show port-channel summary": port_channel(k),
             "show spanning-tree summary": stp_summary(k), "show spanning-tree detail": stp_detail(k),
             "show logging last 1000": logs(k),

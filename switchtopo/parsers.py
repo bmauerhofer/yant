@@ -4,6 +4,7 @@ Intentionally without external dependencies (no TextFSM/Genie), so that the tool
 runs everywhere. Every parser is tolerant: unknown lines are ignored,
 error messages ('% Invalid input') return empty results.
 """
+import ipaddress
 import re
 from .ifnames import normalize
 
@@ -491,6 +492,49 @@ def parse_ip_int_brief(text: str) -> dict:
         if m:
             res[normalize(m.group(1))] = m.group(2)
     return res
+
+
+def parse_ipv6_brief(text: str) -> dict:
+    """'show ipv6 interface brief' (IOS/IOS-XE: address lines below 'Vlan10 [up/up]') and NX-OS '… vrf all'
+    (interface, address and status in one line, further addresses below).
+    -> {'ok': True, 'interfaces': [{'name', 'ips', 'up'}], 'link_local': number of interfaces with FE80:: only}
+    or {'ok': False} if the device rejects the command. Interfaces without an IPv6 address are left out."""
+    if (text or "").strip() and is_error(text):          # empty output = no IPv6 interface
+        return {"ok": False}
+    found, cur = [], None
+
+    def address(tok):
+        try:
+            a = ipaddress.ip_address(tok.split("/")[0].split("%")[0])
+        except ValueError:
+            return None
+        return a if a.version == 6 else None
+
+    for line in (text or "").splitlines():
+        tok = line.split()
+        if not tok:
+            continue
+        if not line[0].isspace():
+            cur = None
+            m = re.match(r"^(\S+)\s+\[([^\]]+)\]\s*$", line)                # IOS
+            nx = address(tok[1]) if len(tok) > 1 else None               # NX-OS
+            if not m and nx is None:
+                continue
+            state = m.group(2) if m else " ".join(tok[2:])
+            cur = {"name": normalize(tok[0]), "all": [nx] if nx else [], "up": "down" not in state.lower()}
+            found.append(cur)
+        elif cur is not None:
+            a = address(tok[0])
+            if a:
+                cur["all"].append(a)
+    out, local = [], 0
+    for x in found:
+        ips = [str(a) for a in x["all"] if not a.is_link_local]
+        if ips:
+            out.append({"name": x["name"], "ips": ips, "up": x["up"]})
+        elif x["all"]:
+            local += 1
+    return {"ok": True, "interfaces": out, "link_local": local}
 
 
 def parse_ip_interface_prefix(text: str):

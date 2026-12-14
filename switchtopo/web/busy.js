@@ -22,6 +22,7 @@ function busyText(url, method) {
     [/^\/api\/config\/zip/, "Packing running configs …"],
     [/^\/api\/config\/fetch/, "Fetching running configs from the switches …"],
     [/^\/api\/config\/file/, "Loading running config …"],
+    [/^\/api\/export\/html/, "Building the HTML file …"],
     [/^\/api\/export\//, "Exporting …"],
     [/^\/api\/layout\/auto/, "Arranging the devices …"],
     [/^\/api\/poe\/refresh/, "Refreshing PoE data …"],

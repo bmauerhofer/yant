@@ -13,7 +13,9 @@ The decision uses what the device reports about itself, never its name:
 Everything else stays as it is (type 'unknown'), e.g. a device without capabilities on 35 ports.
 Kept anyway: devices listed under 'devices:' in inventory.yaml (hostname or IP) and devices with a manual type.
 The scan file is not changed: the filter is applied when the data is prepared, so it can be switched off
-(inventory.yaml: endpoints: {filter: false})."""
+(inventory.yaml: endpoints: {filter: false}).
+UCS fabric interconnects report themselves as switches and stay type 'switch' (uplink checks, notes, SSH), but get the
+mark 'server_side': the UI and the exports show and hide them together with the servers."""
 import re
 
 from .ifnames import normalize
@@ -27,6 +29,20 @@ SERVER_RX = re.compile(
     r"Proxmox|BCM ?57[45]\d\d|NetXtreme[- ](E|II|C)\b|ConnectX|Mellanox|"
     r"\b(X710|XXV710|XL710|E810|X550|X540|X520|I350|82599)\b|"
     r"QLogic|Emulex|OCP3? Adapter|SFP28|\bSFP\+ .*Adapter", re.I)
+
+
+# UCS fabric interconnect: platform, e.g. UCS-FI-6454, UCS 6332
+UCS_FI_RX = re.compile(r"\bUCS-FI-|\bUCS[- ]?6[1-9]\d\d\b|Fabric Interconnect", re.I)
+
+
+def is_fabric_interconnect(n):
+    return not n.get("managed") and ((n.get("access") or {}).get("status") == "ucs" or
+                                     bool(UCS_FI_RX.search(str(n.get("platform") or ""))))
+
+
+def is_server(n):
+    """Belongs to the layer 'Servers / storage'."""
+    return n.get("type") == "server" or bool(n.get("server_side"))
 
 
 def _keep_names(inv):
@@ -96,6 +112,8 @@ def classify(topo, inv=None, overrides=None):
 def apply(topo, inv=None, overrides=None):
     """The topology without the end devices (a new dict, the input stays as it is); servers get type 'server'.
     Adds 'endpoints': {count, names, ports} for the UI and 'endpoint_ports' for the inference."""
+    if any(is_fabric_interconnect(n) for n in topo["nodes"]):
+        topo = dict(topo, nodes=[dict(n, server_side=True) if is_fabric_interconnect(n) else n for n in topo["nodes"]])
     if ((inv or {}).get("endpoints") or {}).get("filter", True) is False:
         return topo
     c = classify(topo, inv, overrides)

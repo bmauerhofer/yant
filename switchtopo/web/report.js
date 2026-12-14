@@ -240,7 +240,7 @@ function openReport() {
       REP[b.parentNode.dataset.seg] = b.dataset.v; repSave(); draw();
     }));
     $("rp-close").onclick = () => dlg.close();
-    $("rp-print").onclick = printReport;
+    $("rp-print").onclick = () => themeLight(printReport);
     dlg.querySelectorAll(".rp-dev[data-node]").forEach((a) => (a.onclick = () => {
       const id = a.dataset.node;
       if (!S.pos[id]) return;

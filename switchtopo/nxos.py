@@ -15,6 +15,7 @@ COMMANDS = {
     "cdp": "show cdp neighbors detail",
     "lldp": "show lldp neighbors detail",
     "ip_brief": "show ip interface brief vrf all",
+    "ipv6_brief": "show ipv6 interface brief vrf all",
     "ip_detail": "show ip interface vrf all",
     "features": "show feature",
     "etherchannel": "show port-channel summary",
@@ -406,8 +407,10 @@ def collect(disc, s, d, raw, run, timing):
     feats = parse_features(run("features"))
     has = (lambda f: feats is None or any(x.startswith(f) for x in feats))   # noqa: E731
     for k in ("etherchannel", "stp_summary", "stp_log", "cpu", "interfaces", "int_status", "int_errors",
-              "clock", "ntp_peers", "inconsistent", "vlan_brief", "default_route", "mac_table", "ip_detail", "trunk"):
+              "clock", "ntp_peers", "inconsistent", "vlan_brief", "default_route", "mac_table", "ip_detail", "trunk",
+              "ipv6_brief"):
         run(k)
+    d["ipv6"] = P.parse_ipv6_brief(raw["ipv6_brief"])
     if has("vtp"):
         run("vtp")
     else:

@@ -10,7 +10,7 @@ function noteOf(n) {
   return n ? all[noteKey(n)] || all[String(n.id).toLowerCase()] || null : null;
 }
 const noteAble = (n) => !!n && !String(n.id).startsWith("inf:") && !["endpoint", "server"].includes(n.type);
-const noteLocked = () => typeof CMP !== "undefined" && CMP.on && CMP.mode === "before";      // archived plan: read only
+const noteLocked = () => SHARED || (typeof CMP !== "undefined" && CMP.on && CMP.mode === "before");      // exported file, archived plan: read only
 let noteEdit = null;      // id of the device whose note is being edited
 
 function noteWhen(at) {
@@ -21,8 +21,9 @@ function noteWhen(at) {
 
 // ---------------------------------------------------------------- device card
 function noteBox(n) {
-  if (!noteAble(n) || noteLocked()) return "";
+  if (!noteAble(n) || (noteLocked() && !SHARED)) return "";
   const nt = noteOf(n);
+  if (SHARED) return nt ? `<div class="note-box ro"><div class="note-t">${esc(nt.text)}</div></div>` : "";
   if (noteEdit === n.id) {
     return `<div class="note-box edit"><textarea id="note-ta" maxlength="${NOTE_MAX}" rows="3"
       placeholder="Site, room, rack, contact, planned replacement …">${esc(nt ? nt.text : "")}</textarea>

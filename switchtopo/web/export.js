@@ -14,7 +14,7 @@ async function exportDrawio(prog) {
   const cv = $("canvas"), zc = ["z-lo", "z-mid"].filter((c) => cv.classList.contains(c));
   cv.classList.remove(...zc);
   let xml;
-  try { xml = await drawioXml(prog); } finally { cv.classList.add(...zc); }
+  try { xml = await themeLight(() => drawioXml(prog)); } finally { cv.classList.add(...zc); }
   const blob = new Blob([xml], { type: "application/xml" });
   const a = document.createElement("a");
   const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "").replace(/^(\d{8})/, "$1-");
@@ -39,6 +39,7 @@ function exportTitle() {
     else if (RT.level === "static") t += " – static routes";
     else if (RT.level === "trace" && RT.trace) t += " – trace " + (RT.trace.prefix || RT.trace.query || "");
   }
+  if (typeof altName === "function" && altName() !== "plan") t += altName() === "blocks" ? " – Blocks" : " – Tree";
   return t || "YANT";
 }
 
@@ -281,11 +282,13 @@ async function drawioXml(prog) {
       if (tag === "line") {
         pts = [P(m, num(e.getAttribute("x1")), num(e.getAttribute("y1"))), P(m, num(e.getAttribute("x2")), num(e.getAttribute("y2")))];
       } else {
+        const d = e.getAttribute("d") || "", straight = /^M[-\d.,]+(L[-\d.,]+)+$/.test(d);
         let L = 0;
         try { L = e.getTotalLength(); } catch (_) { return; }
         if (!(L > 0)) return;
         const n = Math.min(160, Math.max(2, Math.ceil(L / 6)));
-        pts = simplify(Array.from({ length: n + 1 }, (_, i) => { const q = e.getPointAtLength(L * i / n); return P(m, q.x, q.y); }));
+        pts = straight ? d.slice(1).split("L").map((q) => { const [x, y] = q.split(",").map(Number); return P(m, x, y); })      // Tree display: corners as they are
+          : simplify(Array.from({ length: n + 1 }, (_, i) => { const q = e.getPointAtLength(L * i / n); return P(m, q.x, q.y); }));
       }
       const fillOk = tag !== "line" && hex(getComputedStyle(e).fill);
       if (fillOk) { filled(e, m, parent); return; }
@@ -407,4 +410,17 @@ async function drawioXml(prog) {
     `<mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" ` +
     `pageWidth="${Math.ceil(bb.width + 80)}" pageHeight="${Math.ceil(bb.height + 80)}" math="0" shadow="0">\n<root>\n<mxCell id="0"/>\n<mxCell id="1" parent="0"/>\n` +
     cells.join("\n") + `\n</root>\n</mxGraphModel>\n</diagram>\n</mxfile>\n`;
+}
+
+// ---------------------------------------------------------------- the whole map as one HTML file (share.py)
+async function exportHtml() {
+  if (!S.data) return;
+  let r;
+  try { r = await fetch("/api/export/html"); } catch (e) { alert("Server unreachable"); return; }
+  if (!r.ok) { alert((await r.json().catch(() => ({}))).error || "The HTML file could not be built"); return; }
+  const name = (/filename="([^"]+)"/.exec(r.headers.get("Content-Disposition") || "") || [])[1] || "network-map.html";
+  const a = document.createElement("a"), url = URL.createObjectURL(await r.blob());
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }

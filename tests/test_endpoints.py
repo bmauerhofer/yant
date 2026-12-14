@@ -3,6 +3,7 @@ become an unmanaged switch; hubs and unmanaged switches from the MAC table stay.
 import unittest
 
 from switchtopo import endpoints
+from switchtopo.export_drawio import _visible
 from switchtopo.inference import infer
 
 
@@ -61,6 +62,22 @@ class Classify(unittest.TestCase):
     def test_switched_off(self):
         t = topo()
         self.assertIs(endpoints.apply(t, {"endpoints": {"filter": False}}), t)
+
+
+class FabricInterconnect(unittest.TestCase):
+    def test_shown_with_the_servers(self):
+        t = topo()
+        t["nodes"].append({"id": "FI-A", "type": "switch", "managed": False, "platform": "UCS-FI-6454", "caps": ["Switch"]})
+        t["nodes"].append({"id": "SW3", "type": "switch", "managed": False, "platform": "C9300-48P", "caps": ["Switch"]})
+        for inv in ({}, {"endpoints": {"filter": False}}):
+            by = {n["id"]: n for n in endpoints.apply(t, inv)["nodes"]}
+            self.assertEqual(by["FI-A"]["type"], "switch")           # still a switch for the checks
+            self.assertEqual([i for i in ("FI-A", "SW1", "SW3") if endpoints.is_server(by[i])], ["FI-A"])
+            full = {"nodes": list(by.values())}
+            self.assertNotIn("FI-A", [n["id"] for n in _visible(full, False)])
+            self.assertIn("FI-A", [n["id"] for n in _visible(full, True)])
+            self.assertIn("SW3", [n["id"] for n in _visible(full, False)])
+        self.assertNotIn("server_side", t["nodes"][-2])              # the input stays as it is
 
 
 class Inference(unittest.TestCase):

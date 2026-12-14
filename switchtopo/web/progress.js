@@ -108,7 +108,7 @@ async function prgFinish(st) {
 
 // ---------------------------------------------------------------- re-scan
 const RS_TYPES = new Set(["switch", "router", "unknown", "stp_switch"]);
-const canRescan = (n) => !!n && !!n.ip && !String(n.id).startsWith("inf:") && (n.managed || RS_TYPES.has(n.type));
+const canRescan = (n) => !SHARED && !!n && !!n.ip && !String(n.id).startsWith("inf:") && (n.managed || RS_TYPES.has(n.type));
 async function rescan(ids, neighbors, password) {
   const body = { ids, neighbors: !!neighbors };
   if (password) { body.password = password; body.jump_password = $("pw-jpw").value; }
@@ -159,6 +159,7 @@ $("canvas").addEventListener("contextmenu", (e) => {
   const it = (act, txt, ok, tip) => `<button data-act="${act}" ${ok ? "" : "disabled"} title="${esc(tip || "")}">${txt}</button>`;
   const m = $("ctx");
   m.innerHTML = `<div class="ctx-h">${esc(label(n))}<small>${esc(n.ip || "")}</small></div>
+    ${SHARED ? `${it("inv", "Show in inventory", n.managed)}${it("sel", "Show details", true)}` : `
     ${it("rs1", "Re-scan device", rs && !busy, busy ? "A scan is running" : rs ? "" : "Device has no IP address or cannot be polled")}
     ${it("rs2", "Re-scan with neighbours", rs && !busy)}
     ${typeof canSSH === "function" ? `<hr>${it("ssh", "Open SSH", canSSH(n), canSSH(n) ? SSH_TIP : "No IP address or not an SSH device")}` : ""}
@@ -170,7 +171,7 @@ $("canvas").addEventListener("contextmenu", (e) => {
     ${it("sel", "Show details", true)}
     ${n.type === "switch" ? `<hr><div class="ctx-tier"><span>Tier</span>${[["core", "Core"], ["datacenter", "DC core"], ["datacenter_access", "DC acc."], ["distribution", "Distr."], ["access", "Access"], ["", "Auto"]].map(([v, t]) => {
       const ti = (S.data.tier_info || {})[n.id] || {}, cur = ti.source === "manual" ? ({ 0.5: "datacenter", 0.75: "datacenter_access", 1: "core", 2: "distribution", 3: "access" })[ti.tier] : "";
-      return `<button data-act="tier:${v}" class="${cur === v ? "on" : ""}" title="${v ? "Set the tier manually (saved in inventory.yaml)" : "Automatic: " + esc((ti.reasons || []).join(", "))}">${t}</button>`; }).join("")}</div>` : ""}`;
+      return `<button data-act="tier:${v}" class="${cur === v ? "on" : ""}" title="${v ? "Set the tier manually (saved in inventory.yaml)" : "Automatic: " + esc((ti.reasons || []).join(", "))}">${t}</button>`; }).join("")}</div>` : ""}`}`;
   m.hidden = false;
   const wr = m.parentElement.getBoundingClientRect();
   m.style.left = Math.min(e.clientX - wr.left, wr.width - 270) + "px";

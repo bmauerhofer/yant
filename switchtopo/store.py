@@ -758,6 +758,7 @@ class Store:
         res = dict(topo)
         res["positions"] = pos
         res["routing_pos"] = lay.get("routing_pos") or {}
+        res["alt_layout"] = lay.get("alt") or {}             # Blocks / Tree: what was moved by hand
         res["new_nodes"] = lay.get("new", [])
         res["tiers"] = tiers
         res["tier_info"] = tinfo

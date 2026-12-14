@@ -4,6 +4,7 @@ By default reachable on 127.0.0.1 only.
 """
 import json
 import logging
+import math
 import os
 import re
 import tempfile
@@ -23,6 +24,7 @@ from . import locate as locate_mod
 from . import update as update_mod
 from . import securecrt as crt_mod
 from . import profiles as prf_mod
+from . import share as share_mod
 from .store import WRITE_LOCK, update_inventory
 from .discovery import Discovery
 
@@ -58,6 +60,30 @@ def host_allowed(host_header):
     except OSError:
         own = set()
     return h in own
+
+
+def alt_layout(alt):
+    """Checked copy of the arrangements of the displays Blocks and Tree:
+    {"blocks": {"box": {block: {x, y, w, h}}, "member": {device: head switch of its block}, "free": {device: {x, y}}, "order": {block: [device, …]}, "inet": {device: {x, y}}},
+     "tree": {"x": {device: x}, "inet": {…}}}. Raises for anything that is not a finite number / a list of names."""
+    def num(v):
+        f = float(v)
+        if not math.isfinite(f):
+            raise ValueError("not finite")
+        return f
+
+    def places(d):
+        return {str(k): {a: num(v[a]) for a in ("x", "y", "w", "h") if a in "xy" or a in v} for k, v in (d or {}).items()}
+    alt = alt or {}
+    b, t = alt.get("blocks") or {}, alt.get("tree") or {}
+    order = {}
+    for k, v in (b.get("order") or {}).items():
+        if not isinstance(v, list):
+            raise ValueError("order: no list")
+        order[str(k)] = [str(i) for i in v]
+    return {"blocks": {"box": places(b.get("box")), "free": places(b.get("free")), "order": order, "inet": places(b.get("inet")),
+                       "member": {str(k): str(v) for k, v in (b.get("member") or {}).items()}},
+            "tree": {"x": {str(k): num(v) for k, v in (t.get("x") or {}).items()}, "inet": places(t.get("inet"))}}
 
 
 class BadRequest(Exception):
@@ -583,6 +609,12 @@ def make_handler(store, demo_dir=None, raw_dir=None):
                     "inventory_exists": os.path.exists(store.inventory_path), "demo": bool(demo_dir)})
             if u.path == "/api/discover/status":
                 return self._send(200, job.status())
+            if u.path == "/api/export/html":          # the map as one HTML file for people without YANT (share.py)
+                full = store.full()
+                if full is None:
+                    return self._send(404, {"error": "No topology yet"})
+                body = share_mod.build(full, store.topology(), store.inventory(), store.data_dir)
+                return self._attach(share_mod.filename(full), body, "text/html; charset=utf-8")
             if u.path == "/api/export/drawio":
                 full = store.full()
                 if full is None:
@@ -712,6 +744,18 @@ def make_handler(store, demo_dir=None, raw_dir=None):
                 with WRITE_LOCK:
                     lay = store.layout()
                     lay["routing_pos"] = rpos
+                    store.save_layout(lay)
+                return self._send(200, {"ok": True})
+            if u.path == "/api/layout/alt":
+                # what was moved by hand in the displays "Blocks" and "Tree" of the topology; {} = automatic
+                body = self._json()
+                try:
+                    alt = alt_layout(body.get("alt"))
+                except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
+                    raise BadRequest("Invalid arrangement.") from None
+                with WRITE_LOCK:
+                    lay = store.layout()
+                    lay["alt"] = alt
                     store.save_layout(lay)
                 return self._send(200, {"ok": True})
             if u.path == "/api/override":

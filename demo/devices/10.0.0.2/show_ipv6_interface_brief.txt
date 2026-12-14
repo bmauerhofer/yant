@@ -1,0 +1,13 @@
+Vlan1                  [administratively down/down]
+    unassigned
+Vlan10                 [up/up]
+    FE80::2
+    2001:DB8:10::2
+Vlan20                 [up/up]
+    FE80::2
+    2001:DB8:20::2
+Vlan30                 [down/down]
+    FE80::2
+    2001:DB8:30::2
+Vlan69                 [up/up]
+    FE80::2

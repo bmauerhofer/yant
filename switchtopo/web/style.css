@@ -690,7 +690,6 @@ details.sec > .card > h4:first-child { display: none; }
 
 .menu button:disabled { cursor: default; opacity: .5; }
 .menu button:disabled:hover { background: transparent; }
-.menu .soon { font-weight: 500; font-size: 10.5px; color: #667085; background: #f2f4f7; border-radius: 9px; padding: 1px 7px; margin-left: 4px; }
 
 /* C9800 HA SSO pair: symbol in the inventory (the plan draws it as SVG, see haMark) */
 .ha-chip { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 700; vertical-align: 1px; margin-left: 4px; }
@@ -952,3 +951,49 @@ button.prf-it:hover { background: #f2f4f7; } .prf-it.on { background: #eff4ff; }
 #inet-live.run { height: 250px; display: flex; flex-direction: column; }
 #inet-live.run .inet-hops { flex: 1; min-height: 0; overflow-y: auto; align-content: start; }
 .inet-fwl { font-size: 12.5px; margin: 8px 0; }
+
+/* exported HTML file (share.js sets html.share): without everything that needs the YANT server */
+.share-tag { display: none; }
+html.share .share-tag { display: inline-flex; align-items: center; flex: none; padding: 5px 11px; border-radius: 8px; background: #eff4ff; color: #1d4ed8;
+  font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: default; }
+html.share :is(#btn-scan, #btn-archive, #btn-auto, #btn-html, #btn-eplist, #btn-crt, #btn-cfg, #upd-badge, #updbar, #about-logs,
+  #ack-new, #poe-refresh, #inv-csv, #inv-xlsx, .ack) { display: none !important; }
+.note-box.ro, .note-box.ro:hover { cursor: default; background: #FEF7E6; }
+/* IPv6 in use (device card) */
+.v6chip { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 1px 8px; background: #eeedfe; color: #3c3489; }
+.v6 summary { cursor: pointer; color: #667085; font-size: 12px; margin-top: 3px; }
+.v6 td { overflow-wrap: anywhere; }
+
+/* ---- display of the topology: Plan / Blocks / Tree (altmap.js) */
+.mapsw { top: 14px; left: 14px; display: inline-flex; flex-wrap: nowrap; gap: 0; border-radius: 10px; }
+.mapsw[hidden] { display: none; }
+.mapsw button { height: 30px; padding: 0 13px; font-size: 12.5px; background: transparent; }
+.mapsw button:hover { background: #f2f4f7; }
+.mapsw button.on { background: #eef4ff; }
+.mapsw:not([hidden]) ~ .layers { top: 54px; }
+.canvas-wrap.poe .mapsw { display: none; }
+#canvas .altbox { cursor: move; }
+#canvas .altbox > rect { fill: #f8fafc; stroke: #d0d5dd; stroke-width: 1.2; }
+#canvas .altbox:hover > rect { stroke: #98a2b3; }
+#canvas .altbox.sel > rect { stroke: #2563eb; stroke-width: 2; }
+#canvas .altbox text { pointer-events: none; }
+#canvas .altbox-t { font-size: 14px; font-weight: 600; fill: #344054; }
+#canvas .altbox-n { font-size: 12.5px; fill: #667085; }
+#canvas .altbox.drop > rect { stroke: #2563eb; stroke-width: 3; fill: #eff4ff; }
+#canvas .altpanel { fill: #eef2f7; stroke: #d0d5dd; stroke-width: 1; pointer-events: none; }
+#canvas .altpanel.mg { fill: none; stroke-dasharray: 5 4; }
+#canvas .altpanel-t { font-size: 12.5px; font-weight: 600; fill: #667085; pointer-events: none; }
+#canvas .alttrunk { pointer-events: none; }
+#canvas.look-new.focus #links > .alttrunk.fx.ok { stroke: #2563eb; }
+#canvas .vpcpair { pointer-events: none; }
+#canvas .vpcpair > rect { fill: none; stroke-width: 1.4; stroke-dasharray: 6 3; }
+#canvas .vpcpair > rect.lb { fill: #fff; stroke-dasharray: none; }
+#canvas .altcover { fill: #f8fafc; fill-opacity: .86; pointer-events: none; }
+#canvas .altspd { pointer-events: none; }
+
+/* ---- dark mode (theme.js converts the colours of this file; here only what cannot be converted) */
+html.dark { color-scheme: dark; background: #171c23; --line: #343c4a; --muted: #98a2b3; }
+html.dark body, :where(html.dark) dialog { background: #171c23; }
+:where(html.dark) :where(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) { background-color: #1f2630; border-color: #414b5c; }
+html.dark [style*="background:#fff7e6"] { background: #3a2f17 !important; }
+.toolbar button.ghost.icon { padding: 6px 8px; }

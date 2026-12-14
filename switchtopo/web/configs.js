@@ -44,7 +44,7 @@ const maskNote = () => CFG.mask ? "" : '<div class="msg warn" style="margin:6px 
 
 // ---------------------------------------------------------------- device card
 function cfgNodeBox(n) {
-  if (!n.managed || !n.ip) return "";
+  if (!n.managed || !n.ip || SHARED) return "";
   return `<div class="cfgbox"><div class="cfg-row"><b>Running config</b>
       <button class="ghost sm" data-cfg="view" data-id="${esc(n.id)}">View</button>
       <button class="ghost sm" data-cfg="dl" data-id="${esc(n.id)}">${IC.dl || ""}Download</button></div>

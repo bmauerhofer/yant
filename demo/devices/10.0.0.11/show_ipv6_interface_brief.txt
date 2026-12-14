@@ -1,0 +1,4 @@
+Vlan1                  [administratively down/down]
+    unassigned
+Vlan69                 [up/up]
+    FE80::11
