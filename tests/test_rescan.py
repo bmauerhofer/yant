@@ -22,7 +22,7 @@ class RescanBase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp()
-        cls.store = Store(cls.tmp, os.path.join(DEMO, "inventory.yaml"))
+        cls.store = Store(cls.tmp, os.path.join(DEMO, "inventory.demo.yaml"))
         cls.inv, cls.pw = _scan_params(cls.store, {}, DEMO)
         cls.full = Discovery(cls.inv, cls.pw, demo_dir=DEMO, data_dir=cls.tmp).run(cls.tmp)
 
@@ -51,7 +51,7 @@ class TestRescan(RescanBase):
         m.assert_not_called()
 
     def test_archive_only_after_success(self):
-        st = Store(tempfile.mkdtemp(), os.path.join(DEMO, "inventory.yaml"))
+        st = Store(tempfile.mkdtemp(), os.path.join(DEMO, "inventory.demo.yaml"))
         self.addCleanup(shutil.rmtree, st.data_dir, True)
 
         def scan(**k):
@@ -162,7 +162,7 @@ class TestFixedLoginIp(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
-        shutil.copy(os.path.join(DEMO, "inventory.yaml"), os.path.join(self.tmp, "inv.yaml"))
+        shutil.copy(os.path.join(DEMO, "inventory.demo.yaml"), os.path.join(self.tmp, "inv.yaml"))
         self.store = Store(self.tmp, os.path.join(self.tmp, "inv.yaml"))
 
     def tearDown(self):

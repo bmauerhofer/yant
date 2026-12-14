@@ -64,7 +64,7 @@ class TestDemo(unittest.TestCase):
         demo = os.path.join(ROOT, "demo")
         runpy.run_path(os.path.join(demo, "generate_demo.py"), run_name="__main__")
         import yaml
-        with open(os.path.join(demo, "inventory.yaml"), encoding="utf-8") as f:
+        with open(os.path.join(demo, "inventory.demo.yaml"), encoding="utf-8") as f:
             inv = yaml.safe_load(f)
         d = Discovery(inv, demo_dir=demo, progress=lambda m: None)
         nodes = {n["id"]: n for n in d.run()["nodes"]}

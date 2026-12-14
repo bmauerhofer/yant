@@ -227,9 +227,9 @@ class TestDemoEndToEnd(unittest.TestCase):
         runpy.run_path(os.path.join(ROOT, "demo", "generate_demo.py"), run_name="__main__")
         from switchtopo.discovery import Discovery
         from switchtopo.store import Store
-        inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.yaml")))
+        inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.demo.yaml")))
         topo = Discovery(inv, demo_dir=os.path.join(ROOT, "demo"), progress=lambda m: None).run()
-        cls.store = Store(tempfile.mkdtemp(), os.path.join(ROOT, "demo", "inventory.yaml"))
+        cls.store = Store(tempfile.mkdtemp(), os.path.join(ROOT, "demo", "inventory.demo.yaml"))
         cls.store.save_topology(topo)
         cls.full = cls.store.full()
 
@@ -346,7 +346,7 @@ class TestDemoEndToEnd(unittest.TestCase):
 
     def test_retry_with_device_credentials(self):
         from switchtopo.discovery import Discovery
-        inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.yaml")))
+        inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.demo.yaml")))
         inv["credentials"] = [{"name": "device-10.0.0.14", "username": "admin-warehouse", "subnets": ["10.0.0.14/32"]}] + \
             inv["credentials"]
         topo = Discovery(inv, demo_dir=os.path.join(ROOT, "demo"), progress=lambda m: None).run()
@@ -397,8 +397,8 @@ class TestDemoEndToEnd(unittest.TestCase):
         from switchtopo.collector import DemoSession
         from switchtopo.discovery import Discovery
         from switchtopo.store import Store
-        inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.yaml")))
-        st = Store(tempfile.mkdtemp(), os.path.join(ROOT, "demo", "inventory.yaml"))
+        inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.demo.yaml")))
+        st = Store(tempfile.mkdtemp(), os.path.join(ROOT, "demo", "inventory.demo.yaml"))
         DemoSession._calls.clear()
         t1 = Discovery(inv, demo_dir=os.path.join(ROOT, "demo"), progress=lambda m: None).run()
         st.save_topology(t1)
@@ -455,8 +455,8 @@ class TestDemoEndToEnd(unittest.TestCase):
         from switchtopo.store import Store
         from switchtopo.collector import DemoSession
         DemoSession._calls.clear()
-        inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.yaml")))
-        st = Store(tempfile.mkdtemp(), os.path.join(ROOT, "demo", "inventory.yaml"))
+        inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.demo.yaml")))
+        st = Store(tempfile.mkdtemp(), os.path.join(ROOT, "demo", "inventory.demo.yaml"))
         for i in range(2):
             t = Discovery(inv, demo_dir=os.path.join(ROOT, "demo"), progress=lambda m: None).run()
             t["generated"] = f"2026-11-24T10:0{i}:00"

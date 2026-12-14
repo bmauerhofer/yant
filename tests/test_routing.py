@@ -140,7 +140,7 @@ def demo_topo(**inv_extra):
     import runpy
     runpy.run_path(os.path.join(ROOT, "demo", "generate_demo.py"), run_name="__main__")
     from switchtopo.discovery import Discovery
-    inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.yaml")))
+    inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.demo.yaml")))
     inv.update(inv_extra)
     DemoSession._calls.clear()
     d = Discovery(inv, demo_dir=os.path.join(ROOT, "demo"), progress=lambda m: None)
@@ -155,7 +155,7 @@ class TestDemo(unittest.TestCase):
         cls.logins = DemoSession.logins
         cls.nodes = {n["id"]: n for n in cls.topo["nodes"]}
         from switchtopo.store import Store
-        st = Store(tempfile.mkdtemp(), os.path.join(ROOT, "demo", "inventory.yaml"))
+        st = Store(tempfile.mkdtemp(), os.path.join(ROOT, "demo", "inventory.demo.yaml"))
         st.save_topology(cls.topo)
         cls.full = st.full()
 
@@ -231,7 +231,7 @@ class TestDemo(unittest.TestCase):
 
     def test_quick_scan_keeps_old_tables(self):
         from switchtopo.discovery import Discovery
-        inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.yaml")))
+        inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.demo.yaml")))
         inv["read_routing"] = False
         prev = dict(self.topo, generated="2026-11-26T09:14:00")
         t = Discovery(inv, demo_dir=os.path.join(ROOT, "demo"), progress=lambda m: None, previous=prev).run(tempfile.mkdtemp())

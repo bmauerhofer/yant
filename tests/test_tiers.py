@@ -80,7 +80,7 @@ class TestTiers(unittest.TestCase):
 class TestSetTier(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
-        shutil.copy(os.path.join(ROOT, "demo", "inventory.yaml"), os.path.join(self.tmp, "inv.yaml"))
+        shutil.copy(os.path.join(ROOT, "demo", "inventory.demo.yaml"), os.path.join(self.tmp, "inv.yaml"))
         self.store = Store(self.tmp, os.path.join(self.tmp, "inv.yaml"))
 
     def tearDown(self):

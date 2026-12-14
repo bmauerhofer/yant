@@ -1279,7 +1279,8 @@ switchtopo/
                     altmap.js: displays Blocks and Tree, theme.js: dark mode,
                     inspector.js: inspector sidebar, progress.js: scan progress and re-scan
 demo/               demo generator (nxos_demo.py: Nexus vPC pair, routing_demo.py: routing tables,
-                    extra_demo.py: port lists, trunks, rates, running configs), demo inventory
+                    extra_demo.py: port lists, trunks, rates, running configs), demo inventory (inventory.demo.yaml, copied to
+                    demo/inventory.yaml at the first start)
 tests/              unit tests
 start.bat, start-demo.bat           start on Windows
 start.command, start-demo.command   start on macOS (double-click)

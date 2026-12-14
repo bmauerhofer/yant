@@ -1,0 +1,23 @@
+# YANT – settings of the demo network (invented). At the first start of the demo this file is copied to
+# demo/inventory.yaml; what you change in the demo is saved there, this template stays as it is.
+seeds:
+- 10.0.0.2
+read_routing: true
+scope:
+- 10.0.0.0/16
+credentials:
+- name: default
+  username: netops
+wlc:
+  host: 10.0.0.20
+devices:
+- ip: 10.0.0.1
+  name: FW-01
+- hostname: CORE-SW2
+  tier: core
+- hostname: CORE-SW1
+  tier: core
+- hostname: DIST-SVL
+  tier: core
+scan_mode: cdp
+workers: 8

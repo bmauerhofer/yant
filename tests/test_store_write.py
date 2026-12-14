@@ -68,7 +68,7 @@ class TestWrite(unittest.TestCase):
 
     def test_parallel_saves_lose_nothing(self):
         from switchtopo.server import _set_device_ip, _set_device_tier
-        shutil.copy(os.path.join(ROOT, "demo", "inventory.yaml"), os.path.join(self.d, "inv.yaml"))
+        shutil.copy(os.path.join(ROOT, "demo", "inventory.demo.yaml"), os.path.join(self.d, "inv.yaml"))
         st = Store(self.d, os.path.join(self.d, "inv.yaml"))
         ts = [threading.Thread(target=_set_device_tier, args=(st, f"SW{i}", "access")) for i in range(15)] + \
              [threading.Thread(target=_set_device_ip, args=(st, f"IP{i}", f"10.9.0.{i + 1}")) for i in range(15)]
@@ -105,7 +105,7 @@ class TestServer(unittest.TestCase):
     def setUpClass(cls):
         from switchtopo.server import make_handler, _bind
         cls.d = tempfile.mkdtemp()
-        shutil.copy(os.path.join(ROOT, "demo", "inventory.yaml"), os.path.join(cls.d, "inv.yaml"))
+        shutil.copy(os.path.join(ROOT, "demo", "inventory.demo.yaml"), os.path.join(cls.d, "inv.yaml"))
         cls.store = Store(cls.d, os.path.join(cls.d, "inv.yaml"))
         from test_routing import demo_topo
         cls.store.save_topology(demo_topo()[0])

@@ -8,7 +8,7 @@ from switchtopo.collector import DemoSession, SessionError
 from switchtopo.discovery import Discovery
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-INV = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.yaml")))
+INV = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.demo.yaml")))
 
 
 class Ranking(unittest.TestCase):

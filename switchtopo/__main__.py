@@ -12,11 +12,29 @@ import logging
 import os
 import sys
 
-from .store import Store
+import yaml
+
+from .store import Store, atomic_write, update_inventory
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEMO_DIR = os.path.join(ROOT, "demo")
 log = logging.getLogger("switchtopo")
+
+
+def demo_inventory(demo_dir=DEMO_DIR):
+    """Path of the demo settings. demo/inventory.yaml is not part of the repository (no inventory.yaml ever is): it is
+    created from the template inventory.demo.yaml. Without a seed (settings wiped in the UI) the missing keys are
+    filled in again, so that the demo always starts."""
+    path = os.path.join(demo_dir, "inventory.yaml")
+    with open(os.path.join(demo_dir, "inventory.demo.yaml"), encoding="utf-8") as f:
+        text = f.read()
+    if not os.path.exists(path):
+        atomic_write(path, text)
+        return path
+    inv = Store(demo_dir, path).inventory()
+    if not inv.get("seeds"):
+        update_inventory(path, {**yaml.safe_load(text), **{k: v for k, v in inv.items() if v not in (None, [], {}, "")}})
+    return path
 
 
 def _passwords(inv, ask=True):
@@ -151,7 +169,7 @@ def main(argv=None):
         if not os.path.isdir(os.path.join(DEMO_DIR, "devices")):
             import runpy
             runpy.run_path(os.path.join(DEMO_DIR, "generate_demo.py"), run_name="__main__")
-        store = Store(os.path.join(ROOT, "data-demo"), os.path.join(DEMO_DIR, "inventory.yaml"))
+        store = Store(os.path.join(ROOT, "data-demo"), demo_inventory())
         setup_logs(store.data_dir, a.verbose)
         cmd_discover(a, store, demo_dir=DEMO_DIR)
         serve(store, port=a.port, demo_dir=DEMO_DIR, open_browser=not a.no_browser)

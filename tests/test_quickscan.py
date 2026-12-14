@@ -12,7 +12,7 @@ from switchtopo.discovery import Discovery, _mac_exclude
 from switchtopo.store import Store
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-INV_P = os.path.join(ROOT, "demo", "inventory.yaml")
+INV_P = os.path.join(ROOT, "demo", "inventory.demo.yaml")
 DEMO = os.path.join(ROOT, "demo")
 INV = yaml.safe_load(open(INV_P))
 DROP = {"timing", "macs", "generated", "poe_history", "tried_ips"}

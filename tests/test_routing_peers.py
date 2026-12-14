@@ -99,9 +99,9 @@ class TestDemoRoutingPeers(unittest.TestCase):
         runpy.run_path(os.path.join(ROOT, "demo", "generate_demo.py"), run_name="__main__")
         from switchtopo.discovery import Discovery
         from switchtopo.store import Store
-        inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.yaml")))
+        inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.demo.yaml")))
         topo = Discovery(inv, demo_dir=os.path.join(ROOT, "demo"), progress=lambda m: None).run()
-        st = Store(tempfile.mkdtemp(), os.path.join(ROOT, "demo", "inventory.yaml"))
+        st = Store(tempfile.mkdtemp(), os.path.join(ROOT, "demo", "inventory.demo.yaml"))
         st.save_topology(topo)
         cls.full = st.full()
         cls.L = cls.full["analysis"]["l3"]
@@ -191,9 +191,9 @@ class TestVtpPrimary(unittest.TestCase):
         runpy.run_path(os.path.join(ROOT, "demo", "generate_demo.py"), run_name="__main__")
         from switchtopo.discovery import Discovery
         from switchtopo.store import Store
-        inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.yaml")))
+        inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.demo.yaml")))
         topo = Discovery(inv, demo_dir=os.path.join(ROOT, "demo"), progress=lambda m: None).run()
-        st = Store(tempfile.mkdtemp(), os.path.join(ROOT, "demo", "inventory.yaml"))
+        st = Store(tempfile.mkdtemp(), os.path.join(ROOT, "demo", "inventory.demo.yaml"))
         st.save_topology(topo)
         full = st.full()
         self.assertTrue(full["analysis"]["vtp"]["nodes"]["CORE-SW1"]["primary"])

@@ -58,9 +58,9 @@ class Demo(unittest.TestCase):
     def setUpClass(cls):
         from switchtopo.collector import DemoSession
         from switchtopo.store import Store
-        inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.yaml")))
+        inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.demo.yaml")))
         DemoSession._calls.clear()
-        cls.st = Store(tempfile.mkdtemp(), os.path.join(ROOT, "demo", "inventory.yaml"))
+        cls.st = Store(tempfile.mkdtemp(), os.path.join(ROOT, "demo", "inventory.demo.yaml"))
         cls.st.save_topology(Discovery(inv, demo_dir=os.path.join(ROOT, "demo"), progress=lambda m: None).run())
         cls.full = cls.st.full()
         cls.F = cls.full["analysis"]["fhrp"]

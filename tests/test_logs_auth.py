@@ -127,7 +127,7 @@ class TestPrecheck(unittest.TestCase):
         tmp = tempfile.mkdtemp()
         try:
             import yaml
-            with open(os.path.join(DEMO, "inventory.yaml"), encoding="utf-8") as f:
+            with open(os.path.join(DEMO, "inventory.demo.yaml"), encoding="utf-8") as f:
                 inv = yaml.safe_load(f)
             topo = Discovery(inv, demo_dir=DEMO, progress=lambda m: None).run(tmp)
             self.assertTrue(any(n.get("managed") for n in topo["nodes"]))
