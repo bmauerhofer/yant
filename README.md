@@ -15,17 +15,20 @@ with version, Python / Netmiko version, system and data folder (*Copy info* for 
 
 ## Screenshots
 
+All pictures show invented demo networks.
+
 <table>
   <tr>
-    <td align="center"><a href="https://github.com/user-attachments/assets/7eec9534-8730-471d-a701-b5b156ce9d06"><img src="https://github.com/user-attachments/assets/7eec9534-8730-471d-a701-b5b156ce9d06" width="400" alt="YANT"></a></td>
-    <td align="center"><a href="https://github.com/user-attachments/assets/24354465-5433-4bde-bd1d-36cafafeb921"><img src="https://github.com/user-attachments/assets/24354465-5433-4bde-bd1d-36cafafeb921" width="400" alt="YANT"></a></td>
+    <td align="center"><a href="docs/screenshots/plan.png"><img src="docs/screenshots/plan.png" width="400" alt="Plan with findings"></a><br>Plan with findings</td>
+    <td align="center"><a href="docs/screenshots/datacenter.png"><img src="docs/screenshots/datacenter.png" width="400" alt="Blocks with a datacenter block"></a><br>Blocks with a datacenter block</td>
   </tr>
   <tr>
-    <td align="center"><a href="https://github.com/user-attachments/assets/40d51c57-5f78-4f09-a337-b6a807af94b1"><img src="https://github.com/user-attachments/assets/40d51c57-5f78-4f09-a337-b6a807af94b1" width="400" alt="YANT"></a></td>
-    <td align="center"><a href="https://github.com/user-attachments/assets/ad68d211-fbdf-470b-8503-4c7926a08133"><img src="https://github.com/user-attachments/assets/ad68d211-fbdf-470b-8503-4c7926a08133" width="400" alt="YANT"></a></td>
+    <td align="center"><a href="docs/screenshots/tree-dark.png"><img src="docs/screenshots/tree-dark.png" width="400" alt="Tree in dark mode"></a><br>Tree in dark mode</td>
+    <td align="center"><a href="docs/screenshots/stp.png"><img src="docs/screenshots/stp.png" width="400" alt="STP view"></a><br>STP view</td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><a href="https://github.com/user-attachments/assets/3b82f330-5ca3-4b3a-88fb-99315683b5e9"><img src="https://github.com/user-attachments/assets/3b82f330-5ca3-4b3a-88fb-99315683b5e9" width="600" alt="YANT"></a></td>
+    <td align="center"><a href="docs/screenshots/errors.png"><img src="docs/screenshots/errors.png" width="400" alt="Interface errors"></a><br>Interface errors</td>
+    <td align="center"><a href="docs/screenshots/poe.png"><img src="docs/screenshots/poe.png" width="400" alt="PoE overview"></a><br>PoE overview</td>
   </tr>
 </table>
 
