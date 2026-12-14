@@ -1285,3 +1285,19 @@ start.bat, start-demo.bat           start on Windows
 start.command, start-demo.command   start on macOS (double-click)
 start.sh, start-demo.sh             start on Linux/macOS (creates .venv)
 ```
+
+## License
+
+Copyright (C) 2026 Bernhard Mauerhofer
+
+YANT is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License,
+version 3, as published by the Free Software Foundation. The full text is in [LICENSE](LICENSE).
+
+YANT is distributed in the hope that it will be useful, but **without any warranty**; without even the implied
+warranty of merchantability or fitness for a particular purpose.
+
+In short: use it freely, also at work. If you pass on YANT or a changed version, pass on the source code under the
+same license.
+
+Python packages that YANT uses (installed separately, not part of this repository): Netmiko (MIT), Paramiko (LGPL),
+PyYAML (MIT).

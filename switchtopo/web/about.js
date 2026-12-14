@@ -3,6 +3,7 @@
 "use strict";
 
 const ABOUT = { info: null };
+const ABOUT_LICENSE = "https://github.com/bmauerhofer/yant/blob/main/LICENSE";
 
 async function aboutFetch() {
   if (ABOUT.info) return ABOUT.info;
@@ -48,14 +49,15 @@ async function aboutToggle() {
   box.innerHTML = `<div class="ab-h"><img src="/static/yant.svg" alt=""><b>${esc(a.name)}</b><span class="ab-v">v${esc(a.version)}</span></div>
     <table>${aboutLines(a).map(([k, v]) => `<tr><td>${esc(k)}</td><td${k === "Paramiko" && a.paramiko_too_new ? ' class="ab-warn"' : ""}>${esc(v)}</td></tr>`).join("")}</table>
     ${typeof updAboutBlock === "function" ? updAboutBlock() : ""}
-    <div class="ab-c">© Bernhard Mauerhofer</div>
+    <div class="ab-c">© 2026 Bernhard Mauerhofer<br>Free software under the
+      <a href="${ABOUT_LICENSE}" target="_blank" rel="noopener noreferrer">GNU GPL v3</a>, without any warranty</div>
     <div class="row-btn"><a class="btn sm" id="about-logs" href="/api/logs" download
       title="yant.log and the session logs of the switches as a zip (passwords are masked)">Download logs</a>
       <span class="grow"></span><button type="button" class="sm" id="about-copy">Copy info</button></div>`;
   box.hidden = false;
   $("btn-about").setAttribute("aria-expanded", "true");
   $("about-copy").onclick = async () => {
-    const txt = `${a.name}\n` + aboutLines(a).map(([k, v]) => `${k}: ${v}`).join("\n") + "\n© Bernhard Mauerhofer";
+    const txt = `${a.name}\n` + aboutLines(a).map(([k, v]) => `${k}: ${v}`).join("\n") + "\n© 2026 Bernhard Mauerhofer, GPL-3.0";
     try { await navigator.clipboard.writeText(txt); $("about-copy").textContent = "Copied"; }
     catch (e) { $("about-copy").textContent = "Copy failed"; }
   };
