@@ -8,3 +8,6 @@ backup/
 *.zip
 .pytest_cache/
 *.log
+# exports from the command line (start.bat export ...) contain real network data
+*.drawio
+cml-lab.yaml
