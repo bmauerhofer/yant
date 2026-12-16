@@ -81,6 +81,33 @@ class TestRedundancy(unittest.TestCase):
         self.assertEqual((r["rows"], r["have"]), ([], False))
 
 
+class TestTwoCores(unittest.TestCase):
+    """Router (tier 0) – SW-A – SW-B – CORE (tier 1): two cores that are not linked to each other. A chain, no ring."""
+    def run_net(self, extra=()):
+        ids = ["RTR", "SW-A", "SW-B", "CORE"]
+        nodes = [{"id": i, "hostname": i, "type": "switch", "managed": i != "RTR"} for i in ids]
+        pairs = [("RTR", "SW-A"), ("SW-A", "SW-B"), ("SW-B", "CORE")] + list(extra)
+        links = [link(f"l{n}", a, f"Gi1/0/{n}", b, f"Gi1/0/{n + 20}") for n, (a, b) in enumerate(pairs, 1)]
+        kinds = {"RTR": "router", "SW-A": "sw", "SW-B": "sw", "CORE": "l3"}
+        r = views.analyze_redundancy({"nodes": nodes, "links": links}, kinds, {"RTR": 0, "CORE": 1, "SW-A": 3, "SW-B": 3})
+        return r, {x["node"]: x for x in r["rows"]}
+
+    def test_chain_between_two_cores_is_no_ring(self):
+        r, rows = self.run_net()
+        self.assertEqual(rows["SW-A"]["status"], "single")
+        self.assertEqual(rows["SW-B"]["status"], "single")
+        self.assertNotIn("backup", rows["SW-A"])
+        self.assertNotIn("backup", rows["SW-B"])
+        self.assertEqual(r["summary"].get("ring"), None)
+        # each keeps its own core: nobody else is cut off with it
+        self.assertEqual((rows["SW-A"]["cuts"], rows["SW-B"]["cuts"]), ([], []))
+
+    def test_linked_cores_make_a_ring(self):
+        r, rows = self.run_net(extra=[("RTR", "CORE")])
+        self.assertEqual(rows["SW-A"]["status"], "ring")
+        self.assertEqual(rows["SW-B"]["status"], "ring")
+
+
 class TestRing(unittest.TestCase):
     """Gateway – SW1; ring SW1-SW2-SW3-SW4-SW5-SW6-SW1; stubs SW1-SW12-SW11 and SW2-SW13."""
     def run_net(self, drop=(), kinds=None, extra=()):

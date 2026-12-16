@@ -449,21 +449,40 @@ def analyze_redundancy(topo, kinds, tiers=None, stacks=None):
     empty = {"rows": [], "issues": [], "counts": {}, "summary": {}, "have": bool(roots)}
     if not roots:
         return empty
+    # core devices that are not linked to each other (e.g. an internet router and a core switch at both ends of a chain)
+    # are separate cores: a second way counts only if it reaches the same core – otherwise a chain looks like a ring
+    island = {}
+    for r in sorted(roots):
+        if r in island:
+            continue
+        island[r], todo = r, [r]
+        while todo:
+            x = todo.pop()
+            for _, o, _ in adj[x]:
+                if o in roots and o not in island:
+                    island[o] = r
+                    todo.append(o)
     dist, todo = {i: 0 for i in roots}, list(roots)
+    home = {i: {island[i]} for i in roots}       # the core(s) a device reaches on its shortest way
     while todo:
         nxt = []
         for i in todo:
             for _, o, _ in adj[i]:
                 if o not in dist:
                     dist[o] = dist[i] + 1
+                    home[o] = set()
                     nxt.append(o)
+                if dist[o] == dist[i] + 1:
+                    home[o] |= home[i]
         todo = nxt
+    home_roots = lambda i: {r for r in roots if island[r] in home.get(i, ())}
     host = lambda i: (nodes.get(i) or {}).get("hostname") or i
 
-    def ways(no_link=None, no_node=None):
-        """{device: next device towards the core} without one link or one device. Only switches pass traffic on – a WLC,
-        firewall or router with two links is not a second way for the switches next to it."""
-        via = {r: None for r in roots if r != no_node}
+    def ways(no_link=None, no_node=None, core=None):
+        """{device: next device towards the core} without one link or one device; core: only these core devices.
+        Only switches pass traffic on – a WLC, firewall or router with two links is not a second way for the switches
+        next to it."""
+        via = {r: None for r in (roots if core is None else core) if r != no_node}
         cur = list(via)
         while cur:
             nxt = []
@@ -490,6 +509,15 @@ def analyze_redundancy(topo, kinds, tiers=None, stacks=None):
         return ", ".join(host(x) for x in ids[:most]) + (f" and {len(ids) - most} more" if len(ids) > most else "")
 
     base = ways()
+
+    def cut_off(i, no_link=None, no_node=None):
+        """Devices that lose their own core without that link / device (one search per core, not per device)."""
+        alive = {}
+        for o in base:
+            k = frozenset(home.get(o, ()))
+            if o != i and k not in alive:
+                alive[k] = ways(no_link=no_link, no_node=no_node, core=home_roots(o))
+        return sorted(o for o in base if o != i and o not in alive[frozenset(home.get(o, ()))])
     # devices per distance that could carry an uplink: is redundancy possible at all at that level?
     per_level = Counter(dist[i] for i in sw if kinds.get(i) in ("sw", "l3", "router", "fw") and i in dist)
     rows, issues = [], []
@@ -538,13 +566,13 @@ def analyze_redundancy(topo, kinds, tiers=None, stacks=None):
             row["text"] = "No uplink towards the core found"
         elif row["phys"] <= 1:
             u = row["ups"][0]
-            via = ways(no_link=u["link"])
+            via = ways(no_link=u["link"], core=home_roots(i))
             if i in base and i in via:
                 row["backup"] = backup(i, via)
                 row.update(status="ring", text=f"Redundant via ring: if the uplink to {host(u['to'])} fails, the way over "
                                                f"{' → '.join(host(x) for x in row['backup'][1:])} remains")
             else:
-                row["cuts"] = sorted(x for x in base if x not in via and x != i) if i in base else []
+                row["cuts"] = cut_off(i, no_link=u["link"]) if i in base else []
                 row.update(status="single", level="warn",
                            text=f"{h}: only one uplink ({short(u['port'])} → {host(u['to'])} {short(u['to_port'])}) – "
                                 f"a broken cable, SFP or port cuts {h} off" +
@@ -556,7 +584,7 @@ def analyze_redundancy(topo, kinds, tiers=None, stacks=None):
         else:
             up = row["devices"][0]
             alt = per_level.get(d - 1, 0) >= 2
-            via = ways(no_node=up)
+            via = ways(no_node=up, core=home_roots(i))
             if i in base and i in via:
                 row["backup"] = backup(i, via)
                 row.update(status="ring", text=f"Redundant via ring: if {host(up)} fails, the way over "
@@ -573,8 +601,7 @@ def analyze_redundancy(topo, kinds, tiers=None, stacks=None):
     for x in sorted(base, key=lambda y: host(y).lower()) if ring else []:
         if kinds.get(x) not in ("sw", "l3") or len(adj[x]) < 2 or len((stacks.get(x) or {}).get("members") or []) > 1:
             continue
-        via = ways(no_node=x)
-        cut = [o for o in base if o != x and o not in via]
+        cut = cut_off(x, no_node=x)
         if ring & set(cut):
             alt = per_level.get(dist[x], 0) >= 2
             issues.append({"level": "warn" if alt else "info", "nodes": [x], "link": None,
