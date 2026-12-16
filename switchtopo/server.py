@@ -1472,6 +1472,19 @@ def _fname(base, ext):
     return f"{base}-{datetime.datetime.now():%Y%m%d-%H%M}.{ext}"
 
 
+class _Server(ThreadingHTTPServer):
+    """On Windows SO_REUSEADDR (HTTPServer's default) lets a second YANT bind a port that is already in use – the
+    browser then talks to the old instance (e.g. the demo showed the last real scan). Claim the port exclusively."""
+    if os.name == "nt":
+        allow_reuse_address = False
+
+        def server_bind(self):
+            import socket
+            if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+                self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            super().server_bind()
+
+
 FALLBACK_PORTS = [8765, 8766, 8767, 18080, 18765, 28080, 38080, 48080]
 
 
@@ -1481,7 +1494,7 @@ def _bind(host, port, handler):
     tried = []
     for p in [port] + [x for x in FALLBACK_PORTS if x != port] + [0]:
         try:
-            return ThreadingHTTPServer((host, p), handler), tried
+            return _Server((host, p), handler), tried
         except OSError as e:
             tried.append((p, e))
     raise tried[-1][1]
