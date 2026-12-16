@@ -49,18 +49,25 @@ All pictures show invented demo networks.
 
 The browser opens automatically (`http://127.0.0.1:8080`, another port if it is in use).
 
-**macOS and Linux:** on first start the scripts create a dedicated Python virtual environment `.venv` in the project
+**All systems:** on first start the scripts create a dedicated Python virtual environment `.venv` in the project
 folder and install netmiko and pyyaml into it (internet access needed, about 1 minute, once). The system Python is
-left unchanged – important because current Linux distributions and Homebrew block `pip install` into the system Python.
-Other commands also run through the script, e.g. `./start.sh discover --quick` or
-`./start.sh export drawio -o topology.drawio`.
+left unchanged – important because current Linux distributions and Homebrew block `pip install` into the system Python,
+and because it keeps the right Paramiko version (below 5, for older Cisco switches). Other commands also run through
+the script, e.g. `./start.sh discover --quick` or `start.bat export drawio -o topology.drawio`. To start afresh (e.g.
+after a Python update): delete the `.venv` folder.
+
+- **Windows:** Python 3.9 or newer from [python.org](https://www.python.org/downloads/) (tick *Add python.exe to
+  PATH*) or `winget install Python.Python.3.12`; the Microsoft Store Python works too. Without Python, `start.bat`
+  says so and where to get it. In a Dropbox folder, `start.bat` marks `.venv` as *ignored*, so Dropbox does not sync
+  its several thousand files.
 
 - **macOS:** Python comes with the developer tools (`xcode-select --install`) or via `brew install python`.
   On the first double-click on `start.command`, macOS may report "unidentified developer": right-click →
   *Open* → *Open*. Alternatively run `xattr -dr com.apple.quarantine <project folder>` once in a terminal.
   If the file is not executable (unpacked with another tool): `chmod +x *.sh *.command`.
 - **Linux:** Debian/Ubuntu additionally need `sudo apt install python3-venv`.
-- **Behind a proxy:** before the first start `export HTTPS_PROXY=http://proxy.company.local:8080`.
+- **Behind a proxy:** before the first start `export HTTPS_PROXY=http://proxy.company.local:8080` (Windows, in a
+  command prompt: `set HTTPS_PROXY=http://proxy.company.local:8080`, then `start.bat`).
 
 ## Quick start (demo, no switches)
 
@@ -1264,15 +1271,15 @@ if your CML installation uses other names or another schema.
   the address in the window. Choose a fixed port with `python -m switchtopo serve --port 8765`.
   Reserved ranges are shown by `netsh interface ipv4 show excludedportrange protocol=tcp`.
 - **Port in use (macOS/Linux):** same behavior, YANT picks a free port automatically.
-- **"Netmiko is not installed":** Windows `pip install -r requirements.txt`, macOS/Linux run `./start.sh` again
-  (installs missing packages into `.venv`) or `rm -rf .venv` for a fresh environment.
+- **"Netmiko is not installed":** start YANT through `start.bat` / `./start.sh` (installs missing packages into
+  `.venv`); for a fresh environment delete the `.venv` folder (`rmdir /s /q .venv` or `rm -rf .venv`).
 - **"externally-managed-environment" on `pip install`** (Debian/Ubuntu/Homebrew): use the start scripts; they
   install into `.venv` instead of the system Python.
 
 ## Tests
 
 ```
-python -m unittest discover tests          # macOS/Linux with the start script environment: .venv/bin/python -m unittest discover tests
+python -m unittest discover tests          # with the start script environment: .venv/bin/python (Windows: .venv\Scripts\python) -m unittest discover tests
 ```
 
 ## Project structure
@@ -1309,7 +1316,7 @@ demo/               demo generator (nxos_demo.py: Nexus vPC pair, routing_demo.p
                     extra_demo.py: port lists, trunks, rates, running configs), demo inventory (inventory.demo.yaml, copied to
                     demo/inventory.yaml at the first start)
 tests/              unit tests
-start.bat, start-demo.bat           start on Windows
+start.bat, start-demo.bat           start on Windows (creates .venv)
 start.command, start-demo.command   start on macOS (double-click)
 start.sh, start-demo.sh             start on Linux/macOS (creates .venv)
 ```

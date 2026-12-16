@@ -1,0 +1,4 @@
+# Windows batch files need CRLF (cmd.exe misreads labels with LF line endings)
+*.bat text eol=crlf
+*.sh text eol=lf
+*.command text eol=lf

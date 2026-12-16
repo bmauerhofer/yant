@@ -1,5 +1,3 @@
 @echo off
-REM YANT - start the demo with a simulated network
-cd /d "%~dp0"
-python -m switchtopo demo
-pause
+REM YANT - demo with a simulated network (Windows)
+call "%~dp0start.bat" demo %*
