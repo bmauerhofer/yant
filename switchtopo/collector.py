@@ -166,6 +166,8 @@ ACCESS = {
             "Intersight and do not offer the switch CLI YANT uses. Shown from CDP/LLDP only."),
     "excluded": ("excluded by name", "Not polled: the name matches 'Do not log in to' (Scope and limits). "
                  "Shown from CDP/LLDP only."),
+    "vendor": ("not a Cisco device", "Login works, but 'show version' is not from a Cisco device. YANT polls Cisco IOS, "
+               "IOS-XE and NX-OS only; the device is drawn from CDP/LLDP of its Cisco neighbours."),
     "error": ("polling error", "Unexpected error – see the message for details."),
 }
 

@@ -58,6 +58,8 @@ const REP_HINTS = [
   ["Static routes", /without a next hop/i, "st-if", "Add the next-hop address to the static route."],
   ["Static routes", /differ/i, "st-diff", "Configure the same static routes on both routers of the gateway pair."],
   ["Static routes", /./, "st", "Check the static routes."],
+  ["vPC", /peer-switch with/i, "vpc-ps-prio", "Set the same STP priority on both vPC peers for all VLANs / MST instances, or remove peer-switch and use primary / secondary root."],
+  ["vPC", /peer-switch, but/i, "vpc-ps-root", "Make the vPC pair root for all VLANs / MST instances, or remove peer-switch."],
   ["vPC", /consisten/i, "vpc-cons", "Align the settings named in the consistency check (MTU, allowed VLANs, mode) on both vPC peers."],
   ["vPC", /./, "vpc", "Check peer link, peer keepalive and the vPC configuration of both peers."],
   ["Stacks", /uplinks are on member/i, "stack-up", "Spread the uplinks over two stack members."],

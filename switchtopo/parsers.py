@@ -65,6 +65,29 @@ def fmt_age(sec):
 
 
 # ---------------------------------------------------------------- show version
+_VENDORS = [(r"ArubaOS-CX|AOS-CX", "ArubaOS-CX"), (r"ArubaOS|Aruba", "Aruba"), (r"JUNOS|Junos", "Juniper JUNOS"),
+            (r"Arista", "Arista EOS"), (r"Huawei|\bVRP\b", "Huawei VRP"), (r"Comware|H3C", "HPE Comware"),
+            (r"ProCurve|ProVision", "HPE ProCurve"), (r"Dell|\bOS10\b|PowerSwitch", "Dell"),
+            (r"ExtremeXOS|Extreme Networks|\bEXOS\b", "Extreme Networks"), (r"MikroTik|RouterOS", "MikroTik RouterOS"),
+            (r"FortiOS|FortiSwitch|Fortinet", "Fortinet"), (r"Ubiquiti|EdgeOS|UniFi", "Ubiquiti"),
+            (r"Ruckus|Brocade|FastIron", "Ruckus / Brocade"), (r"Zyxel", "Zyxel"), (r"Netgear", "Netgear")]
+
+
+def version_vendor(version: str, cdp: str = ""):
+    """'cisco' if the outputs are from a Cisco device, else the vendor (or the first line of the answer);
+    None if there is no usable answer (no output, timeout) – then nothing can be said."""
+    t = version or ""
+    if not t.strip() or t.lstrip().startswith("% Error:"):
+        return None
+    if re.search(r"cisco|\bNX-OS\b|\bIOS\b", t, re.I) or "Device ID" in (cdp or ""):
+        return "cisco"
+    for rx, name in _VENDORS:
+        if re.search(rx, t):
+            return name
+    first = next((ln.strip() for ln in t.splitlines() if ln.strip()), "")
+    return f"unknown output '{first[:60]}'"
+
+
 def parse_show_version(text: str) -> dict:
     out = {}
     if is_error(text):
@@ -260,6 +283,10 @@ def parse_stp_summary(text: str) -> dict:
         m = re.search(rx, text, re.I)
         if m:
             out[key] = next(g for g in m.groups() if g)
+    # NX-OS: 'vPC peer-switch                          is enabled (operational)'
+    m = re.search(r"peer-switch\s+is\s+(enabled|disabled)(?:\s*\(([^)]*)\))?", text, re.I)
+    if m:
+        out["peer_switch"] = m.group(1).lower() + (f" ({m.group(2).strip().lower()})" if m.group(2) else "")
     return out
 
 

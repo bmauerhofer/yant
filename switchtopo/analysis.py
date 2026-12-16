@@ -1518,6 +1518,85 @@ def _vpc_role(r):
     return m.group(1) if m else ("primary" if r.startswith("primary") else "secondary" if r.startswith("secondary") else r or None)
 
 
+VPC_GUIDE = ("https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/106x/configuration/interfaces/"
+             "cisco-nexus-9000-series-nx-os-interfaces-configuration-guide-release-106x/m_configuring_vpcs_9x.html#id_75907")
+VPC_GUIDE_TXT = "Cisco Nexus 9000 NX-OS interfaces configuration guide 10.6(x), Configuring vPCs, Guidelines and Limitations"
+
+
+def _stp_keys_label(keys):
+    """['MST0', 'MST1'] -> 'MST0, MST1'; ['1', '10', '11'] -> 'VLAN 1,10-11'"""
+    mst = sorted(int(k[3:]) for k in keys if str(k).startswith("MST") and str(k)[3:].isdigit())
+    vl = [int(k) for k in keys if str(k).isdigit()]
+    out = []
+    if mst:
+        out.append(", ".join(f"MST{i}" for i in mst) if len(mst) <= 4 else "MST " + P.compress_ranges(mst))
+    if vl:
+        out.append("VLAN " + P.compress_ranges(vl))
+    return " · ".join(out)
+
+
+def vpc_stp_check(dom, a, b):
+    """peer-switch on a vPC pair (Cisco vPC guidelines): both peers need the same STP priority and must be root
+    for all VLANs / MST instances. Critical: peer-switch + MST + different priority; warning: peer-switch with
+    different priority (Rapid-PVST), or the pair is not root everywhere. None if peer-switch is off or unknown."""
+    sa, sb = a.get("stp") or {}, b.get("stp") or {}
+    ps = {n["id"]: ((n.get("stp") or {}).get("summary") or {}).get("peer_switch") for n in (a, b)}
+    if not any(v and v.startswith("enabled") for v in ps.values()):
+        return None
+    ia, ib = sa.get("instances") or {}, sb.get("instances") or {}
+    keys = sorted(set(ia) & set(ib), key=_sort_key)
+    prio = {a["id"]: {k: ia[k].get("priority") for k in keys}, b["id"]: {k: ib[k].get("priority") for k in keys}}
+    diff = [k for k in keys if None not in (prio[a["id"]][k], prio[b["id"]][k]) and prio[a["id"]][k] != prio[b["id"]][k]]
+    modes = {a["id"]: sa.get("mode") or "unknown", b["id"]: sb.get("mode") or "unknown"}
+    mst = all(m == "mst" for m in modes.values())
+
+    def rooted(k):
+        macs = {ia[k].get("bridge_mac"), ib[k].get("bridge_mac")} - {None}
+        return all(i[k].get("is_root") or (i[k].get("root_mac") in macs) for i in (ia, ib))
+    not_root = [k for k in keys if not rooted(k)]
+
+    def prios(nid, ks):
+        return " / ".join(str(p) for p in sorted({prio[nid][k] for k in ks if prio[nid][k] is not None})) or "?"
+    ks = diff or keys
+    pa, pb = prios(a["id"], ks), prios(b["id"], ks)
+    where = _stp_keys_label(diff)
+    def both(vals):
+        vals = list(vals)
+        return f"{vals[0]} on both" if vals[0] == vals[1] else " / ".join(vals)
+    facts = (f"peer-switch {both((ps[n['id']] or 'unknown').replace('enabled (operational)', 'operational') for n in (a, b))} · "
+             f"{both('MST' if m == 'mst' else m for m in modes.values())} · priority {pa} vs {pb}" + (f" ({where})" if diff else ""))
+    level, text, why, fix = "ok", "", "", ""
+    if diff and mst:
+        level = "crit"
+        text = (f"vPC domain {dom}: peer-switch with MST and different STP priority ({a['id']} {pa}, {b['id']} {pb}) – "
+                "not supported, a reload of one peer can cause STP reconvergence and a loop in all MST instances except MST0")
+        why = ("Not supported: peer-switch needs the same STP priority on both vPC peers, and both must be root for all "
+               "MST instances. A reload of one peer can cause STP reconvergence and a loop in all MST instances except MST0.")
+        fix = (f"Set the same priority on both peers for all instances (e.g. spanning-tree mst "
+               f"{P.compress_ranges(int(k[3:]) for k in keys if k[3:].isdigit()) or '0'} priority "
+               f"{min(p for p in list(prio[a['id']].values()) + list(prio[b['id']].values()) if p is not None)}), "
+               "or remove peer-switch and use primary / secondary root.")
+    elif diff:
+        level = "warn"
+        text = (f"vPC domain {dom}: peer-switch with different STP priority ({a['id']} {pa}, {b['id']} {pb}) – "
+                "not supported, a reload of one peer can cause STP reconvergence and a loop")
+        why = ("Not supported: peer-switch needs the same STP priority on both vPC peers, and both must be root for all "
+               "VLANs. A reload of one peer can cause STP reconvergence and a loop.")
+        fix = "Set the same priority on both peers for all VLANs, or remove peer-switch and use primary / secondary root."
+    elif not_root:
+        level = "warn"
+        text = (f"vPC domain {dom}: peer-switch, but the pair is not root for {_stp_keys_label(not_root)} – "
+                "peer-switch needs root for all VLANs / MST instances")
+        why = "peer-switch needs both vPC peers to be root for all VLANs / MST instances."
+        fix = "Give both peers the lowest priority in the network for all VLANs / MST instances, or remove peer-switch."
+    rows = {n["id"]: {"peer_switch": ps[n["id"]] or "unknown", "mode": modes[n["id"]], "priority": p}
+            for n, p in ((a, pa), (b, pb))}
+    return {"level": level, "label": {"crit": "vPC-Error", "warn": "vPC-Warning"}.get(level), "text": text,
+            "rows": rows, "diff": where, "root_all": not not_root if keys else None,
+            "not_root": _stp_keys_label(not_root),
+            "detail": {"facts": facts, "why": why, "fix": fix, "source": VPC_GUIDE_TXT, "url": VPC_GUIDE} if level != "ok" else None}
+
+
 def analyze_vpc(topo):
     """vPC domains of the Nexus switches: peer-link, peer-keepalive, consistency, roles and the individual vPCs."""
     vp = [n for n in topo["nodes"] if n.get("managed") and (n.get("vpc") or {}).get("enabled")]
@@ -1576,6 +1655,9 @@ def analyze_vpc(topo):
             add("crit", f"both peers report the role {next(iter(roles.values()))} – dual-active or split brain")
         if len(ns) == 1:
             add("warn", f"{ns[0]['id']}: vPC peer was not polled – the domain can only be checked from one side")
+        stp_chk = vpc_stp_check(dom, ns[0], ns[1]) if len(ns) == 2 else None
+        if stp_chk and stp_chk["level"] != "ok":
+            add(stp_chk["level"], stp_chk["text"])
         ids = {n["id"] for n in ns}
         for l in topo["links"]:
             if l["a"] in ids and l["b"] in ids and l["a"] != l["b"]:
@@ -1584,7 +1666,9 @@ def analyze_vpc(topo):
                     peer_links.append(l["id"])
         lvl = "crit" if any(w[0] == "crit" for w in warn) else "warn" if warn else "ok"
         d = {"domain": dom, "peers": [n["id"] for n in ns], "roles": roles, "vpcs": vpcs, "status": lvl,
-             "warnings": [{"level": a, "text": b} for a, b in warn],
+             "warnings": [{"level": a, "text": b, **({"detail": stp_chk["detail"]} if stp_chk and b == stp_chk["text"] else {})}
+                          for a, b in warn],
+             "stp_check": stp_chk,
              "keepalive": {n["id"]: n["vpc"].get("keepalive") for n in ns},
              "peer_link": {n["id"]: n["vpc"].get("peer_link") for n in ns}}
         domains.append(d)

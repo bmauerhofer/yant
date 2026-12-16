@@ -173,6 +173,14 @@ class HostMismatch(Exception):
         self.hostname, self.expected = hostname, expected
 
 
+class NotCisco(Exception):
+    """A seed answered 'show version' like a device of another vendor: not polled (YANT polls Cisco only)."""
+
+    def __init__(self, vendor, hostname=None):
+        super().__init__(vendor)
+        self.vendor, self.hostname = vendor, hostname
+
+
 class ScanCancelled(Exception):
     """The user cancelled the scan: nothing is saved, the previous data stays."""
 
@@ -245,6 +253,7 @@ class Discovery:
         self._lock = threading.Lock()
         self.devices = {}      # ip -> collected data
         self.errors = []
+        self.not_cisco = []      # seeds that are no Cisco device: [{ip, vendor, host}]
         self._expect_host = {}  # IP -> expected hostname (login via the gateway IP of a neighbour)
         self._gw_tried = set()  # hostnames already tried via a gateway IP
         self._gw_retry = []     # [(hostname, gateway IP, depth)] for the next polling round
@@ -530,6 +539,10 @@ class Discovery:
             for k in ("cdp", "lldp", "ip_brief"):
                 run(k)
             d["hostname"] = d["version"].get("hostname") or s.prompt_hostname() or ip
+            if ip in getattr(self, "_seed_ips", ()):        # a seed of another vendor: stop here (Cisco only)
+                ven = P.version_vendor(raw["version"], raw["cdp"])
+                if ven not in (None, "cisco"):
+                    raise NotCisco(ven, d["hostname"])
             d["cdp"] = P.parse_cdp_neighbors_detail(raw["cdp"])
             d["lldp"] = P.parse_lldp_neighbors_detail(raw["lldp"])
             ips = nxos.parse_ip_brief(raw["ip_brief"]) if d["os"] == "nxos" else P.parse_ip_int_brief(raw["ip_brief"])
@@ -883,6 +896,7 @@ class Discovery:
             seeds = self._resolve_seeds()
             self._max_depth = max_hops(self.inv)
         self._seen_ips = set(seeds)
+        self._seed_ips = set() if ip_mode else set(seeds)     # checked for 'Cisco device' (see NotCisco)
         self._pending = 0
         self._idle = threading.Condition(self._lock)
         self.precheck(seeds)
@@ -925,6 +939,9 @@ class Discovery:
             while self._pending:
                 self._idle.wait()
         self._pool.shutdown(wait=True)
+        if self.not_cisco and not self.aborted:
+            self.progress(f"⚠ {len(self.not_cisco)} seed(s) not polled – not a Cisco device: "
+                          + ", ".join(f"{b['ip']} ({b['vendor']})" for b in self.not_cisco))
         # order independent of which switch finished first: by hop distance, then hostname
         self.devices = dict(sorted(self.devices.items(), key=lambda kv: (kv[1].get("depth", 0), kv[1]["hostname"].lower())))
         self.errors.sort(key=lambda e: tuple(int(o) if o.isdigit() else 0 for o in str(e["ip"]).split(".")))
@@ -1108,6 +1125,22 @@ class Discovery:
         cands = [ip for ip in cands if ip == pref or _in_scope(ip, self.inv.get("scope"))]
         return sorted(cands, key=lambda ip: (ip != pref, not in_mgmt(ip), ip not in mgmt, cands.index(ip)))
 
+    def _not_cisco_seed(self, ip, host, e):
+        """A seed is no Cisco device: not polled. If no seed is a Cisco device, the scan is stopped."""
+        with self._lock:
+            self.not_cisco.append({"ip": ip, "vendor": e.vendor, "host": e.hostname})
+            bad = list(self.not_cisco)
+        self.errors.append({"ip": ip, "error": f"{ip}: not a Cisco device (show version: {e.vendor}) – not polled",
+                            "reason": "vendor", "host": host or e.hostname, "tried": [ip]})
+        self.progress(f"  ⚠ Seed {ip} is not a Cisco device (show version: {e.vendor}) – not polled")
+        if len(bad) < len(self._seed_ips):
+            self.progress("    The scan continues with the other seed(s).")
+            return
+        what = (f"Seed {ip} is not a Cisco device (show version: {e.vendor})" if len(bad) == 1 else
+                "None of the seeds is a Cisco device (" + ", ".join(f"{b['ip']}: {b['vendor']}" for b in bad) + ")")
+        self._abort(f"{what}. YANT polls Cisco IOS, IOS-XE and NX-OS only – choose a Cisco switch as seed. "
+                    "The previous data is unchanged.")
+
     def _safe_collect(self, item, early=None):
         host, ips = item
         tried = []
@@ -1126,6 +1159,10 @@ class Discovery:
                 d["tried_ips"] = tried
                 self.progress(f"  ✓ {d['hostname']} ({ip})" + (f" – after {len(tried)} other IP(s)" if tried else ""))
                 return d
+            except NotCisco as e:
+                self._login_result(ip)
+                self._not_cisco_seed(ip, host, e)
+                return None
             except HostMismatch as e:
                 self.progress(f"  ✗ {ip} is {e.hostname}, not {e.expected} – ignored")
                 self.gw_notes.append({"host": e.expected, "ip": ip, "result": "mismatch", "found": e.hostname})

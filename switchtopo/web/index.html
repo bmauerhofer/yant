@@ -125,6 +125,9 @@
   <form id="scan-form" novalidate>
     <h3>Scan network</h3>
     <p class="muted" id="scan-hint">Only show commands are executed via SSH – nothing is configured.</p>
+    <div class="scan-info"><span class="si-i">i</span><span><b>Cisco devices only</b> – YANT polls Cisco IOS, IOS-XE and
+      NX-OS (Catalyst, Nexus, C9800 WLC). Switches of other vendors are drawn from CDP/LLDP of their Cisco neighbours,
+      but not polled.</span></div>
     <div id="scan-pmk" class="warn" hidden></div>
 
     <div class="prf" id="prf">

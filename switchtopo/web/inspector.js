@@ -3,7 +3,11 @@
    with a selection the device at the top with tabs Overview / Ports / L3 / Config. */
 "use strict";
 
-const INS = { tab: "overview", lvl: null, all: false, open: {} };
+const INS = { tab: "overview", lvl: null, all: false, open: {}, xp: {} };
+// details of a finding (facts, why, recommendation, source), e.g. the vPC peer-switch check
+const findingDetail = (dt) => `<div class="fnd-dt"><div>${esc(dt.facts || "")}</div>${dt.why ? `<div class="muted">${esc(dt.why)}</div>` : ""}
+  ${dt.fix ? `<div><b>Recommendation:</b> ${esc(dt.fix)}</div>` : ""}
+  ${dt.source ? `<div class="muted sm">Source: ${dt.url ? `<a href="${esc(dt.url)}" target="_blank" rel="noopener">${esc(dt.source)}</a>` : esc(dt.source)}</div>` : ""}</div>`;
 const INS_TABS = [["overview", "Overview"], ["ports", "Ports"], ["l3", "L3"], ["config", "Config"]].filter(([k]) => k !== "config" || !SHARED);
 const LVL_TXT = { crit: "Critical", warn: "Warnings", info: "Notes" };
 
@@ -27,8 +31,10 @@ function inspectorNetwork() {
   h += `<div class="ins-h">${INS.lvl ? LVL_TXT[INS.lvl] : "Findings"} <small>${list.length} · click to show the device</small>
       ${INS.lvl ? '<button class="ghost sm" id="ins-lvl-x">Show all</button>' : ""}
       ${f.length ? '<button class="ghost sm" id="ins-report" title="Written report: by view, by device or as an action list">Report</button>' : ""}</div>`;
-  h += show.length ? `<div class="flist">${show.map((x, i) => `<div class="fnd lv-${x.level}" data-i="${f.indexOf(x)}" title="${esc(x.text)}">
-      <span class="dot"></span><div><small>${esc(x.area)}${x.nodes.length ? " · " + esc(x.nodes.slice(0, 3).join(", ")) + (x.nodes.length > 3 ? " …" : "") : ""}</small>${esc(x.text)}</div></div>`).join("")}</div>`
+  h += show.length ? `<div class="flist">${show.map((x) => { const xp = x.detail && INS.xp[x.text];
+    return `<div class="fnd lv-${x.level}${xp ? " xp" : ""}" data-i="${f.indexOf(x)}" title="${esc(x.text)}">
+      <span class="dot"></span><div><small>${esc(x.area)}${x.nodes.length ? " · " + esc(x.nodes.slice(0, 3).join(", ")) + (x.nodes.length > 3 ? " …" : "") : ""}</small>${esc(x.text)}
+      ${x.detail ? (xp ? findingDetail(x.detail) : "") + `<button class="ghost sm fnd-more" data-x="${f.indexOf(x)}">${xp ? "Hide details" : "Details"}</button>` : ""}</div></div>`; }).join("")}</div>`
     : '<p class="muted" style="margin:6px 0 0">No findings.</p>';
   if (list.length > show.length) h += `<button class="ghost sm" id="ins-more" style="margin-top:6px">Show all ${list.length}</button>`;
   h += "</div>";
@@ -86,7 +92,7 @@ function inspectorDevice(n) {
     if (poe[1]) tiles.push(["PoE", `${Math.round(poe[0])} / ${Math.round(poe[1])} W`]);
     if (ti) tiles.push(["Tier", `${esc(tierLabel(ti.tier))}${ti.confidence === "low" ? ' <span class="muted" title="' + esc(ti.reasons.join(", ")) + '">?</span>' : ""}`]);
     if (tiles.length) h += `<div class="itiles mini">${tiles.slice(0, 4).map(([k, v]) => `<div class="itile"><small>${k}</small><b>${v}</b></div>`).join("")}</div>`;
-    if (f.length) h += `<div class="ins-h">Findings</div><div class="flist">${f.map((x) => `<div class="fnd lv-${x.level} static"><span class="dot"></span><div><small>${esc(x.area)}</small>${esc(x.text)}</div></div>`).join("")}</div>`;
+    if (f.length) h += `<div class="ins-h">Findings</div><div class="flist">${f.map((x) => `<div class="fnd lv-${x.level} static"><span class="dot"></span><div><small>${esc(x.area)}</small>${esc(x.text)}${x.detail ? findingDetail(x.detail) : ""}</div></div>`).join("")}</div>`;
     h += `<div class="ins-h">Details</div>` + nodeCard("overview");
   } else {
     h += nodeCard(INS.tab) || '<p class="muted">Nothing to show for this device.</p>';
@@ -148,6 +154,12 @@ function bindInspector() {
   const x = $("ins-lvl-x"); if (x) x.onclick = () => { INS.lvl = null; renderSide(); };
   const rep = $("ins-report"); if (rep) rep.onclick = () => busyRun("Building the report …", openReport);
   const more = $("ins-more"); if (more) more.onclick = () => { INS.all = true; renderSide(); };
+  side.querySelectorAll(".fnd-more").forEach((b) => b.onclick = (e) => {
+    e.stopPropagation();
+    const fd = findingsAll()[+b.dataset.x];
+    if (fd) { INS.xp[fd.text] = !INS.xp[fd.text]; renderSide(); }
+  });
+  side.querySelectorAll(".fnd-dt a").forEach((a) => a.addEventListener("click", (e) => e.stopPropagation()));
   side.querySelectorAll(".fnd[data-i]").forEach((e) => e.onclick = () => {
     const fd = findingsAll()[+e.dataset.i];
     if (!fd || !fd.nodes.length) return;

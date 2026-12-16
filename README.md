@@ -4,6 +4,11 @@ Topology diagram for Cisco switches with additional views for **STP**, **VTP**, 
 Discovery runs via **CDP/LLDP**; the diagram is shown in the browser and can be edited in draw.io style.
 Export of the view on the screen to **draw.io**.
 
+**Cisco devices only:** YANT polls Cisco **IOS, IOS-XE and NX-OS** (Catalyst, Nexus, C9800 WLC). Switches of other
+vendors are drawn from the CDP/LLDP data of their Cisco neighbours, but not polled – the diagram ends there. If a seed is
+no Cisco device, YANT stops after `show version`: with only this seed the scan is stopped ("choose a Cisco switch as
+seed", the previous data is unchanged); with several seeds that one is skipped with a warning and the scan continues.
+
 **Only show commands** are executed; nothing is configured. One exception, only on request: *Find internet exit* runs
 a `traceroute` (changes nothing either, but sends test packets to the internet, see *Internet exit*).
 
@@ -248,6 +253,20 @@ views as for IOS/IOS-XE (topology, STP, VTP, errors, L3/routing, first hop redun
   sidebar has a vPC card. Checks: peer adjacency, **peer-keepalive** (risk of dual-active), global and type-2
   consistency, peer-link down, **vPCs that are down or failed the consistency check** (with the reason), both peers
   in the same role, peer not polled. The operational role counts ("primary, operational secondary").
+- **vPC peer-switch and STP:** YANT reads `vPC peer-switch is enabled (operational)` from `show spanning-tree summary`
+  (no extra command). Following the Cisco vPC guidelines, peer-switch needs the same STP priority on both peers, and
+  the pair must be root for all VLANs / MST instances
+  ([Cisco Nexus 9000 guide 10.6(x), Guidelines and Limitations for vPC](https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/106x/configuration/interfaces/cisco-nexus-9000-series-nx-os-interfaces-configuration-guide-release-106x/m_configuring_vpcs_9x.html#id_75907)):
+  - **critical:** peer-switch + MST + different priority – a reload of one peer can cause STP reconvergence and a loop
+    in all MST instances except MST0
+  - **warning:** peer-switch + different priority with Rapid-PVST, or the pair is not root for all VLANs / instances
+  - no finding: peer-switch with the same priority, or MST / Rapid-PVST with primary and secondary root without
+    peer-switch
+
+  In the plan (Topology and STP view) the vPC pair gets a red or orange frame with **vPC-Error** / **vPC-Warning** on the
+  top right edge; the tooltip shows the values. The vPC card shows a table per peer (peer-switch, STP mode,
+  priority, root for all instances), and in the findings list **Details** opens the values, the reason, a
+  recommendation and the source.
 - **Syslog:** NX-OS messages (`%STP-…`, `%L2FM-…MAC_MOVE`, `%ETHPORT-…ERROR_DISABLED`) are translated, so that BPDU
   guard, MAC flapping and err-disable count for the loop analysis as on IOS.
 - **HSRP on vPC peers:** the note "Active ≠ STP root" is not shown, because both vPC peers forward for the virtual MAC.
@@ -1207,6 +1226,10 @@ if your CML installation uses other names or another schema.
 - The OUI list is small. For complete vendor detection, store the IEEE list as `data/oui.csv`
   (https://standards-oui.ieee.org/oui/oui.csv); custom entries go into `data/oui_custom.csv`.
 - Please test the CML import once with your CML version.
+- **Other vendors** (Aruba, HPE, Juniper, Huawei, Arista, …) are not polled: they appear only from CDP/LLDP of their Cisco
+  neighbours, and switches behind them are not found. A seed of another vendor is recognised by `show version` (no
+  "Cisco", no CDP answer). Other vendors as neighbours are still logged into with the Cisco command set – to avoid
+  that, enter their names under *Do not log in to*.
 
 ## Logs
 

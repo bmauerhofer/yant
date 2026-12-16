@@ -15,7 +15,8 @@ const ACCESS_BADGE = { auth: ["Login ✗", "#E24B4A"], enable: ["Enable ✗", "#
   timeout: ["Timeout", "#888780"], no_ip: ["no IP", "#888780"], out_of_scope: ["Scope", "#B4B2A9"], hop_limit: ["Hop limit", "#B4B2A9"], not_listed: ["not in list", "#B4B2A9"],
   not_crawled: ["not polled", "#B4B2A9"], dns: ["DNS ✗", "#888780"], error: ["Error", "#E24B4A"],
   skipped: ["Skipped", "#888780"], jump: ["Jumphost ✗", "#E24B4A"], hostkey: ["Host key ✗", "#E24B4A"], forwarding: ["Forwarding ✗", "#D85A30"],
-  closed: ["Closed", "#D85A30"], kex: ["SSH kex ✗", "#D85A30"], ucs: ["UCS FI", "#B4B2A9"], excluded: ["Excluded", "#B4B2A9"] };
+  closed: ["Closed", "#D85A30"], kex: ["SSH kex ✗", "#D85A30"], ucs: ["UCS FI", "#B4B2A9"], excluded: ["Excluded", "#B4B2A9"],
+  vendor: ["Other vendor", "#B4B2A9"] };
 const TYPE_NAME = { switch: "Switch", firewall: "Firewall", gateway: "Gateway", router: "Router", ap: "Access Point",
   phone: "IP phone", unknown: "Unknown", wlc: "Wireless controller", server: "Server / storage" };
 
@@ -569,6 +570,7 @@ function renderAreas() {
   const ga = $("areas"), gt = $("areatitles"); ga.innerHTML = ""; gt.innerHTML = "";
   if (S.view === "vlans" || S.view === "uplinks" || S.view === "redundancy") return;      // these views colour the links themselves
   const vis = new Set(visNodes().map((n) => n.id));
+  drawVpcStpFrames(ga, gt, vis);
   for (const a of loopAreasVisible()) {
     const ids = a.nodes.filter((id) => vis.has(id) && S.pos[id]);
     if (!ids.length) continue;
@@ -595,6 +597,30 @@ function renderAreas() {
       gg.addEventListener("pointerdown", (e) => e.stopPropagation());
       gg.addEventListener("click", () => { S.sel = null; S.loopSel = S.loopSel === a.id ? null : a.id; render(); });
     }
+  }
+}
+
+// vPC peer-switch check: frame around the vPC pair with "vPC-Error" / "vPC-Warning" on the top right edge
+function drawVpcStpFrames(ga, gt, vis) {
+  if (!(S.view === "topo" || S.view === "stp") || (typeof altName === "function" && altName() !== "plan")) return;
+  for (const d of (S.data.analysis.vpc || {}).domains || []) {
+    const c = d.stp_check;
+    if (!c || c.level === "ok") continue;
+    const ids = d.peers.filter((id) => vis.has(id) && S.pos[id]);
+    if (!ids.length) continue;
+    const col = c.level === "crit" ? "#E24B4A" : "#EF9F27";
+    const x0 = Math.min(...ids.map((i) => S.pos[i].x)) - 24, y0 = Math.min(...ids.map((i) => S.pos[i].y)) - 24;
+    const x1 = Math.max(...ids.map((i) => S.pos[i].x + sizeOf(i).w)) + 24, y1 = Math.max(...ids.map((i) => S.pos[i].y + sizeOf(i).h)) + 24;
+    const tip = [`${c.level === "crit" ? "Critical" : "Warning"} – vPC domain ${d.domain}`, c.detail.facts, c.detail.why].join("\n");
+    const g = el("g", { class: "vpc-stp-frame" }, ga);
+    el("rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0, rx: 10, fill: "none", stroke: col, "stroke-width": 2.5, "stroke-dasharray": "8 4" }, g);
+    el("title", {}, g).textContent = tip;
+    const bw = c.label.length * 6.6 + 16, tg = el("g", { class: "vpc-stp-frame" }, gt);
+    el("rect", { x: x1 - bw - 12, y: y0 - 10, width: bw, height: 20, rx: 10, fill: col }, tg);
+    const t = el("text", { x: x1 - 12 - bw / 2, y: y0 + 4, "text-anchor": "middle", "font-size": 11, "font-weight": "bold", fill: "#fff" }, tg);
+    t.textContent = c.label;
+    el("title", {}, tg).textContent = tip;
+    tg.addEventListener("pointerdown", (e) => e.stopPropagation());
   }
 }
 
@@ -1409,9 +1435,25 @@ function vpcCard() {
         <tr><td>Peer-link</td><td>${d.peers.map((p) => { const pl = d.peer_link[p]; return pl ? `${esc(short(pl.port))} <span class="${pl.status === "up" ? "ok" : "up"}">${esc(pl.status)}</span>` : '<span class="up">–</span>'; }).join(" / ")}</td></tr>
         <tr><td>Peer-keepalive</td><td>${d.peers.map((p) => { const k = d.keepalive[p] || "?"; return `<span class="${/^peer is alive/i.test(k) ? "ok" : "up"}">${esc(k)}</span>`; }).join(" / ")}</td></tr>
         <tr><td>vPCs</td><td>${d.vpcs.length - bad.length} of ${d.vpcs.length} up${bad.length ? " · " + bad.map((v) => `<span class="up">vPC ${v.id} (${esc(short(v.port))})</span>`).join(", ") : ""}</td></tr>
-      </table>
-      ${d.warnings.map((w) => `<div style="color:${w.level === "crit" ? "#a32d2d" : "#854f0b"};margin-top:3px">${w.level === "crit" ? "✖" : "⚠"} ${esc(w.text)}</div>`).join("")}</div>`;
+      </table>${vpcStpTable(d)}
+      ${d.warnings.filter((w) => !w.detail).map((w) => `<div style="color:${w.level === "crit" ? "#a32d2d" : "#854f0b"};margin-top:3px">${w.level === "crit" ? "✖" : "⚠"} ${esc(w.text)}</div>`).join("")}</div>`;
   }).join("") + `</div>`;
+}
+
+// vPC peer-switch check (same STP priority on both peers, root for all VLANs / MST instances): table per peer
+function vpcStpTable(d) {
+  const c = d.stp_check;
+  if (!c) return "";
+  const P = d.peers, r = (k, f) => P.map((p) => `<td>${f((c.rows[p] || {})[k], p)}</td>`).join("");
+  const bad = c.level !== "ok", diff = !!c.diff;
+  const hi = P.slice().sort((x, y) => (parseInt((c.rows[y] || {}).priority, 10) || 0) - (parseInt((c.rows[x] || {}).priority, 10) || 0))[0];   // the higher (worse) priority
+  const box = bad ? `<div class="vpc-stp ${c.level}">${c.level === "crit" ? "✖" : "⚠"} ${esc(c.detail.why)}</div>
+    <div class="muted" style="font-size:11px;margin-top:2px">Source: <a href="${esc(c.detail.url)}" target="_blank" rel="noopener">${esc(c.detail.source)}</a></div>` : "";
+  return `<table class="t" style="margin-top:6px"><tr class="muted"><td>STP check</td>${P.map((p) => `<td>${esc(label(byId(p)))}</td>`).join("")}</tr>
+    <tr><td>peer-switch</td>${r("peer_switch", (v) => esc(v === "enabled (operational)" ? "operational" : v || "?"))}</tr>
+    <tr><td>STP mode</td>${r("mode", (v) => esc(v === "mst" ? "MST" : v || "?"))}</tr>
+    <tr><td>Priority${diff ? ` <span class="muted">${esc(c.diff)}</span>` : ""}</td>${r("priority", (v, p) => diff && p === hi ? `<span class="up">${esc(v)}</span>` : esc(v))}</tr>
+    <tr><td>Root for all ${(byId(P[0]).stp || {}).mode === "mst" ? "instances" : "VLANs"}</td><td colspan="${P.length}">${c.root_all == null ? "?" : c.root_all ? '<span class="ok">yes (pair)</span>' : `<span class="up">no: ${esc(c.not_root)}</span>`}</td></tr></table>${box}`;
 }
 
 function stackCard() {

@@ -51,7 +51,10 @@ function findingsAll() {
     text, nodes: [...new Set(nodes && nodes.length ? nodes : nodesIn(text))], area });
   for (const a of (A.loops || {}).areas || []) add(a.level === "loop" ? "crit" : "warn", a.title, a.nodes, "Loops");
   for (const w of (A.fhrp || {}).warnings || []) if (w.level !== "info") add(w.level, w.text, w.nodes, "First hop redundancy");
-  for (const dm of (A.vpc || {}).domains || []) for (const w of dm.warnings || []) add(w.level, w.text, dm.members || nodesIn(w.text), "vPC");
+  for (const dm of (A.vpc || {}).domains || []) for (const w of dm.warnings || []) {
+    add(w.level, w.text, w.detail ? dm.peers : dm.members || nodesIn(w.text), "vPC");
+    if (w.detail) out[out.length - 1].detail = w.detail;     // facts, why, fix and source: expandable in the list
+  }
   for (const [id, st] of Object.entries(A.stacks || {})) for (const w of st.warnings || []) add(w.level, `${id}: ${w.text}`, [id], "Stacks");
   for (const w of (A.trunks || {}).issues || []) if (w.level !== "info") add(w.level, w.text, w.nodes, "VLANs / trunks");
   for (const w of (A.uplinks || {}).issues || []) add(w.level, w.text, w.nodes, "Uplinks");
