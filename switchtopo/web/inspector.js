@@ -5,7 +5,7 @@
 
 const INS = { tab: "overview", lvl: null, all: false, open: {}, xp: {} };
 // details of a finding (facts, why, recommendation, source), e.g. the vPC peer-switch check
-const findingDetail = (dt) => `<div class="fnd-dt"><div>${esc(dt.facts || "")}</div>${dt.why ? `<div class="muted">${esc(dt.why)}</div>` : ""}
+const findingDetail = (dt) => `<div class="fnd-dt">${[].concat(dt.facts || []).map((x) => `<div>${esc(x)}</div>`).join("")}${dt.why ? `<div class="muted">${esc(dt.why)}</div>` : ""}
   ${dt.fix ? `<div><b>Recommendation:</b> ${esc(dt.fix)}</div>` : ""}
   ${dt.source ? `<div class="muted sm">Source: ${dt.url ? `<a href="${esc(dt.url)}" target="_blank" rel="noopener">${esc(dt.source)}</a>` : esc(dt.source)}</div>` : ""}</div>`;
 const INS_TABS = [["overview", "Overview"], ["ports", "Ports"], ["l3", "L3"], ["config", "Config"]].filter(([k]) => k !== "config" || !SHARED);
@@ -92,7 +92,9 @@ function inspectorDevice(n) {
     if (poe[1]) tiles.push(["PoE", `${Math.round(poe[0])} / ${Math.round(poe[1])} W`]);
     if (ti) tiles.push(["Tier", `${esc(tierLabel(ti.tier))}${ti.confidence === "low" ? ' <span class="muted" title="' + esc(ti.reasons.join(", ")) + '">?</span>' : ""}`]);
     if (tiles.length) h += `<div class="itiles mini">${tiles.slice(0, 4).map(([k, v]) => `<div class="itile"><small>${k}</small><b>${v}</b></div>`).join("")}</div>`;
-    if (f.length) h += `<div class="ins-h">Findings</div><div class="flist">${f.map((x) => `<div class="fnd lv-${x.level} static"><span class="dot"></span><div><small>${esc(x.area)}</small>${esc(x.text)}${x.detail ? findingDetail(x.detail) : ""}</div></div>`).join("")}</div>`;
+    if (f.length) h += `<div class="ins-h">Findings</div><div class="flist">${f.map((x) => { const xp = x.detail && INS.xp[x.text];
+      return `<div class="fnd lv-${x.level} static${xp ? " xp" : ""}"><span class="dot"></span><div><small>${esc(x.area)}</small>${esc(x.text)}${x.detail ?
+        (xp ? findingDetail(x.detail) : "") + `<button class="ghost sm fnd-more" data-x="${findingsAll().indexOf(x)}">${xp ? "Hide details" : "Details"}</button>` : ""}</div></div>`; }).join("")}</div>`;
     h += `<div class="ins-h">Details</div>` + nodeCard("overview");
   } else {
     h += nodeCard(INS.tab) || '<p class="muted">Nothing to show for this device.</p>';

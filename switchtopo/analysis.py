@@ -37,6 +37,17 @@ def _sort_key(k):
     return (1, int(k[3:])) if k.startswith("MST") else (0, int(k))
 
 
+STP_GUIDE = "https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/10556-16.html"
+STP_GUIDE_TXT = "Cisco: Troubleshoot STP Problems and Related Design Considerations"
+ERR_GUIDE = "https://www.cisco.com/c/en/us/support/docs/switches/catalyst-6500-series-switches/12027-53.html"
+ERR_GUIDE_TXT = "Cisco: Troubleshoot Switch Port and Interface Problems"
+
+
+def _detail(facts, why, fix=None, source=None, url=None):
+    """Expandable explanation of a finding: what was found, why it matters, what to do, where it is written."""
+    return {"facts": facts, "why": why, "fix": fix, "source": source, "url": url}
+
+
 def analyze_stp(topo, tiers=None, tc_warn=20, tc_window=86400):
     tiers = tiers or {}
     # devices without spanning tree (e.g. a C9800 wireless controller) take no part in the STP analysis
@@ -83,7 +94,7 @@ def analyze_stp(topo, tiers=None, tc_warn=20, tc_window=86400):
     for k in keys:
         groups_map.setdefault(per_key[k]["sig"], []).append(k)
 
-    groups = []
+    groups, root_findings = [], []
     for sig, ks in sorted(groups_map.items(), key=lambda x: _sort_key(x[1][0])):
         first = per_key[ks[0]]
         mst = ks[0].startswith("MST")
@@ -112,6 +123,17 @@ def analyze_stp(topo, tiers=None, tc_warn=20, tc_window=86400):
                         "lowest MAC address.")
         if root and tiers.get(root, 1) >= 3:
             warn.append(f"Root bridge {root} is an access switch.")
+            p = prios.get(root, DEFAULT_PRIO)
+            cmd = (f"spanning-tree mst {', '.join(ks)} priority 4096 (8192 on the second)" if mst else
+                   f"spanning-tree vlan {label} root primary (root secondary on the second)")
+            root_findings.append({"level": "warn", "text": f"STP {'MST ' + ', '.join(ks) if mst else 'VLAN ' + label}: "
+                                  f"root bridge {root} is an access switch", "nodes": [root], "detail": _detail(
+                f"Root {root} (priority {p}{', not configured' if p >= DEFAULT_PRIO else ''}) · backup root "
+                f"{backup or 'none'}{' (configured)' if backup_cfg else ''}",
+                "All traffic between the distribution switches and the other access switches is drawn across this "
+                "access switch: its uplinks become transit links, and a reload or a new switch with a lower MAC "
+                "changes the whole STP topology.",
+                f"Make the core/distribution pair root and backup root: {cmd}.", STP_GUIDE_TXT, STP_GUIDE)})
         if root and not backup_cfg and len(prios) > 1:
             warn.append("No backup root configured (all other switches have the default priority).")
 
@@ -162,8 +184,8 @@ def analyze_stp(topo, tiers=None, tc_warn=20, tc_window=86400):
         glob.append("Different STP modes in the network: " +
                     ", ".join(f"{k}={v}" for k, v in sorted(modes.items())))
     return {"modes": modes, "mode_consistent": len(set(modes.values())) <= 1,
-            "mode": next(iter(modes.values()), None) if len(set(modes.values())) == 1 else "gemischt",
-            "groups": groups, "warnings": glob}
+            "mode": next(iter(modes.values()), None) if len(set(modes.values())) == 1 else "mixed",
+            "groups": groups, "warnings": glob, "root_findings": root_findings}
 
 
 def _mst_region_warnings(topo, sw):
@@ -376,13 +398,19 @@ def analyze(topo, tiers=None, tc_warn=20, poe_warn=80, poe_crit=90, err_prev=Non
     stacks = analyze_stacks(topo)
     trunks = views.analyze_trunks(topo, kinds, stp)
     l3 = analyze_l3(topo)
-    return {"routing": routing.analyze(topo, l3), "loops": analyze_loops(topo, stp, cfg=loop_cfg, prev_events=loop_prev, acks=loop_acks), "stacks": stacks,
-            "errors": analyze_errors(topo, err_prev, err_cfg),"stp": stp, "vtp": _vtp_vlan_diff(analyze_vtp(topo), vlans),
+    loops = analyze_loops(topo, stp, cfg=loop_cfg, prev_events=loop_prev, acks=loop_acks)
+    errors = analyze_errors(topo, err_prev, err_cfg)
+    _loop_details(loops)
+    lldp = analyze_lldp(topo)
+    _error_details(errors)
+    return {"routing": routing.analyze(topo, l3), "loops": loops, "stacks": stacks,
+            "errors": errors,"stp": stp, "vtp": _vtp_vlan_diff(analyze_vtp(topo), vlans),
             "poe": analyze_poe(topo, poe_warn, poe_crit),
             "ntp": analyze_ntp(topo),
             "l3": l3,
             "fhrp": analyze_fhrp(topo, stp, (loop_cfg or {}).get("window_hours", 24)),
             "vpc": analyze_vpc(topo),
+            "lldp": lldp,
             "vlans": vlans,
             "kinds": kinds,
             "trunks": trunks,
@@ -391,6 +419,80 @@ def analyze(topo, tiers=None, tc_warn=20, poe_warn=80, poe_crit=90, err_prev=Non
             "inventory": views.inventory(topo, kinds, stacks),
             "link_warnings": [dict(link=l["id"], a=l["a"], b=l["b"], text=w)
                               for l in topo["links"] for w in l.get("warnings", [])]}
+
+
+def analyze_lldp(topo):
+    """Polled switches on which LLDP is not running: devices of other vendors (they often speak LLDP only) are
+    not visible there. One note for all of them."""
+    off = sorted(n["id"] for n in topo["nodes"] if n.get("managed") and n.get("lldp_off")
+                 and n.get("type") not in ("wlc", "ap"))
+    if not off:
+        return {"off": [], "warnings": []}
+    nx = [n for n in topo["nodes"] if n["id"] in off and n.get("os") == "nxos"]
+    names = ", ".join(off[:6]) + (f" and {len(off) - 6} more" if len(off) > 6 else "")
+    fix = ("'lldp run' (IOS / IOS-XE)" + (", 'feature lldp' (NX-OS)" if nx else "")
+           + ". LLDP only sends and receives – it changes nothing else on the switch.")
+    return {"off": off, "warnings": [{"level": "info", "nodes": off,
+        "text": f"LLDP not running on {len(off)} switch(es) – devices of other vendors are not visible there",
+        "detail": _detail(f"show lldp neighbors: LLDP is not enabled on {names} · CDP works",
+                          "Switches, access points, phones or servers of other vendors usually speak LLDP only, not "
+                          "CDP. Behind these switches YANT cannot draw them, nor the switches behind them.", fix)}]}
+
+
+def _loop_details(loops):
+    """Details for the loop areas of the findings list: the evidence, why it matters, what to do."""
+    for a in (loops or {}).get("areas") or []:
+        ev = [str(e) for e in a.get("evidence") or []]
+        txt = " ".join(ev).lower()
+        if a.get("level") == "loop":
+            if "bpdu filter enabled" in txt:
+                fix = ("Remove 'spanning-tree bpdufilter enable' on the named port(s) – STP must be able to see the loop "
+                       "and block a port. On access ports use 'spanning-tree bpduguard enable' instead.")
+            elif "self-loop" in str(a.get("title")).lower() or "looped port" in txt:
+                fix = ("Remove the cable between the two ports, or the hub / unmanaged switch connected to both. "
+                       "'spanning-tree bpduguard enable' on access ports switches such a port off at once.")
+            else:
+                fix = ("Find the redundant path STP does not block (BPDU filter, 'no spanning-tree vlan', hub or media "
+                       "converter without STP) and remove it. 'spanning-tree bpduguard enable' and 'storm-control' on "
+                       "access ports limit the damage.")
+            why = ("Frames circle without end: broadcasts and unknown unicast multiply, MAC addresses flap between "
+                   "ports, the CPU load rises – the VLAN can fail completely.")
+        else:
+            fix = ("Find the device on the port and remove it or connect it correctly, then 'shutdown' / "
+                   "'no shutdown' on the port (or 'errdisable recovery cause …').")
+            why = ("A protection feature (BPDU guard, loop guard, root guard, …) switched the port off: it stopped a "
+                   "loop or a foreign switch on an edge port. The device behind the port has no connection.")
+        a["detail"] = _detail(ev[:5], why, fix, STP_GUIDE_TXT, STP_GUIDE)
+
+
+def _error_details(errors):
+    """Details per device with interface errors: the ports and counters, cause and next steps."""
+    rows = (errors or {}).get("interfaces") or []
+    for nid, e in ((errors or {}).get("nodes") or {}).items():
+        mine = [r for r in rows if r.get("node") == nid and r.get("level") in ("crit", "warn")]
+        if not mine:
+            continue
+        facts = [f"{short(r['interface'])}: "
+                 + "; ".join(r.get("issues") or []) for r in mine[:5]]
+        if len(mine) > 5:
+            facts.append(f"… and {len(mine) - 5} more port(s)")
+        c = lambda k: any((r.get("counters") or {}).get(k) for r in mine)   # noqa: E731
+        why, fix = [], []
+        if c("late_collisions") or c("collisions"):
+            why.append("Late collisions almost always mean a duplex mismatch (one side half, the other full duplex) "
+                       "or a cable that is too long.")
+            fix.append("set speed/duplex the same on both ends (both auto, or both fixed)")
+        if c("crc") or c("frame") or c("runts"):
+            why.append("CRC / frame errors are frames damaged on the wire: patch cable, patch panel, SFP/optics or a "
+                       "dirty fibre. Damaged frames are dropped – retransmits and slow applications.")
+            fix.append("replace the patch cable and check the SFP/optics on both ends (show interfaces transceiver)")
+        if c("input_drops") or c("output_drops") or c("overrun") or c("ignored"):
+            why.append("Drops / overruns mean the port or the buffers are overloaded – not a cable problem.")
+            fix.append("check the load of the port and the QoS / buffer settings")
+        if not why:
+            why.append("The port counts errors – the counters show which ones.")
+        fix.append("then 'clear counters' on the port and watch whether the counter keeps growing")
+        e["detail"] = _detail(facts, " ".join(why), (lambda t: t[:1].upper() + t[1:])("; ".join(fix)) + ".", ERR_GUIDE_TXT, ERR_GUIDE)
 
 
 # ---------------------------------------------------------------- PoE
@@ -1330,8 +1432,9 @@ def analyze_fhrp(topo, stp, window_hours=24):
         name = f"{g['proto']} {('VLAN ' + str(g['vlan'])) if g['vlan'] else g['interface']} group {g['group']}"
         w = []
 
-        def add(level, text, nids=None):
-            w.append({"level": level, "text": text, "nodes": nids or [m["node"] for m in mem]})
+        def add(level, text, nids=None, detail=None):
+            w.append({"level": level, "text": text, "nodes": nids or [m["node"] for m in mem],
+                      **({"detail": detail} if detail else {})})
 
         vips = sorted({m["vip"] for m in mem})
         if len(vips) > 1:
@@ -1382,7 +1485,14 @@ def analyze_fhrp(topo, stp, window_hours=24):
         if root and len(act) == 1 and root != act[0]["node"] and not same_vpc:
             add("warn", f"{name}: Active is {act[0]['node']}, STP root is {root} – traffic from VLAN {g['vlan']} "
                         f"takes a detour via {root} to the gateway. Place STP root and FHRP Active on the same device",
-                [act[0]["node"], root])
+                [act[0]["node"], root], _detail(
+                    f"VLAN {g['vlan']}: {g['proto']} Active {act[0]['node']} (priority {act[0].get('priority')}) · "
+                    f"STP root {root}" + (f" · Standby {stb[0]['node']}" if stb else ""),
+                    f"The access switches send their traffic towards the STP root {root}; from there it crosses the "
+                    f"link to {act[0]['node']}, which answers for the gateway. One extra hop for every frame, and the "
+                    "link between the two switches carries the load of the VLAN.",
+                    f"Either make {act[0]['node']} STP root for VLAN {g['vlan']} (lower STP priority, for MST in the "
+                    f"instance of VLAN {g['vlan']}), or give {root} the higher {g['proto']} priority with preempt."))
         flaps, badauth = 0, []
         for m in mem:
             lg = logs_for(m["node"], m["interface"], g["group"], g["proto"])

@@ -1569,6 +1569,7 @@ function nodeCard(part = "all") {
   if (n.detected_via) h += kv("Detected via", esc(n.detected_via));
   if (n.note) h += kv("Note", esc(n.note));
   if (n.stp && n.stp.mode && n.stp.mode !== "unknown") h += kv("STP mode", esc(n.stp.mode));
+  if (n.lldp_off) h += kv("LLDP", '<span style="color:#185FA5">off – devices of other vendors are not visible here</span>');
   const stk = stackOf(n.id);
   if (stk) {
     h += `<div style="margin-top:8px"><b>${stk.type === "svl" ? "StackWise Virtual" + (stk.domain ? " · Domain " + stk.domain : "")

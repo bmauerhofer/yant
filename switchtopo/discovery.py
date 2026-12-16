@@ -253,7 +253,7 @@ class Discovery:
         self._lock = threading.Lock()
         self.devices = {}      # ip -> collected data
         self.errors = []
-        self.not_cisco = []      # seeds that are no Cisco device: [{ip, vendor, host}]
+        self.not_cisco = []      # devices that are no Cisco device: [{ip, vendor, host, seed}]
         self._expect_host = {}  # IP -> expected hostname (login via the gateway IP of a neighbour)
         self._gw_tried = set()  # hostnames already tried via a gateway IP
         self._gw_retry = []     # [(hostname, gateway IP, depth)] for the next polling round
@@ -539,12 +539,13 @@ class Discovery:
             for k in ("cdp", "lldp", "ip_brief"):
                 run(k)
             d["hostname"] = d["version"].get("hostname") or s.prompt_hostname() or ip
-            if ip in getattr(self, "_seed_ips", ()):        # a seed of another vendor: stop here (Cisco only)
-                ven = P.version_vendor(raw["version"], raw["cdp"])
-                if ven not in (None, "cisco"):
-                    raise NotCisco(ven, d["hostname"])
+            ven = P.version_vendor(raw["version"], raw["cdp"])   # another vendor: stop here (Cisco only)
+            if ven not in (None, "cisco"):
+                raise NotCisco(ven, d["hostname"])
             d["cdp"] = P.parse_cdp_neighbors_detail(raw["cdp"])
             d["lldp"] = P.parse_lldp_neighbors_detail(raw["lldp"])
+            lt = (raw["lldp"] or "").strip()      # 'LLDP is not enabled' / NX-OS without 'feature lldp' – not a timeout
+            d["lldp_off"] = bool(lt) and not lt.startswith("% Error:") and P.is_error(lt)
             ips = nxos.parse_ip_brief(raw["ip_brief"]) if d["os"] == "nxos" else P.parse_ip_int_brief(raw["ip_brief"])
             d["interfaces_ip"] = ips
             if early:
@@ -939,9 +940,10 @@ class Discovery:
             while self._pending:
                 self._idle.wait()
         self._pool.shutdown(wait=True)
+        self._report_cancelled()
         if self.not_cisco and not self.aborted:
-            self.progress(f"⚠ {len(self.not_cisco)} seed(s) not polled – not a Cisco device: "
-                          + ", ".join(f"{b['ip']} ({b['vendor']})" for b in self.not_cisco))
+            self.progress(f"⚠ {len(self.not_cisco)} device(s) of other vendors not polled: "
+                          + ", ".join(f"{b['host'] or b['ip']} ({b['vendor']})" for b in self.not_cisco))
         # order independent of which switch finished first: by hop distance, then hostname
         self.devices = dict(sorted(self.devices.items(), key=lambda kv: (kv[1].get("depth", 0), kv[1]["hostname"].lower())))
         self.errors.sort(key=lambda e: tuple(int(o) if o.isdigit() else 0 for o in str(e["ip"]).split(".")))
@@ -958,9 +960,15 @@ class Discovery:
             while self._pending:
                 self._idle.wait()
         self._pool.shutdown(wait=True)
+        self._report_cancelled()
         self.devices = dict(sorted(self.devices.items(), key=lambda kv: (kv[1].get("depth", 0), kv[1]["hostname"].lower())))
         self.errors.sort(key=lambda e: tuple(int(o) if o.isdigit() else 0 for o in str(e["ip"]).split(".")))
         self.timing = self._timing_report()
+
+    def _report_cancelled(self):
+        n, self._n_cancelled = getattr(self, "_n_cancelled", 0), 0
+        if n:
+            self.progress(f"  ✗ {n} device(s) not polled – scan stopped")
 
     def _submit(self, item, depth):   # call only while holding the lock
         self._pending += 1
@@ -1028,6 +1036,8 @@ class Discovery:
         Hop count = shortest path from a seed: a neighbour that is already known via a longer path gets the shorter
         distance (_relax) – otherwise, with parallel polling in rings, the first path found would count and a hop
         limit could cut off switches that are actually closer."""
+        if self.cancelled.is_set():       # stopped: queue nothing more
+            return
         limit = self._max_depth is not None and depth >= self._max_depth
         for host, ips, mgmt, hint in self._neighbor_targets(d):
             k = host.lower()
@@ -1125,13 +1135,19 @@ class Discovery:
         cands = [ip for ip in cands if ip == pref or _in_scope(ip, self.inv.get("scope"))]
         return sorted(cands, key=lambda ip: (ip != pref, not in_mgmt(ip), ip not in mgmt, cands.index(ip)))
 
-    def _not_cisco_seed(self, ip, host, e):
-        """A seed is no Cisco device: not polled. If no seed is a Cisco device, the scan is stopped."""
+    def _not_cisco(self, ip, host, e):
+        """A device is no Cisco device: not polled (drawn from CDP/LLDP of its neighbours). If no seed is a Cisco
+        device, the scan is stopped."""
+        seed = ip in getattr(self, "_seed_ips", ())
         with self._lock:
-            self.not_cisco.append({"ip": ip, "vendor": e.vendor, "host": e.hostname})
-            bad = list(self.not_cisco)
+            self.not_cisco.append({"ip": ip, "vendor": e.vendor, "host": host or e.hostname, "seed": seed})
+            bad = [b for b in self.not_cisco if b["seed"]]
         self.errors.append({"ip": ip, "error": f"{ip}: not a Cisco device (show version: {e.vendor}) – not polled",
                             "reason": "vendor", "host": host or e.hostname, "tried": [ip]})
+        if not seed:
+            self.progress(f"  ⚠ {host or e.hostname or ip} ({ip}) is not a Cisco device (show version: {e.vendor}) "
+                          "– not polled")
+            return
         self.progress(f"  ⚠ Seed {ip} is not a Cisco device (show version: {e.vendor}) – not polled")
         if len(bad) < len(self._seed_ips):
             self.progress("    The scan continues with the other seed(s).")
@@ -1161,7 +1177,7 @@ class Discovery:
                 return d
             except NotCisco as e:
                 self._login_result(ip)
-                self._not_cisco_seed(ip, host, e)
+                self._not_cisco(ip, host, e)
                 return None
             except HostMismatch as e:
                 self.progress(f"  ✗ {ip} is {e.hostname}, not {e.expected} – ignored")
@@ -1198,6 +1214,10 @@ class Discovery:
         for t in tried:   # every IP tried gets the error so that the node finds it
             self.errors.append({"ip": t["ip"], "error": detail, "reason": last["reason"], "host": host,
                                 "tried": [x["ip"] for x in tried]})
+        if last["reason"] == "cancelled":      # after a stop: one summary line instead of one per device
+            with self._lock:
+                self._n_cancelled = getattr(self, "_n_cancelled", 0) + 1
+            return None
         self.progress(f"  ✗ {host or ips[0]}: {detail}")
         return None
 
@@ -1213,7 +1233,7 @@ class Discovery:
                 "platform": v.get("model"), "version": v.get("version"), "serial": v.get("serial"),
                 "uptime": v.get("uptime"), "reload_reason": v.get("reload_reason"), "restarted_at": v.get("restarted_at"),
                 "sw_mode": v.get("sw_mode"), "stp": d["stp"], "stp_log": d["stp_log"], "vtp": d["vtp"],
-                "mgmt": d["mgmt"], "gateways": d["gateways"], "poe": d["poe"],
+                "mgmt": d["mgmt"], "gateways": d["gateways"], "poe": d["poe"], "lldp_off": d.get("lldp_off"),
                 "routing": d["routing"], "interfaces_prefix": d["interfaces_prefix"], "vlans": d["vlans"],
                 "macs": d["macs"], "int_status": d["int_status"], "trunks": d.get("trunks"), "int_errors": d["int_errors"],
                 "errdisabled": d["errdisabled"], "cpu": d["cpu"], "stack": d["stack"],

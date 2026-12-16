@@ -72,10 +72,31 @@ class Seed(unittest.TestCase):
         disc, msgs = self.scan(["10.0.0.2", OTHER])
         topo = disc.run()
         self.assertIn(f"  ⚠ Seed {OTHER} is not a Cisco device (show version: ArubaOS-CX) – not polled", msgs)
-        self.assertTrue(any(m.startswith("⚠ 1 seed(s) not polled – not a Cisco device") for m in msgs))
+        self.assertIn(f"⚠ 1 device(s) of other vendors not polled: SW-OTHER-01 (ArubaOS-CX)", msgs)
         self.assertGreater(len([n for n in topo["nodes"] if n.get("managed")]), 5)
         err = next(e for e in topo["errors"] if e["ip"] == OTHER)
         self.assertEqual(err["reason"], "vendor")
+
+    def test_neighbour_not_cisco_skipped(self):
+        """A neighbour of another vendor: one warning, no further commands, the scan goes on."""
+        d = os.path.join(self.tmp, "devices", OTHER)
+        disc, msgs = self.scan(["10.0.0.2"])
+        disc._seed_ips = set()
+        from switchtopo.discovery import NotCisco
+        disc.collect = lambda ip, early=None, host=None: (_ for _ in ()).throw(NotCisco("ArubaOS-CX", "SW-OTHER-01"))
+        disc.inv = dict(disc.inv, probe_timeout=0)
+        self.assertIsNone(disc._safe_collect(("SW-OTHER-01", [OTHER])))
+        self.assertIn(f"  ⚠ SW-OTHER-01 ({OTHER}) is not a Cisco device (show version: ArubaOS-CX) – not polled", msgs)
+        self.assertFalse(disc.aborted)
+        self.assertEqual(disc.errors[-1]["reason"], "vendor")
+
+    def test_stop_summarised(self):
+        """After a stop the devices still in the queue are summed up in one line, not one line each."""
+        disc, msgs = self.scan([OTHER])
+        with self.assertRaises(ScanAborted):
+            disc.run()
+        self.assertFalse(any(m.endswith(": scan cancelled") for m in msgs))
+        self.assertFalse(any("queued, seen by" in m for m in msgs[msgs.index(next(m for m in msgs if m.startswith("STOPPED"))):]))
 
     def test_cisco_seed_unchanged(self):
         disc, msgs = self.scan(["10.0.0.2"])

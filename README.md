@@ -8,6 +8,7 @@ Export of the view on the screen to **draw.io**.
 vendors are drawn from the CDP/LLDP data of their Cisco neighbours, but not polled – the diagram ends there. If a seed is
 no Cisco device, YANT stops after `show version`: with only this seed the scan is stopped ("choose a Cisco switch as
 seed", the previous data is unchanged); with several seeds that one is skipped with a warning and the scan continues.
+A neighbour of another vendor is skipped the same way (badge *Other vendor*, one line in the scan log).
 
 **Only show commands** are executed; nothing is configured. One exception, only on request: *Find internet exit* runs
 a `traceroute` (changes nothing either, but sends test packets to the internet, see *Internet exit*).
@@ -756,7 +757,9 @@ selected and closes on a click into the empty plan. Both are kept in the browser
 - **Without a selection:** tiles *Critical*, *Warnings*, *Notes*, *Switches polled* (click filters the list) and
   all **findings** of the network in one list (loops, HSRP, vPC, stacks, trunks, uplinks, routing, static routes,
   VTP, interface errors, crashes, devices that could not be polled). Clicking a finding selects the device and
-  zooms to it. Below, further sections collapsed (loops, not polled, vPC, stacks, Layer 3,
+  zooms to it. Loops, protection features, *root bridge on an access switch*, *FHRP Active ≠ STP root*, interface
+  errors, *LLDP not running* and the vPC peer-switch check have a **Details** button: what was found, why it
+  matters, the recommendation and – where there is one – the Cisco document (also in the device's findings). Below, further sections collapsed (loops, not polled, vPC, stacks, Layer 3,
   first hop redundancy, detected without CDP, scan and overview).
 - **With a selection:** the device at the top – name, IP, model, software, buttons *Re-scan*, *+ neighbours*,
   *Inventory* and the tier – and the tabs **Overview** (uptime, ports, PoE, tier, findings of this device,
@@ -1228,8 +1231,9 @@ if your CML installation uses other names or another schema.
 - Please test the CML import once with your CML version.
 - **Other vendors** (Aruba, HPE, Juniper, Huawei, Arista, …) are not polled: they appear only from CDP/LLDP of their Cisco
   neighbours, and switches behind them are not found. A seed of another vendor is recognised by `show version` (no
-  "Cisco", no CDP answer). Other vendors as neighbours are still logged into with the Cisco command set – to avoid
-  that, enter their names under *Do not log in to*.
+  "Cisco", no CDP answer); after it YANT sends no further command. Devices of other vendors often speak LLDP
+  only: if LLDP is off on the Cisco switches, a note *LLDP not running on n switch(es)* appears (findings list, and
+  *LLDP: off* in the device card) – `lldp run` (IOS / IOS-XE) or `feature lldp` (NX-OS) makes them visible.
 
 ## Logs
 

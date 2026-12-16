@@ -47,13 +47,13 @@ function findingsAll() {
   const reEsc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const rxs = ids.map((i) => [i, new RegExp(`(^|[^\\w.-])${reEsc(String(i))}(?![\\w-]|\\.\\w)`)]);
   const nodesIn = (t) => rxs.filter(([, r]) => r.test(String(t))).map(([i]) => i);
-  const add = (level, text, nodes, area) => out.push({ level: level === "crit" || level === "loop" ? "crit" : level === "info" ? "info" : "warn",
-    text, nodes: [...new Set(nodes && nodes.length ? nodes : nodesIn(text))], area });
-  for (const a of (A.loops || {}).areas || []) add(a.level === "loop" ? "crit" : "warn", a.title, a.nodes, "Loops");
-  for (const w of (A.fhrp || {}).warnings || []) if (w.level !== "info") add(w.level, w.text, w.nodes, "First hop redundancy");
+  // detail: facts, why, fix and source – expandable in the list (Details)
+  const add = (level, text, nodes, area, detail) => out.push({ level: level === "crit" || level === "loop" ? "crit" : level === "info" ? "info" : "warn",
+    text, nodes: [...new Set(nodes && nodes.length ? nodes : nodesIn(text))], area, ...(detail ? { detail } : {}) });
+  for (const a of (A.loops || {}).areas || []) add(a.level === "loop" ? "crit" : "warn", a.title, a.nodes, "Loops", a.detail);
+  for (const w of (A.fhrp || {}).warnings || []) if (w.level !== "info") add(w.level, w.text, w.nodes, "First hop redundancy", w.detail);
   for (const dm of (A.vpc || {}).domains || []) for (const w of dm.warnings || []) {
-    add(w.level, w.text, w.detail ? dm.peers : dm.members || nodesIn(w.text), "vPC");
-    if (w.detail) out[out.length - 1].detail = w.detail;     // facts, why, fix and source: expandable in the list
+    add(w.level, w.text, w.detail ? dm.peers : dm.members || nodesIn(w.text), "vPC", w.detail);
   }
   for (const [id, st] of Object.entries(A.stacks || {})) for (const w of st.warnings || []) add(w.level, `${id}: ${w.text}`, [id], "Stacks");
   for (const w of (A.trunks || {}).issues || []) if (w.level !== "info") add(w.level, w.text, w.nodes, "VLANs / trunks");
@@ -62,11 +62,13 @@ function findingsAll() {
   for (const w of (A.l3 || {}).warnings || []) add("warn", w.text, null, "Routing");
   for (const w of ((A.routing || {}).statics || {}).issues || []) if (w.level !== "info") add(w.level, w.text, w.nodes, "Static routes");
   for (const w of (A.stp || {}).warnings || []) add(w.level || "warn", w.text || String(w), w.nodes, "STP");
+  for (const w of (A.stp || {}).root_findings || []) add(w.level, w.text, w.nodes, "STP", w.detail);
+  for (const w of (A.lldp || {}).warnings || []) add(w.level, w.text, w.nodes, "CDP/LLDP", w.detail);
   const vt = (A.vtp || {}).warnings || [];
   for (const w of vt) add("warn", typeof w === "string" ? w : w.text, null, "VTP");
   for (const w of (A.ntp || {}).warnings || []) add(w.level, w.text, [w.node], "NTP-Sync");
   for (const w of (A.poe || {}).warnings || []) add(w.level, w.text, w.node ? [w.node] : null, "PoE");
-  for (const [id, e] of Object.entries((A.errors || {}).nodes || {})) add(e.level, `${id}: ${e.count} interface(s) with errors`, [id], "Interface errors");
+  for (const [id, e] of Object.entries((A.errors || {}).nodes || {})) add(e.level, `${id}: ${e.count} interface(s) with errors`, [id], "Interface errors", e.detail);
   for (const w of A.link_warnings || []) add("warn", `${w.a} ↔ ${w.b}: ${w.text}`, [w.a, w.b], "Links");
   for (const r of (A.inventory || {}).rows || []) {
     if (r.crash) add("warn", `${r.host}: last reload was a crash (${r.reload_reason || "?"})`, [r.id], "Inventory");
