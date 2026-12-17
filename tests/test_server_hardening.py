@@ -83,6 +83,14 @@ class TestEndpoints(unittest.TestCase):
             z = zipfile.ZipFile(io.BytesIO(r.read()))
         self.assertIn("version: ", z.read("about.txt").decode())
 
+    def test_no_framing(self):
+        """Clickjacking: no other page may show YANT in a frame."""
+        for path in ("/", "/api/about", "/static/app.js"):
+            with urllib.request.urlopen(self.base + path) as r:
+                self.assertEqual(r.headers["X-Frame-Options"], "DENY", path)
+                self.assertIn("frame-ancestors 'none'", r.headers["Content-Security-Policy"], path)
+                self.assertEqual(r.headers["X-Content-Type-Options"], "nosniff", path)
+
     def test_every_post_checks_origin(self):
         body = json.dumps({"positions": {"A": {"x": 1, "y": 2}}}).encode()
         for path in ("/api/layout", "/api/discover", "/api/device-ip", "/api/config/fetch", "/api/poe/refresh"):

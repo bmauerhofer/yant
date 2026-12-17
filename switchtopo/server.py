@@ -338,6 +338,10 @@ def make_handler(store, demo_dir=None, raw_dir=None):
             self.send_header("Content-Length", str(len(body)))
             self.send_header("X-Body-Length", str(raw_len))
             self.send_header("Cache-Control", "no-store")
+            # clickjacking: no other page may show YANT in a frame and steer clicks (wipe, scan with the saved password)
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
+            self.send_header("X-Content-Type-Options", "nosniff")
             for k, v in (headers or {}).items():
                 self.send_header(k, v)
             self.end_headers()
