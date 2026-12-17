@@ -124,12 +124,27 @@ IMPORT_MAX_BYTES = 4 << 30                     # unpacked size of an imported ar
 IMPORT_MAX_FILES = 200000
 
 
+def _map_entry(name):
+    """Does this top-level name belong to a network map (and so into an archive)? Not the archive folder, the trusted
+    host keys, the OUI lists, the logs and temporary files. Compared as Windows does: 'Known_Hosts' or 'known_hosts.'
+    is the same file there – an imported archive must not overwrite the trusted host keys that way."""
+    n = str(name).lower().rstrip(". ")
+    return bool(n) and n not in {k.lower() for k in ARCHIVE_KEEP} and not n.startswith((".tmp-", "yant.log"))
+
+
 def _copy(src, dst):
     import shutil
     if os.path.isdir(src):
         shutil.copytree(src, dst)
     else:
         shutil.copy2(src, dst)
+
+
+def _same(a, b):
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return False
 
 
 def _move(src, dst):
@@ -189,7 +204,7 @@ class Store:
             names = os.listdir(self.data_dir)
         except FileNotFoundError:
             return []
-        return sorted(n for n in names if n not in ARCHIVE_KEEP and not n.startswith((".tmp-", "yant.log")))
+        return sorted(n for n in names if _map_entry(n))
 
     def has_data(self):
         return bool(self._data_entries())
@@ -358,9 +373,14 @@ class Store:
                 if cur == aid:
                     return {"restored": dict(meta, id=aid), "archived_current": None, "already_open": True}
                 saved = self.archive((self._meta(cur) or {}).get("name") if cur else f"Before restoring {meta['name']}")
+            kept = [os.path.join(self.data_dir, k) for k in ARCHIVE_KEEP if os.path.exists(os.path.join(self.data_dir, k))]
             for e in sorted(os.listdir(src)):
-                if e != ARCHIVE_META:
-                    _copy(os.path.join(src, e), os.path.join(self.data_dir, e))
+                if e == ARCHIVE_META or not _map_entry(e):     # never host keys, OUI lists, logs from an archive
+                    continue
+                dest = os.path.join(self.data_dir, e)
+                if os.path.exists(dest) and any(_same(dest, k) for k in kept):
+                    continue                                   # another name of a kept file (Windows short name)
+                _copy(os.path.join(src, e), dest)
             self._set_opened_from(aid)
         return {"restored": dict(meta, id=aid), "archived_current": saved}
 
@@ -462,6 +482,8 @@ class Store:
                     for i in infos:
                         if i.is_dir() or i.filename in (ARCHIVE_META, ARCHIVE_EXPORT_MARK):
                             continue
+                        if not _map_entry(i.filename.replace("\\", "/").split("/")[0]):
+                            continue                  # host keys, OUI lists, logs: not part of a network map
                         dest = os.path.join(tmp, *i.filename.replace("\\", "/").split("/"))
                         os.makedirs(os.path.dirname(dest), exist_ok=True)
                         with z.open(i) as fi, open(dest, "wb") as fo:

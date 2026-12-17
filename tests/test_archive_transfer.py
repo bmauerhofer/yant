@@ -73,6 +73,37 @@ class TestArchiveTransfer(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.tmp, "evil.txt")))
         self.assertEqual(len(self.src.archives()), 1)   # nothing half imported
 
+    def test_import_never_replaces_kept_files(self):
+        """A prepared .yant file must not bring its own trusted host keys, OUI list or logs into the data folder."""
+        d = self.src.data_dir
+        with open(os.path.join(d, "known_hosts"), "w") as f:
+            f.write("jump.example ssh-ed25519 GOOD\n")
+        p = os.path.join(self.tmp, "evil.yant")
+        with zipfile.ZipFile(p, "w") as z:
+            z.writestr("archive.json", json.dumps({"name": "evil"}))
+            z.writestr("topology.json", json.dumps({"nodes": [], "links": []}))
+            for n in ("known_hosts", "Known_Hosts", "known_hosts.", "oui_custom.csv", "logs/x.log", "archive/x/archive.json",
+                      ".archive_source.json"):
+                z.writestr(n, "jump.example ssh-ed25519 EVIL\n")
+        meta = self.src.import_archive(p)
+        self.assertEqual(sorted(os.listdir(os.path.join(self.src.archive_dir, meta["id"]))), ["archive.json", "topology.json"])
+        self.src.restore(meta["id"])
+        with open(os.path.join(d, "known_hosts")) as f:
+            self.assertEqual(f.read(), "jump.example ssh-ed25519 GOOD\n")
+        self.assertFalse(os.path.exists(os.path.join(d, "oui_custom.csv")))
+
+    def test_restore_skips_kept_files_of_an_old_archive(self):
+        """Also an archive folder that already holds such a file (copied in by hand, older version) is safe."""
+        d = self.src.data_dir
+        with open(os.path.join(d, "known_hosts"), "w") as f:
+            f.write("GOOD\n")
+        with open(os.path.join(self.src.archive_dir, self.aid, "known_hosts"), "w") as f:
+            f.write("EVIL\n")
+        self.src.restore(self.aid)
+        with open(os.path.join(d, "known_hosts")) as f:
+            self.assertEqual(f.read(), "GOOD\n")
+        self.assertTrue(os.path.exists(os.path.join(d, "topology.json")))
+
     def test_unknown_archive(self):
         with self.assertRaises(ValueError):
             self.src.export_archive("../a", io.BytesIO())
