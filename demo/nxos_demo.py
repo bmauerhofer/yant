@@ -4,6 +4,7 @@ Routed uplinks with OSPF to CORE-SW1/CORE-SW2, vPC peer-link Po1, vPCs to ESX ho
 Built in on purpose: vPC 12 is down (consistency check failed), HSRP VLAN 101 without preempt on the switch
 with the higher priority.
 """
+import hardware_demo
 
 NX = {
     "n1": dict(name="DC-N9K-1", ip="10.0.0.31", model="C93180YC-FX", mac="00de.fb31.0001", serial="FDO23040N91",
@@ -358,12 +359,12 @@ def ospf(k):
     s = NX[k]
     cn, cip, _ = CORE[s["core"]]
     return {
-        "show ip ospf interface brief": (
+        "show ip ospf interface brief vrf all": (
             " OSPF Process ID 1 VRF default\n Total number of interface: 2\n"
             " Interface               ID     Area            Cost   State    Neighbors Status\n"
             " Eth1/53                 1      0.0.0.0         1      P2P      1         up  \n"
             " Lo0                     2      0.0.0.0         1      LOOPBACK 0         up  \n"),
-        "show ip ospf neighbors": (
+        "show ip ospf neighbors vrf all": (
             " OSPF Process ID 1 VRF default\n Total number of neighbors: 1\n"
             " Neighbor ID     Pri State            Up Time  Address         Interface\n"
             f" {cip:<15}   1 FULL/ -          17w1d    {s['core_ip']:<15} Eth1/53 \n"),
@@ -511,7 +512,9 @@ def write_all(write):
             "show system resources": ("Load average:   1 minute: 0.51   5 minutes: 0.42   15 minutes: 0.40\n"
                                       "Processes   :   812 total, 1 running\n"
                                       f"CPU states  :   {'4.20' if k == 'n1' else '6.80'}% user,   2.10% kernel,   "
-                                      f"{'93.70' if k == 'n1' else '91.10'}% idle\n"),
+                                      f"{'93.70' if k == 'n1' else '91.10'}% idle\n"
+                                      + hardware_demo.nx_memory(k)),
+            "show environment": hardware_demo.nx_env(k), "show cores": hardware_demo.NX_CORES,
             "show vtp status": "% VTP feature is not enabled\n",
             "show vlan brief": vlan_brief(k),
             "show ip route 0.0.0.0/0": (f"IP Route Table for VRF \"default\"\n'*' denotes best ucast next-hop\n\n"

@@ -104,8 +104,8 @@ The settings:
 - **Scan mode** – two cards at the top:
   - **Follow CDP/LLDP:** start at a seed device and discover the network neighbour by neighbour (fields: seed,
     max. hops, stay within these networks – see below).
-  - **Scan IP addresses:** poll exactly the listed addresses, no crawling beyond them. Networks `10.10.10.0/24`,
-    ranges `10.10.10.1-35` or `10.10.10.1-10.10.10.35`, single IPs and exclusions `!…`, separated by commas and
+  - **Scan IP addresses:** poll exactly the listed addresses, no crawling beyond them. Networks `198.51.100.0/24`,
+    ranges `198.51.100.1-35` or `198.51.100.1-198.51.100.35`, single IPs and exclusions `!…`, separated by commas and
     mixed as needed (at most 4,096 addresses per scan). Below the field, chips show how each entry was understood
     and how many addresses it contains, plus the total. The scan first checks port 22 on all addresses in parallel
     (1 s timeout, `sweep_timeout` in `inventory.yaml`) and logs in only where SSH answers; addresses without SSH are
@@ -120,12 +120,12 @@ The settings:
 - **WLC for the AP list** (optional, e.g. C9800, same credentials)
 - **Stay within these networks** (CDP mode, optional): prevents the scan from continuing across WAN links. Entries separated by
   commas, mixed as needed:
-  - network `10.10.10.0/24`
-  - range `10.10.10.1-35` (last octet) or `10.10.10.1-10.10.10.35`
-  - single IP `10.10.10.32`
-  - exclusion with a leading `!`, e.g. `10.10.0.0/16, !10.10.99.0/24` (only exclusions = everything else)
+  - network `198.51.100.0/24`
+  - range `198.51.100.1-35` (last octet) or `198.51.100.1-198.51.100.35`
+  - single IP `198.51.100.32`
+  - exclusion with a leading `!`, e.g. `198.51.0.0/16, !198.51.99.0/24` (only exclusions = everything else)
 
-  Example: `10.10.10.2-9, 10.10.10.32`. Invalid entries are rejected in the dialog.
+  Example: `198.51.100.2-9, 198.51.100.32`. Invalid entries are rejected in the dialog.
 - **Max. hops from the seed** (CDP mode, optional, empty = no limit): polls only switches at most N CDP/LLDP hops away from a seed
   (seed = hop 0, the shortest path counts – also in rings, where parallel polling may find a longer path first;
   a stack/SVL pair is one switch). Switches right beyond the limit are shown with the badge `Hop limit`, everything
@@ -210,6 +210,8 @@ Commands used: `show version`, `show cdp neighbors detail`, `show lldp neighbors
 (with MST: `show spanning-tree mst detail` and `show spanning-tree mst configuration`),
 `show spanning-tree inconsistentports`, `show logging | include SPANTREE|MACFLAP|DUPLEX|STORM|LOOP|ERR_DISABLE`,
 `show interfaces status err-disabled`, `show processes cpu | include CPU utilization`, `show clock`,
+`show environment all` (older IOS: `show environment`), `show processes memory | include Processor Pool`,
+`dir crashinfo:` (older IOS: `dir flash: | include crashinfo`),
 optionally on the WLC `show ap summary`, `show vtp status`, `show vlan brief`,
 `show power inline`, `show mac address-table`, `show switch`, `show switch stack-ports summary`,
 `show stackwise-virtual` (+ `dual-active-detection`), `show interfaces`, `show interfaces status`, `show interfaces trunk`,
@@ -218,13 +220,16 @@ optionally on the WLC `show ap summary`, `show vtp status`, `show vlan brief`,
 `show ip interface | include line protocol|Internet address` (switches with several L3 interfaces: all prefixes incl. SVIs in one command; otherwise `show ip interface <if> | include Internet address`), `show standby brief`, `show vrrp brief`,
 `show glbp brief`, `show ip default-gateway`, `show ip route 0.0.0.0`, `show ip arp <ip>`,
 `show mac address-table address <mac>`; on devices that route `show vrf` and `show ip static route [vrf <name>]`
-(older IOS without it: `show ip route static`).
+(older IOS without it: `show ip route static`). For every VRF with an interface (not the management VRF)
+`show ip protocols vrf <name>`, and only for the protocols running there `show ip eigrp vrf <name> interfaces` /
+`neighbors` and `show ip bgp vpnv4 vrf <name> summary` (OSPF of all VRFs is in `show ip ospf interface brief`).
 
 With *Read routing tables* additionally on devices that route: `show ip route summary`, `show vrf`,
 `show ip route [vrf <name>]` (and the summary per VRF), `show ip ospf database external | include …` (only with
 OSPF); on NX-OS `show ip route summary vrf all`, `show ip route vrf all`,
 `show ip ospf database external detail vrf all | include …`. Static routes on NX-OS (always):
-`show ip route static vrf all` and `show ip static-route vrf all`.
+`show ip route static vrf all` and `show ip static-route vrf all`. The management VRF of the management ports
+(`Mgmt-vrf` on IOS-XE, `management` on NX-OS) is left out: no routing table, no static routes, no VRF choice.
 
 **IPv6:** YANT evaluates IPv4 only (discovery, login, routing, HSRP/VRRP, endpoint search). It only detects whether a
 polled device uses IPv6: the device card shows *active on n interfaces* with the addresses. Interfaces with nothing but a
@@ -254,8 +259,9 @@ views as for IOS/IOS-XE (topology, STP, VTP, errors, L3/routing, first hop redun
 | Trunks (VLAN view) | `show interface trunk` |
 | MAC address table | `show mac address-table dynamic` |
 | HSRP (incl. version, timers, authentication), VRRP | `show hsrp`, `show vrrp` |
-| Routing | `show ip ospf interface brief`, `show ip ospf neighbors`, `show ip eigrp …`, `show ip bgp summary`, `show isis adjacency` |
-| Default route, CPU, clock, syslog | `show ip route 0.0.0.0/0`, `show system resources`, `show clock`, `show logging last 1000` |
+| Routing (all VRFs) | `show ip ospf interface brief vrf all`, `show ip ospf neighbors vrf all`, `show ip eigrp … vrf all`, `show ip bgp summary vrf all`, `show isis adjacency` |
+| Default route, CPU, memory, clock, syslog | `show ip route 0.0.0.0/0`, `show system resources`, `show clock`, `show logging last 1000` |
+| Hardware (power supplies, fans, temperature, cores) | `show environment`, `show cores` |
 
 - **vPC:** badge per switch (`vPC 10 · P` = domain 10, primary), the peer-link is labelled in the diagram, and the
   sidebar has a vPC card. Checks: peer adjacency, **peer-keepalive** (risk of dual-active), global and type-2
@@ -484,7 +490,7 @@ and `show glbp brief`. The entries of all switches are merged per VLAN and group
 ## Web UI
 
 - **Header bar:** the views as tabs, grouped: *Topology*, *Layer 2 ▾* (STP, VTP, VLANs, Redundancy, Uplinks),
-  *Routing*, *Health ▾* (NTP-Sync, PoE, Interface errors) and *Inventory*. A group opens a menu with its views; while
+  *Routing*, *Health ▾* (NTP-Sync, Hardware, PoE, Interface errors) and *Inventory*. A group opens a menu with its views; while
   one of them is shown, the group reads e.g. *Layer 2 › STP*. The number on a tab shows the notes of that view, on a
   group the sum of its views (red = critical). On the right: search, export and scan.
 - **Search** (key `/`): finds devices by hostname, IP, platform or serial number and ports such as `gi1/0/48`.
@@ -639,6 +645,17 @@ and `show glbp brief`. The entries of all switches are merged per VLAN and group
   prefix: there `show ntp peer-status` decides (peer with `*` = synced, peers but none selected = lost, no peers =
   never). The sidebar shows the counts and a note per device that is not synced; the notes also appear in the
   findings list. No offset between the clocks is calculated.
+- **Hardware:** every polled device is coloured by its hardware state and carries four squares on its top edge:
+  **P** power supplies, **F** fans, **T** temperature, **M** memory – green OK, orange warning, red failed /
+  critical, gray *not reported* (the device has no such sensor or answers in a form YANT does not know; never an
+  error). Findings: a failed power supply or fan (critical), a temperature above the yellow (warning) or red
+  (critical) threshold – or the state the switch reports where it gives no threshold –, memory from 85 % (warning)
+  or 95 % (critical) and crash files (warning when younger than 30 days by the device clock, otherwise a note).
+  With a device selected the sidebar lists every power supply, fan and sensor. Sources: `show environment all`
+  (older IOS: `show environment`), `show processes memory | include Processor Pool` (the IOS processor pool) and
+  `dir crashinfo:` (older IOS: `dir flash: | include crashinfo`); NX-OS: `show environment`, the memory line of
+  `show system resources` and `show cores`. The *Overview* page has a *Hardware* tile and a *Hardware health*
+  table (problems only or all devices, sorted by a click on a heading; a row opens the device in this view).
 
 ## Plan display and sidebar
 
@@ -798,6 +815,12 @@ credentials of the last scan (also over the jumphost) and asks for the password 
   devices, networks from OSPF / EIGRP / IS-IS / RIP (with *Routing tables*) and the scope of the scan.
 - If the default route changes after the traceroute (e.g. a new firewall), the exit is only presumed again.
 - With several exits the traceroute only confirms the one its start device uses at that moment.
+- **VRFs** (e.g. guests with their own internet line): every VRF with a default route of its own is looked at
+  separately (with *Read routing tables*; not the management VRF). Its cloud says *VRF GUEST* below it. *Find internet
+  exit* then has a *Routing table* choice: `traceroute vrf GUEST 8.8.8.8 …` on IOS / IOS-XE, `traceroute 8.8.8.8 vrf GUEST`
+  on NX-OS, only on devices with an interface in that VRF. A traceroute in a VRF does not replace the one of the global
+  table. The default route is followed within the same VRF: a VRF that hands its traffic to another table (route
+  leaking) ends at the device where it leaves the VRF.
 
 Afterwards the button is called *Internet exit* and zooms to the cloud. Click or right-click the cloud: check again, show the
 traceroute, confirm, move to another device, remove; *Back to automatic* forgets all changes by hand. The right-click
@@ -1113,7 +1136,8 @@ interfaces and BGP neighbors, border routers with ASBR/ABR and redistribution (i
 covered by a `redistribute connected` is marked *not announced?* (presumably – a static route or a BGP `network`
 statement is not visible without routing tables). With `redistribute connected` and a route-map the network is
 shown as redistributed; whether the route-map filters it, only the routing tables show. The trace needs the routing
-tables. A device card in this view shows the number of routes per code
+tables. An OSPF area or EIGRP AS in another VRF is a domain of its own (*OSPF area 0 · VRF GUEST*); the same network
+in two VRFs is two networks. A BGP AS is one domain; its peers of all VRFs count. A device card in this view shows the number of routes per code
 and **Show routing table** (with filter; a click on a route traces it). Only installed routes are known – an
 alternative path that lost because of AD or metric is not in the routing table.
 
@@ -1165,7 +1189,7 @@ search (also for MAC and IP addresses of end devices), route trace and packet pa
 
 **Report:** *Export → Report* (or the *Report* button above the findings in the sidebar) opens a written report of
 all findings. A switch at the top changes the layout:
-- **By view** – one section per view (Topology, STP, VTP, NTP-Sync, PoE, Routing, Interface errors, VLANs, Uplinks,
+- **By view** – one section per view (Topology, STP, VTP, NTP-Sync, Hardware, PoE, Routing, Interface errors, VLANs, Uplinks,
   Inventory), inside it the findings grouped by remedy, each group with a short solution hint
 - **By device** – the devices with the worst findings first; each finding with its view and hint
 - **Action list** – one line per remedy (*Immediately* = critical, *Soon* = warnings, *When convenient* = notes) with
@@ -1229,7 +1253,7 @@ if your CML installation uses other names or another schema.
   sample outputs. On the first real scan please check whether roles and links are correct.
   If not, the raw outputs in `data/raw/` help.
 - NX-OS: the parsers are tested against typical Nexus 9000 outputs (NX-OS 9.3/10.x). Routing neighbours are read in
-  the default VRF only; FEX, VXLAN/EVPN and vPC+ (FabricPath) are not evaluated.
+  all VRFs; FEX, VXLAN/EVPN and vPC+ (FabricPath) are not evaluated.
 - The jumphost support is tested with simulated Paramiko/Netmiko objects, not yet against a real jump server –
   please check it once in your environment (*Test connection*).
 - With MST there are no topology change counters (`show spanning-tree mst detail` does not provide them).

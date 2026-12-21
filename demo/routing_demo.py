@@ -52,6 +52,8 @@ def ios_static(ip, vrf="default"):
         for pfx, ad, nh, ifn, act in STATICS[ip]:
             via = " ".join(x for x in (ifn, nh) if x)
             out.append(f"M  {pfx} [{ad}/0] via {via} [{'A' if act else 'N'}]")
+    elif vrf == "GUEST":
+        out.append("M  0.0.0.0/0 [1/0] via 10.80.255.6 [A]")
     return "\n".join(out) + "\n"
 
 
@@ -307,6 +309,13 @@ def nx_ospf(rid):
 
 VRF = ("  Name                             Default RD            Protocols   Interfaces\n"
        "  Mgmt-vrf                         <not set>             ipv4,ipv6   Gi0/0\n")
+# CORE-SW1: guests in VRF GUEST with their own internet line (guest firewall 10.80.255.6, not polled)
+VRF_C1 = ("  Name                             Default RD            Protocols   Interfaces\n"
+          "  GUEST                            65000:80              ipv4        Vl800\n"
+          "                                                                     Vl801\n"
+          "  Mgmt-vrf                         <not set>             ipv4,ipv6   Gi0/0\n")
+GUEST_RIB = [("S*", "0.0.0.0/0", 1, 0, [("10.80.255.6", None)], None),
+             ("C", "10.80.0.0/24", None, None, [], "Vlan800"), ("C", "10.80.255.0/29", None, None, [], "Vlan801")]
 
 
 def show_ip_interface(k):
@@ -319,7 +328,8 @@ def show_ip_interface(k):
             ("TenGigabitEthernet1/0/23", f"10.255.{1 if k == 'c1' else 2}.1/30", True),
             ("TenGigabitEthernet1/0/5", f"10.255.{4 if k == 'c1' else 5}.1/30", True),
             ("Vlan900", f"10.255.9.{1 if k == 'c1' else 2}/29", True)]
-    ifs += [("Vlan950", "10.95.0.1/24", True)] if k == "c1" else [("Tunnel10", "172.16.10.1/30", True)]
+    ifs += [("Vlan950", "10.95.0.1/24", True), ("Vlan800", "10.80.0.1/24", True), ("Vlan801", "10.80.255.1/29", True)] \
+        if k == "c1" else [("Tunnel10", "172.16.10.1/30", True)]
     ifs += [("TenGigabitEthernet1/0/1", None, True)]
     out = []
     for name, addr, up in ifs:
@@ -340,7 +350,13 @@ def write_all(write):
     for k, ip in (("c1", C1), ("c2", C2)):
         write(ip, "show ip interface", show_ip_interface(k))
         write(ip, "show ip route summary", ios_summary(ios[ip]))
-        write(ip, "show vrf", VRF)
+        write(ip, "show vrf", VRF_C1 if k == "c1" else VRF)
+        if k == "c1":
+            write(ip, "show ip route vrf GUEST summary", ios_summary(GUEST_RIB))
+            write(ip, "show ip route vrf GUEST", ios_route_table(GUEST_RIB).replace(
+                "Gateway of last resort is 10.0.0.1", "Routing Table: GUEST\nGateway of last resort is 10.80.255.6"))
+            write(ip, "show ip protocols vrf GUEST", "*** IP Routing is NSF aware ***\n\n")
+            write(ip, "show ip static route vrf GUEST", ios_static(ip, "GUEST"))
         write(ip, "show ip route vrf Mgmt-vrf summary",
               "IP routing table name is Mgmt-vrf (0x1)\nRoute Source    Networks    Subnets     Replicates  Overhead    "
               "Memory (bytes)\nTotal           0           0           0           0           0\n")

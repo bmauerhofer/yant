@@ -13,4 +13,6 @@ Vlan50                 10.1.50.2       YES NVRAM  up                    up
 Vlan99                 10.1.99.2       YES NVRAM  up                    up      
 Vlan900                10.255.9.1      YES NVRAM  up                    up      
 Vlan950                10.95.0.1       YES NVRAM  up                    up      
+Vlan800                10.80.0.1       YES NVRAM  up                    up      
+Vlan801                10.80.255.1     YES NVRAM  up                    up      
 TenGigabitEthernet1/0/1 unassigned     YES unset  up                    up      

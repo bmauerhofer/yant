@@ -8,14 +8,14 @@ const CMP = { on: false, aid: null, meta: null, before: null, after: null, after
   mode: "changes", list: [], idx: -1, all: false };
 
 // views of the plan and which change categories belong to them
-const CMP_ALL = ["topo", "stp", "vtp", "ntp", "poe", "errors", "vlans", "redundancy", "uplinks", "inventory", "routing"];
-const CMP_VIEW_OF_AREA = { Topology: "topo", STP: "stp", VTP: "vtp", "NTP-Sync": "ntp", PoE: "poe", Routing: "routing",
+const CMP_ALL = ["topo", "stp", "vtp", "ntp", "hardware", "poe", "errors", "vlans", "redundancy", "uplinks", "inventory", "routing"];
+const CMP_VIEW_OF_AREA = { Topology: "topo", STP: "stp", VTP: "vtp", "NTP-Sync": "ntp", Hardware: "hardware", PoE: "poe", Routing: "routing",
   "Interface errors": "errors", VLANs: "vlans", Redundancy: "redundancy", Uplinks: "uplinks", Inventory: "inventory" };
-const CMP_VIEW_NAME = { topo: "Topology", stp: "STP", vtp: "VTP", ntp: "NTP-Sync", poe: "PoE", errors: "Interface errors",
+const CMP_VIEW_NAME = { topo: "Topology", stp: "STP", vtp: "VTP", ntp: "NTP-Sync", hardware: "Hardware", poe: "PoE", errors: "Interface errors",
   vlans: "VLANs", redundancy: "Redundancy", uplinks: "Uplinks", inventory: "Inventory", routing: "Routing" };
 const CMP_COL = { add: "#1D9E75", chg: "#DC6803", del: "#D92D20", fixed: "#1D9E75" };
 const CMP_SKIP = new Set(["endpoint", "server", "phone", "unmanaged", "hub", "stp_switch"]);
-const CMP_DEV_VIEWS = ["topo", "stp", "vtp", "ntp", "errors", "vlans", "redundancy", "uplinks", "inventory"];
+const CMP_DEV_VIEWS = ["topo", "stp", "vtp", "ntp", "hardware", "errors", "vlans", "redundancy", "uplinks", "inventory"];
 
 function vlanRanges(vs) {
   const s = [...new Set(vs.map(Number))].sort((a, b) => a - b), out = [];
@@ -209,7 +209,7 @@ function cmpPosMap() {
 function cmpDraw(noBar) {      // noBar: while a device is dragged
   if (noBar && !CMP.on) return;
   let ov = $("cmp-ov");
-  if (!CMP.on || !S.data || CMP.mode === "after" || S.view === "routing" || S.view === "poe" || S.view === "inventory") { if (ov) ov.remove(); cmpBar(); return; }
+  if (!CMP.on || !S.data || CMP.mode === "after" || S.view === "routing" || S.view === "poe" || S.view === "inventory" || S.view === "overview") { if (ov) ov.remove(); cmpBar(); return; }
   if (!ov) { ov = document.createElementNS(SVGNS, "g"); ov.id = "cmp-ov"; }
   vp.appendChild(ov);          // on top of the plan
   ov.innerHTML = "";

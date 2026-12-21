@@ -26,6 +26,7 @@ from .endpoints import UCS_FI_RX
 from .analysis import routing_neighbors
 from . import scope as _scope
 from . import routing
+from . import hardware
 from .collector import (ACCESS, COMMANDS, MST_COMMAND, WLC_AP_COMMAND, DemoSession, Jumphost, SSHSession,
                         SessionError, driver_for, probe_ssh)
 
@@ -121,10 +122,15 @@ def _stack_info(raw):
 
 
 IP_PREFIX_ALL = "show ip interface | include line protocol|Internet address"
-_CMD_NAMES = {"ip_prefix_all": "show ip interface | include … (all prefixes, routing switches)",
+_CMD_NAMES = {"hw_env": "show environment (all)", "hw_mem": "show processes memory | include Processor Pool",
+              "hw_crash": "dir crashinfo: (NX-OS: show cores)",
+              "ip_prefix_all": "show ip interface | include … (all prefixes, routing switches)",
               "ip_protocols": "show ip protocols", "features": "show feature (NX-OS)",
               "ip_detail": "show ip interface vrf all (NX-OS)", "vpc": "show vpc brief (NX-OS)",
               "ip_prefix": "show ip interface … | include Internet address",
+              "ip_protocols_vrf": "show ip protocols vrf … (per VRF with interfaces)",
+              "eigrp_int_vrf": "show ip eigrp vrf … interfaces", "eigrp_nbr_vrf": "show ip eigrp vrf … neighbors",
+              "bgp_vrf": "show ip bgp vpnv4 vrf … summary",
               "route_summary": "show ip route summary (per VRF)", "vrfs": "show vrf",
               "rib": "show ip route (per VRF)", "ospf_proc": "show ip ospf vrf all (NX-OS)",
               "ospf_ext": "show ip ospf database external", "routing_table": "routing tables (scan option)",
@@ -640,6 +646,7 @@ class Discovery:
                 if e["proto"] == "HSRP":
                     e.update(det.get(f"{e['interface']}|{e['group']}", {}))
             d["cpu"] = P.parse_cpu(raw["cpu"])
+            hardware.collect(d, run)        # power supplies, fans, temperature, memory, crash files
             d["poe"] = P.parse_power_inline(raw["poe"])
             d["routing"] = {
                 "ospf_int": P.parse_ospf_interface_brief(raw["ospf_int"]),
@@ -1236,7 +1243,7 @@ class Discovery:
                 "mgmt": d["mgmt"], "gateways": d["gateways"], "poe": d["poe"], "lldp_off": d.get("lldp_off"),
                 "routing": d["routing"], "interfaces_prefix": d["interfaces_prefix"], "vlans": d["vlans"],
                 "macs": d["macs"], "int_status": d["int_status"], "trunks": d.get("trunks"), "int_errors": d["int_errors"],
-                "errdisabled": d["errdisabled"], "cpu": d["cpu"], "stack": d["stack"],
+                "errdisabled": d["errdisabled"], "cpu": d["cpu"], "hw": d.get("hw"), "stack": d["stack"],
                 "wlc": {k: v for k, v in d["wlc"].items() if k != "ap_list"} if d.get("wlc") else None, "ifstats": d["ifstats"], "portchannels": d["po"],
                 "interfaces_ip": d["interfaces_ip"], "ipv6": d.get("ipv6"), "own_macs": d.get("own_macs", []),
                 "ips": sorted({a for a in (d.get("interfaces_ip") or {}).values() if a and a != ip},
@@ -1247,6 +1254,7 @@ class Discovery:
                 "login_via_gateway": ip in self._expect_host or None,
                 "rib": d.get("rib"), "rib_info": d.get("rib_info"), "ip_protocols": d.get("ip_protocols"),
                 "ospf_ext": d.get("ospf_ext"), "statics": d.get("statics"),
+                "if_vrf": d.get("if_vrf") or None, "vrf_protos": d.get("vrf_protos") or None,
                 "arp": d.get("arp"), "clock": d.get("clock"), "ntp": d.get("ntp"), "inconsistent": d.get("inconsistent", []), "fhrp": [dict(e, own_ip=(d.get("interfaces_ip") or {}).get(e["interface"])) for e in d.get("fhrp", [])],
             }
             by_ip[ip] = nid

@@ -1,2 +1,4 @@
   Name                             Default RD            Protocols   Interfaces
+  GUEST                            65000:80              ipv4        Vl800
+                                                                     Vl801
   Mgmt-vrf                         <not set>             ipv4,ipv6   Gi0/0

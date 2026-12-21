@@ -50,7 +50,7 @@ const loopsOf = () => (S.data && S.data.analysis.loops) || { areas: [], nodes: {
 // confirmed loops (red) via toggle "Loops", potential ones (orange/yellow) via "Suspected loops"
 const loopLevelOn = (lvl) => (lvl === "loop" ? S.loops : S.loopsPot);
 function loopAreasVisible() {
-  if (S.view === "vtp" || S.view === "ntp" || S.view === "poe" || S.view === "errors") return [];
+  if (S.view === "vtp" || S.view === "ntp" || S.view === "hardware" || S.view === "poe" || S.view === "errors") return [];
   const g = S.view === "stp" ? grp() : null;
   return loopsOf().areas.filter((a) => loopLevelOn(a.level) &&
     (!g || !a.vlans.length || a.vlans.some((v) => g.vlans.includes(v))));
@@ -215,6 +215,11 @@ function nodeLook(n) {
     return { color: NTP[t.status].color, dashed, ellipse: false,
       subs: [t.status === "unknown" ? "no NTP data" : `Source: ${t.source || "none"}`, ntpClock(t)] };
   }
+  if (S.view === "hardware" && n.managed) {
+    const h = hwOf(n.id);
+    if (!h) return { color: "gray", dashed, ellipse: false, subs: ["no hardware data", "scan again to fill it in"] };
+    return { color: HW_LV[h.level].color, dashed, ellipse: false, subs: hwSubs(h) };
+  }
   const stk = stackOf(n.id);
   if (stk && stk.type === "stack" && S.view === "topo") sub = `Stack · ${stk.members.length} Member`;
   if (n.type === "wlc" && S.view === "topo") {      // C9800: own color, model and number of APs
@@ -240,17 +245,19 @@ function el(tag, attrs, parent) {
 
 function render() {
   if (!S.data) return;
-  H = S.view === "stp" || S.view === "vtp" || S.view === "ntp" ? 80 : 64;
-  const poe = S.view === "poe" || S.view === "inventory";
+  H = S.view === "stp" || S.view === "vtp" || S.view === "ntp" || S.view === "hardware" ? 80 : 64;
+  const poe = S.view === "poe" || S.view === "inventory" || S.view === "overview";   // pages without the plan
   svg.style.display = poe ? "none" : "";
   $("dash").hidden = !poe;
   $("groupbar").hidden = S.view !== "stp" && S.view !== "vlans";
   $("layers").hidden = S.view === "routing" || poe;
   document.querySelector(".canvas-wrap").classList.toggle("poe", poe);
+  document.querySelector(".main").classList.toggle("ov-full", S.view === "overview");   // overview.js: no sidebar
   document.querySelectorAll("#tabs button[data-view]").forEach((x) => x.classList.toggle("on", x.dataset.view === S.view));
   tabGroupsSync();
   if (S.view === "vlans") renderVlanBar(); else renderGroupbar();
-  if (S.view === "inventory") renderInventory();
+  if (S.view === "overview") renderOverview();
+  else if (S.view === "inventory") renderInventory();
   else if (poe) renderDash();
   else if (S.view === "routing") renderRouting();
   else { renderNodes(); renderLinks(); viewAfterRender(); }
@@ -357,6 +364,59 @@ const NTP = { ok: { color: "green", col: "#1D9E75", ic: "✓", txt: "Synced" },
   unknown: { color: "gray", col: "#888780", ic: "?", txt: "No data" } };
 const NTP_PFX = { ok: "", lost: ".", never: "*", unknown: "" };
 function ntpOf(id) { return ((S.data.analysis.ntp || {}).nodes || {})[id]; }
+// ---------------------------------------------------------------- Hardware view (hardware.py)
+const HW_LV = { ok: { color: "green", col: "#1D9E75", txt: "OK" }, warn: { color: "orange", col: "#EF9F27", txt: "Warning" },
+  crit: { color: "red", col: "#E24B4A", txt: "Failed / critical" }, na: { color: "gray", col: "#9c9a92", txt: "Not reported" } };
+const HW_PARTS = [["psu", "P", "Power supply"], ["fan", "F", "Fans"], ["temp", "T", "Temperature"], ["mem", "M", "Memory"]];
+function hwOf(id) { return ((S.data.analysis.hardware || {}).nodes || {})[id]; }
+function hwPartText(h, k) {
+  if (k === "psu") { const p = h.psu; return !p ? "not reported" : p.fail.length ? `${p.fail.join(", ")} failed · ${p.ok} OK` : `${p.ok} OK${p.absent ? ` · ${p.absent} slot(s) empty` : ""}`; }
+  if (k === "fan") { const f = h.fans; return !f ? "not reported" : f.fail.length ? `${f.fail.join(", ")} failed` : `${f.ok} of ${f.list.length} OK`; }
+  if (k === "temp") { const t = h.temp; return !t ? "not reported" : `${t.value != null ? t.value + " °C" : HW_LV[h.status.temp].txt} at ${t.sensor}${t.warn != null ? ` (warning at ${t.warn} °C)` : ""}`; }
+  if (k === "mem") { const m = h.mem; return !m ? "not reported" : `${m.pct} % used (${m.pool})`; }
+  if (k === "crash") { const c = h.crash; return !c ? "not reported" : c.count ? `${c.count} file(s), latest ${c.last.name}${c.last.date ? " · " + c.last.date.slice(0, 10) : ""}` : "none"; }
+  return "";
+}
+function hwSubs(h) {
+  const bad = [];
+  if (h.psu && h.psu.fail.length) bad.push(`${h.psu.fail.join(", ")} failed`);
+  if (h.fans && h.fans.fail.length) bad.push(`fan ${h.fans.fail.length > 1 ? h.fans.fail.length + "×" : h.fans.fail[0]} failed`);
+  if (h.status.temp === "warn" || h.status.temp === "crit") bad.push(`${h.temp.value != null ? h.temp.value + " °C" : "too warm"}`);
+  if (h.status.mem !== "ok" && h.status.mem !== "na") bad.push(`memory ${Math.round(h.mem.pct)} %`);
+  if (h.status.crash === "warn") bad.push("crash file");
+  const facts = [h.temp && h.temp.value != null ? `${h.temp.value} °C` : null, h.mem ? `memory ${Math.round(h.mem.pct)} %` : null].filter(Boolean);
+  if (h.level === "na") return ["not reported", facts.join(" · ")];
+  if (!bad.length) return ["hardware OK", facts.join(" · ")];
+  return [bad[0], bad.slice(1).join(" · ")];      // two short lines: the worst first
+}
+function hwSide() {
+  const A = S.data.analysis.hardware || { nodes: {}, warnings: [], counts: {} }, c = A.counts || {};
+  const tile = (k, n, txt) => `<div class="ntp-t ${k}"><b>${n || 0}</b>${txt}</div>`;
+  let h = `<div class="ntp-tiles hw-tiles">${tile(c.psu_fail ? "never" : "ok", c.psu_fail, "power supply")}${tile(c.fan_fail ? "never" : "ok", c.fan_fail, "fans")}${tile(c.temp_warn ? "lost" : "ok", c.temp_warn, "too warm")}${tile(c.mem_high ? "lost" : "ok", c.mem_high, "memory")}</div>`;
+  const nodes = A.nodes || {};
+  if (!Object.keys(nodes).length) h += `<p class="muted">No hardware data in this scan – scan again with this version.</p>`;
+  else if (c.no_data) h += `<p class="muted" style="margin:-4px 0 8px">${c.no_data} device(s) report no sensors or memory (gray).</p>`;
+  const ws = (A.warnings || []).filter((w) => !S.sel || w.node === S.sel);
+  h += ws.map((w) => `<div class="warn${w.level === "crit" ? " crit" : w.level === "info" ? " hw-note" : ""}">${w.level === "crit" ? "✕" : w.level === "info" ? "ℹ" : "⚠"} ${esc(w.text)}</div>`).join("");
+  if (!(A.warnings || []).filter((w) => w.level !== "info").length && c.ok) h += `<div class="card"><span class="ok">✓ No hardware problem reported.</span></div>`;
+  const x = S.sel && nodes[S.sel];
+  if (x) {
+    const row = (k, v, st) => `<tr><td>${esc(k)}</td><td><span class="hw-d" style="background:${HW_LV[st || "na"].col}"></span>${esc(v)}</td></tr>`;
+    const lst = (arr, f) => (arr || []).map(f).join("");
+    h += `<div class="card"><h4>${esc(label(byId(S.sel)))}</h4><table class="t hw-t">
+      ${lst((x.psu || {}).list, (p) => row(p.id, p.status, p.state === "fail" ? "crit" : p.state === "absent" ? "na" : p.state === "warn" ? "warn" : "ok"))}
+      ${lst((x.fans || {}).list, (f) => row(f.id, f.status, f.state === "fail" ? "crit" : f.state === "warn" ? "warn" : f.state === "absent" ? "na" : "ok"))}
+      ${lst((x.temp || {}).list, (t) => row(t.id, (t.value != null ? t.value + " °C" : { ok: "OK", warn: "warning", fail: "critical" }[t.state] || "") + (t.warn != null || t.crit != null ? ` (${[t.warn, t.crit].filter((v) => v != null).join(" / ")} °C)` : ""),
+        t.state === "fail" || (t.crit != null && t.value >= t.crit) ? "crit" : t.state === "warn" || (t.warn != null && t.value >= t.warn) ? "warn" : "ok"))}
+      ${row("Memory", hwPartText(x, "mem"), x.status.mem)}
+      ${row("Crash files", hwPartText(x, "crash"), x.status.crash === "warn" ? "warn" : x.crash ? "ok" : "na")}
+      </table></div>`;
+  }
+  h += `<div class="card"><h4>Legend</h4><div class="legend">${HW_PARTS.map(([, l, nm]) => `<span><b>${l}</b> ${nm}</span>`).join("")}</div>
+    <div class="legend" style="margin-top:6px">${sw("green", "OK")}${sw("orange", "Warning")}${sw("red", "Failed / critical")}${sw("gray", "Not reported")}</div>
+    <p class="muted" style="margin:6px 0 0">From show environment all, show processes memory and dir crashinfo: (NX-OS: show environment, show system resources, show cores). Memory: warning from 85 %, critical from 95 %.</p></div>`;
+  return h;
+}
 function ntpClock(t) {     // clock as the switch reported it, with its prefix: "*01:12:44 · 01.03.1993"
   if (!t || !t.clock) return "";
   const [d, tm] = t.clock.split("T"), [y, m, dd] = d.split("-");
@@ -486,6 +546,17 @@ function nodeBadges(ng0, n, sz, newSet) {
     t.textContent = st.ic;
     el("title", {}, ng).textContent = `NTP: ${st.txt}` + (nt.source ? ` · time source ${nt.source}` : "") +
       (nt.sync_peer ? ` · synced to ${nt.sync_peer}` : "");
+    return;
+  }
+  const hw = S.view === "hardware" && n.managed ? hwOf(n.id) : null;
+  if (hw) {   // Hardware view: four status squares on the top edge – power supply, fans, temperature, memory
+    HW_PARTS.forEach(([k, l, name], i) => {
+      const st = hw.status[k] || "na", x = W_ - 76 + i * 19;
+      const r = el("rect", { x, y: -8, width: 17, height: 15, rx: 3, fill: HW_LV[st].col, stroke: "#fff", "stroke-width": 1 }, ng);
+      const t = el("text", { x: x + 8.5, y: 3, "text-anchor": "middle", "font-size": 10, fill: "#fff", "font-weight": "bold" }, ng);
+      t.textContent = l;
+      el("title", {}, r).textContent = `${name}: ${hwPartText(hw, k)}`;
+    });
     return;
   }
   const vpn = ((S.data.analysis.vpc || {}).nodes || {})[n.id];
@@ -659,7 +730,7 @@ function renderLinks() {
     const blocked = [ra, rb].some((r) => r && (r.state === "blocking" || r.state === "discarding"));
     const po = l.members.length > 1, warn = (l.warnings || []).length > 0;
     const l3 = l3Of(l);
-    let stroke = S.view === "vtp" || S.view === "ntp" ? "#999" : "#000";
+    let stroke = S.view === "vtp" || S.view === "ntp" || S.view === "hardware" ? "#999" : "#000";
     let width = po ? 3 : 1.3;
     if (blocked) stroke = "#E24B4A";
     if (warn && S.view === "topo") stroke = "#E24B4A";
@@ -667,7 +738,7 @@ function renderLinks() {
     if (l3 && S.view === "stp") stroke = "#c8c8c8";   // routed: no spanning tree
     const inferredLink = l.inferred;
     if (inferredLink) { stroke = l.protocols && l.protocols.includes("stp") ? "#378ADD" : "#666"; width = 1.3; }
-    const line = ln({ stroke, "stroke-width": width, class: "link" });
+    const line = ln({ stroke, "stroke-width": width, class: "link", "data-lid": l.id });
     if (typeof altCross === "function" && altCross(l)) line.setAttribute("stroke-dasharray", "7 4");
     if (blocked) line.setAttribute("stroke-dasharray", "6 4");
     if (inferredLink) line.setAttribute("stroke-dasharray", "5 3");
@@ -1176,10 +1247,15 @@ function renderSide() {
     if (logs.length) h += `<div class="card"><h4>Syslog (%SPANTREE)</h4><table class="t">${logs.slice(-15).reverse().map((e) => `<tr><td>${esc(e.timestamp)}</td><td>${esc(label(nb[e.node]))}</td><td>${esc(e.mnemonic)}: ${esc(e.message)}</td></tr>`).join("")}</table></div>`;
     h += nodeCard();
     h += `<div class="card"><h4>Legend</h4>${legendRole()}<div class="legend" style="margin-top:8px">${glowSw("root", "Root bridge")}${glowSw("backup", "Backup root")}${sw("orange", "many topology changes")}</div></div>`;
+  } else if (S.view === "overview") {
+    // the overview has no sidebar (full width)
   } else if (S.view === "poe") {
     h += poeSide();
   } else if (S.view === "ntp") {
     h += ntpSide();
+    h += nodeCard();
+  } else if (S.view === "hardware") {
+    h += hwSide();
     h += nodeCard();
   } else if (S.view === "errors") {
     h += errorsSide();
@@ -1643,7 +1719,7 @@ function nodeCard(part = "all") {
 function applyT() { vp.setAttribute("transform", `translate(${S.t.x},${S.t.y}) scale(${S.t.k})`); }
 function toWorld(e) { const r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left - S.t.x) / S.t.k, y: (e.clientY - r.top - S.t.y) / S.t.k }; }
 function fitView() {
-  if (S.view === "poe") return;
+  if (S.view === "poe" || S.view === "overview") return;
   if (S.view === "routing") return fitRouting();
   const ids = visNodes().map((n) => n.id).filter((id) => S.pos[id]);
   if (!ids.length) return;
@@ -1904,7 +1980,7 @@ function showHostKey(hk) {
     if (hk.then === "scan") $("scan-form").requestSubmit(); else $("scan-test").click();
   };
 }
-// scope entries as in scope.py: 10.10.10.0/24, 10.10.10.1-35, 10.10.10.1-10.10.10.35, 10.10.10.32, !…
+// scope entries as in scope.py: 198.51.100.0/24, 198.51.100.1-35, 198.51.100.1-198.51.100.35, 198.51.100.32, !…
 const scopeEntries = (v) => String(v || "").replace(/!\s+/g, "!").replace(/\s*-\s*/g, "-").split(/[,;\s]+/).filter(Boolean);
 function scopeOk(x) {
   const ip = (a) => /^\d{1,3}(\.\d{1,3}){3}$/.test(a) && a.split(".").every((o) => +o <= 255);
@@ -1953,9 +2029,9 @@ function targetInfo(v) {
 }
 function renderTargets() {
   const box = $("f-tprev"), v = $("f-targets").value;
-  if (!v.trim()) { box.innerHTML = '<span class="muted">e.g. 10.10.10.0/24, 10.10.20.1-35, 10.10.30.5 – exclusions with a leading !</span>'; return; }
+  if (!v.trim()) { box.innerHTML = '<span class="muted">e.g. 198.51.100.0/24, 192.0.2.1-35, 203.0.113.5 – exclusions with a leading !</span>'; return; }
   const t = targetInfo(v);
-  if (t.bad) { box.innerHTML = `<span class="tchip bad">${esc(t.bad[0])} – invalid</span><span class="muted">allowed: 10.10.10.0/24, 10.10.10.1-35, 10.10.10.1-10.10.10.35, 10.10.10.32, !…</span>`; return; }
+  if (t.bad) { box.innerHTML = `<span class="tchip bad">${esc(t.bad[0])} – invalid</span><span class="muted">allowed: 198.51.100.0/24, 198.51.100.1-35, 198.51.100.1-198.51.100.35, 198.51.100.32, !…</span>`; return; }
   const sec = t.total == null ? 0 : Math.ceil(t.total / 64);
   box.innerHTML = t.inc.map((x) => `<span class="tchip">${esc(x.e)} <b>${x.n.toLocaleString()}</b></span>`).join("") +
     t.exc.map((x) => `<span class="tchip ex">${esc(x.e)} <b>−${x.n.toLocaleString()}</b></span>`).join("") +
@@ -1986,7 +2062,7 @@ function validate() {
   if (ips) {
     const t = targetInfo($("f-targets").value);
     if (t.bad || t.over || !t.total) revealField("f-targets");
-    if (t.bad) { $("f-targets").classList.add("bad"); msg(`Invalid entry: ${t.bad[0]} – e.g. 10.10.10.0/24, 10.10.10.1-35, 10.10.10.32, !10.10.99.0/24`, "err"); return false; }
+    if (t.bad) { $("f-targets").classList.add("bad"); msg(`Invalid entry: ${t.bad[0]} – e.g. 198.51.100.0/24, 198.51.100.1-35, 198.51.100.32, !198.51.99.0/24`, "err"); return false; }
     if (t.over) { $("f-targets").classList.add("bad"); msg(`More than ${T_LIMIT} addresses – please split the scan.`, "err"); return false; }
     if (!t.total) { $("f-targets").classList.add("bad"); msg("The list contains no address (everything excluded?).", "err"); return false; }
     msg("");
@@ -1996,7 +2072,7 @@ function validate() {
   if (badSkip.length) { revealField("f-skip"); $("f-skip").classList.add("bad"); msg(`Do not log in to: '${badSkip[0]}' is not a host name pattern (letters, digits, - _ . and * ?).`, "err"); return false; }
   $("f-skip").classList.remove("bad");
   const bad = scopeEntries($("f-scope").value).filter((x) => !scopeOk(x));
-  if (bad.length) { revealField("f-scope"); $("f-scope").classList.add("bad"); msg(`Invalid entry: ${bad[0]} – e.g. 10.10.10.0/24, 10.10.10.1-35, 10.10.10.32, !10.10.99.0/24`, "err"); return false; }
+  if (bad.length) { revealField("f-scope"); $("f-scope").classList.add("bad"); msg(`Invalid entry: ${bad[0]} – e.g. 198.51.100.0/24, 198.51.100.1-35, 198.51.100.32, !198.51.99.0/24`, "err"); return false; }
   $("f-scope").classList.remove("bad");
   const hops = $("f-hops").value.trim();
   if (hops && !/^\d{1,2}$/.test(hops)) { revealField("f-hops"); $("f-hops").classList.add("bad"); msg("Max. hops: a number from 0 to 99 (empty = no limit)", "err"); return false; }
@@ -2141,6 +2217,8 @@ function updateCounts() {
   setNb("nb-vtp", (a.vtp.warnings || []).length, "amb");
   const ntc = (a.ntp || {}).counts || {};
   setNb("nb-ntp", (ntc.never || 0) + (ntc.lost || 0), ntc.never ? "red" : "amb");
+  const hwW = ((a.hardware || {}).warnings || []).filter((w) => w.level !== "info");
+  setNb("nb-hardware", hwW.length, hwW.some((w) => w.level === "crit") ? "red" : "amb");
   const pw = (a.poe.warnings || []);
   setNb("nb-poe", pw.length, pw.some((w) => w.level === "crit") ? "red" : "amb");
   const et = (a.errors || {}).totals || {};
@@ -2203,6 +2281,8 @@ function searchHits(q) {
 }
 const mark = (t, q) => { const i = t.toLowerCase().indexOf(q.trim().toLowerCase()); return i < 0 || !q.trim() ? esc(t) : esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + q.trim().length)) + "</mark>" + esc(t.slice(i + q.trim().length)); };
 let qHits = [], qIdx = 0;
+// what the endpoint search gets of the text in the field (palette.js: only the address after "locate")
+const epArgOf = (q) => (typeof palEpArg === "function" ? palEpArg(q) : String(q || "").trim());
 function renderHits() {
   const q = $("q").value, box = $("q-res");
   qHits = searchHits(q).concat(typeof epHits === "function" ? epHits(q) : []);   // locate.js: endpoints
@@ -2210,7 +2290,7 @@ function renderHits() {
   qIdx = Math.min(qIdx, Math.max(0, qHits.length - 1));
   const firstEp = qHits.findIndex((h) => h.kind === "ep");
   box.innerHTML = qHits.length ? qHits.map((h, i) => `${i === firstEp ? `<div class="qsec">Endpoints <small>${EP.total}</small></div>` : ""}<button data-i="${i}" class="${i === qIdx ? "on" : ""}"><span class="t"><b>${h.kind === "ep" ? esc(h.title) : mark(h.title, q)}</b><small>${h.kind === "ep" ? esc(h.sub) : mark(h.sub, q)}</small></span><span class="ty">${esc(h.ty)}</span></button>`).join("") + (firstEp >= 0 ? epMore() : "")
-    : `<div class="none">${typeof epWorth === "function" && epWorth(q) && EP.q !== q.trim() ? "Searching …" : "No matches"}</div>`;
+    : `<div class="none">${typeof epWorth === "function" && epWorth(epArgOf(q)) && EP.q !== epArgOf(q) ? "Searching …" : "No matches"}</div>`;
   box.hidden = false;
   box.querySelectorAll("button").forEach((b) => (b.onclick = () => pickHit(qHits[+b.dataset.i])));
 }
@@ -2218,7 +2298,7 @@ function pickHit(h) {
   if (!h) return;
   $("q-res").hidden = true; $("q").blur();
   if (h.kind === "ep") return epPick(h);
-  if (S.view === "poe") S.view = "topo";
+  if (S.view === "poe" || S.view === "overview") S.view = "topo";
   if (h.kind === "fhrp") {
     if (!S.fhrp) $("chk-fhrp").click();
     S.view = "topo"; S.fhrpSel = h.id; S.sel = null; render(); zoomTo(h.nodes); return;

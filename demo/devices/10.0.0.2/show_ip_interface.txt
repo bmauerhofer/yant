@@ -65,5 +65,15 @@ Vlan950 is up, line protocol is up
   Broadcast address is 255.255.255.255
   MTU is 1500 bytes
   Helper address is not set
+Vlan800 is up, line protocol is up
+  Internet address is 10.80.0.1/24
+  Broadcast address is 255.255.255.255
+  MTU is 1500 bytes
+  Helper address is not set
+Vlan801 is up, line protocol is up
+  Internet address is 10.80.255.1/29
+  Broadcast address is 255.255.255.255
+  MTU is 1500 bytes
+  Helper address is not set
 TenGigabitEthernet1/0/1 is up, line protocol is up
   Inbound  access list is not set

@@ -1,0 +1,2 @@
+    5  -rwx       91221   Mar 3 2025 04:22:10 +01:00  crashinfo_ext
+    6  drwx         512   Mar 1 2025 00:01:12 +01:00  crashinfo

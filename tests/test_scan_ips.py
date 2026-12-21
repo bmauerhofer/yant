@@ -10,11 +10,11 @@ from switchtopo import scope  # noqa: E402
 
 class TestExpand(unittest.TestCase):
     def test_forms(self):
-        self.assertEqual(len(scope.expand(["10.10.10.0/24"])), 254)            # without network/broadcast
+        self.assertEqual(len(scope.expand(["198.51.100.0/24"])), 254)            # without network/broadcast
         self.assertEqual(scope.expand(["10.0.0.4/31"]), ["10.0.0.4", "10.0.0.5"])
         self.assertEqual(scope.expand("10.0.0.1-3, 10.0.0.2, 10.0.0.9"), ["10.0.0.1", "10.0.0.2", "10.0.0.3", "10.0.0.9"])
         self.assertEqual(scope.expand("10.0.0.1-10.0.0.4, !10.0.0.2-3"), ["10.0.0.1", "10.0.0.4"])
-        self.assertEqual(len(scope.expand(["10.10.10.0/24", "10.10.20.1-35", "10.10.30.5", "!10.10.10.200-254"])), 235)
+        self.assertEqual(len(scope.expand(["198.51.100.0/24", "192.0.2.1-35", "203.0.113.5", "!198.51.100.200-254"])), 235)
 
     def test_limit(self):
         with self.assertRaises(ValueError):

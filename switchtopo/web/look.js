@@ -12,8 +12,8 @@ const LOOK = (() => {
 })();
 function lookSave() { try { localStorage.setItem("st.look", JSON.stringify(LOOK)); } catch (e) { /* private mode */ } }
 const lookNew = () => LOOK.plan === "new";
-const LOOK_VIEWS = new Set(["topo", "stp", "vtp", "ntp", "errors", "vlans", "uplinks", "redundancy"]);
-const BAND_VIEWS = new Set(["topo", "stp", "vtp", "ntp", "errors", "vlans", "uplinks", "redundancy"]);
+const LOOK_VIEWS = new Set(["topo", "stp", "vtp", "ntp", "hardware", "errors", "vlans", "uplinks", "redundancy"]);
+const BAND_VIEWS = new Set(["topo", "stp", "vtp", "ntp", "hardware", "errors", "vlans", "uplinks", "redundancy"]);
 const LVL_COL = { crit: "#D92D20", warn: "#DC6803", info: "#98A2B3" };
 const tierLabel = (t) => ({ 0: "Firewall / WAN", 0.5: "Datacenter core", 0.75: "Datacenter access",
   1: S.data && S.data.two_tier ? "Core / Distribution" : "Core", 2: "Distribution", 3: "Access", 3.5: "Not polled", 4: "Other devices" }[t] || `Tier ${t}`);
@@ -67,6 +67,7 @@ function findingsAll() {
   const vt = (A.vtp || {}).warnings || [];
   for (const w of vt) add("warn", typeof w === "string" ? w : w.text, null, "VTP");
   for (const w of (A.ntp || {}).warnings || []) add(w.level, w.text, [w.node], "NTP-Sync");
+  for (const w of (A.hardware || {}).warnings || []) add(w.level, w.text, [w.node], "Hardware");
   for (const w of (A.poe || {}).warnings || []) add(w.level, w.text, w.node ? [w.node] : null, "PoE");
   for (const [id, e] of Object.entries((A.errors || {}).nodes || {})) add(e.level, `${id}: ${e.count} interface(s) with errors`, [id], "Interface errors", e.detail);
   for (const w of A.link_warnings || []) add("warn", `${w.a} ↔ ${w.b}: ${w.text}`, [w.a, w.b], "Links");

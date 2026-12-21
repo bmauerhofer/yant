@@ -163,7 +163,10 @@ class TestDemo(unittest.TestCase):
         self.assertEqual(sorted(n for n, x in self.nodes.items() if x.get("rib") is not None),
                          ["CORE-SW1", "CORE-SW2", "DC-N9K-1", "DC-N9K-2"])
         self.assertIn("routing_table", self.topo["timing"]["devices"]["ACC-SW1"]["skipped"])
-        self.assertEqual(self.nodes["DC-N9K-1"]["rib_info"]["vrfs"], ["default", "management"])
+        # the management VRF of the management ports is left out
+        self.assertEqual(self.nodes["DC-N9K-1"]["rib_info"]["vrfs"], ["default"])
+        self.assertEqual(sorted(self.nodes["DC-N9K-1"]["rib"]), ["default"])
+        self.assertEqual(sorted(self.nodes["CORE-SW1"]["rib"]), ["GUEST", "default"])
 
     def test_domains_and_borders(self):
         A = self.full["analysis"]["routing"]
@@ -211,7 +214,8 @@ class TestDemo(unittest.TestCase):
         # the others only have a less specific route: CORE-SW2 the Null0 summary 10.0.0.0/8, the Nexus the default
         self.assertEqual([c["prefix"] for c in t["covered"]], ["10.0.0.0/8", "0.0.0.0/0", "0.0.0.0/0"])
         self.assertIsNone(R.trace(self.topo, "no-ip")["prefix"])
-        self.assertEqual(R.trace(self.topo, "10.0.0.0/24", vrf="management")["nodes"][0]["code"], "C")
+        self.assertEqual(R.trace(self.topo, "10.80.0.0/24", vrf="GUEST")["nodes"][0]["code"], "C")
+        self.assertEqual(R.trace(self.topo, "10.0.0.0/24", vrf="management")["nodes"], [])
 
     def test_sessions_kept_open(self):
         # one login per reachable device (+ the failed ones) – the lookups after the crawl reuse the sessions
@@ -226,7 +230,7 @@ class TestDemo(unittest.TestCase):
     def test_ui_strip(self):
         n = R.strip_for_ui(self.nodes["CORE-SW1"])
         self.assertNotIn("rib", n)
-        self.assertEqual(n["rib_count"], 30)
+        self.assertEqual(n["rib_count"], 33)          # 30 global + 3 of the guest VRF
         self.assertIn("10.1.99.0/24", n["rib_connected"])
 
     def test_quick_scan_keeps_old_tables(self):

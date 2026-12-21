@@ -6,6 +6,7 @@ Additionally: vPC (show vpc brief). Only show commands are executed.
 import re
 
 from . import parsers as P
+from . import hardware
 from .ifnames import normalize
 
 MAC_RE, IP_RE, is_error = P.MAC_RE, P.IP_RE, P.is_error
@@ -37,11 +38,11 @@ COMMANDS = {
     "vpc": "show vpc brief",
     "hsrp": "show hsrp",
     "vrrp": "show vrrp",
-    "ospf_int": "show ip ospf interface brief",
-    "ospf_nbr": "show ip ospf neighbors",
-    "eigrp_int": "show ip eigrp interfaces",
-    "eigrp_nbr": "show ip eigrp neighbors",
-    "bgp": "show ip bgp summary",
+    "ospf_int": "show ip ospf interface brief vrf all",
+    "ospf_nbr": "show ip ospf neighbors vrf all",
+    "eigrp_int": "show ip eigrp interfaces vrf all",
+    "eigrp_nbr": "show ip eigrp neighbors vrf all",
+    "bgp": "show ip bgp summary vrf all",
     "isis_nbr": "show isis adjacency",
 }
 NAMES = {"stp_log": "show logging last 1000", "ip_detail": "show ip interface vrf all"}
@@ -144,6 +145,37 @@ def parse_ip_detail(text: str) -> dict:
         if m and cur and cur not in res:
             res[cur] = int(m.group(2))
     return res
+
+
+def parse_ip_vrf(text: str) -> dict:
+    """'show ip interface vrf all' -> {iface: vrf} for the interfaces outside the default VRF."""
+    res, vrf = {}, "default"
+    if is_error(text):
+        return res
+    for line in text.splitlines():
+        m = re.match(r'^IP Interface Status for VRF "([^"]+)"', line)
+        if m:
+            vrf = m.group(1)
+            continue
+        m = re.match(r"^(\S+), Interface status:", line)
+        if m and vrf != "default":
+            res[normalize(m.group(1))] = vrf
+    return res
+
+
+def parse_bgp_summary_vrfs(text: str):
+    """'show ip bgp summary vrf all' -> (summary of the default VRF, {vrf: summary} of the others)."""
+    parts, cur = {}, "default"
+    for line in (text or "").splitlines():
+        m = re.match(r"^\s*BGP summary information for VRF (\S+?),", line)
+        if m:
+            cur = m.group(1)
+        parts.setdefault(cur, []).append(line)
+    if not parts or is_error(text):
+        return P.parse_bgp_summary(text), {}
+    out = {v: P.parse_bgp_summary("\n".join(lines)) for v, lines in parts.items()}
+    glob = out.pop("default", None) or P.parse_bgp_summary("")
+    return glob, {v: b for v, b in out.items() if b.get("neighbors") or b.get("local_as")}
 
 
 def parse_features(text: str):
@@ -473,6 +505,7 @@ def collect(disc, s, d, raw, run, timing):
     d["inconsistent"] = P.parse_inconsistent_ports(raw["inconsistent"])
     d["fhrp"] = fhrp
     d["cpu"] = parse_cpu(raw["cpu"])
+    hardware.collect(d, run, nxos=True, cpu_text=raw["cpu"])
     d["poe"] = {"supported": False, "modules": [], "ports": []}
     skip.append("poe")
     d["routing"] = {
@@ -480,9 +513,12 @@ def collect(disc, s, d, raw, run, timing):
         "ospf_nbr": P.parse_ospf_neighbors(raw["ospf_nbr"]),
         "eigrp_int": P.parse_eigrp_interfaces(raw["eigrp_int"]),
         "eigrp_nbr": P.parse_eigrp_neighbors(raw["eigrp_nbr"]),
-        "bgp": P.parse_bgp_summary(raw["bgp"]),
         "isis_nbr": P.parse_isis_neighbors(raw["isis_nbr"]),
     }
+    d["routing"]["bgp"], bgp_vrf = parse_bgp_summary_vrfs(raw["bgp"])
+    if bgp_vrf:
+        d["routing"]["bgp_vrf"] = bgp_vrf
+    d["if_vrf"] = parse_ip_vrf(raw["ip_detail"])
     ips = d["interfaces_ip"]
     pre = parse_ip_detail(raw["ip_detail"])
     mgmt_if = next((i for i, a in ips.items() if a == d["ip"]), None)
@@ -497,15 +533,15 @@ def parse_ospf_interface_brief(text: str) -> dict:
     res = {}
     if is_error(text):
         return res
-    pid = None
+    pid, vrf = None, "default"
     for line in text.splitlines():
-        m = re.search(r"OSPF Process ID (\S+)", line)
+        m = re.search(r"OSPF Process ID (\S+)(?: VRF (\S+))?", line)
         if m:
-            pid = m.group(1)
+            pid, vrf = m.group(1), m.group(2) or "default"
             continue
         m = re.match(r"^\s*(\S+)\s+(\d+)\s+(" + IP_RE + r"|\d+)\s+(\d+)\s+(\S+)\s+(\d+)\s+(\S+)\s*$", line)
         if m:
-            res[normalize(m.group(1))] = {"pid": pid, "area": P.ospf_area(m.group(3)), "ip": None, "prefix": None,
+            res[normalize(m.group(1))] = {"pid": pid, "vrf": vrf, "area": P.ospf_area(m.group(3)), "ip": None, "prefix": None,
                                           "cost": int(m.group(4)), "state": m.group(5), "full": int(m.group(6)),
                                           "count": int(m.group(6))}
     return res

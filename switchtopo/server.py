@@ -892,7 +892,7 @@ def make_handler(store, demo_dir=None, raw_dir=None):
                         with WRITE_LOCK:
                             store.save_internet(inet_mod.with_trace(store.internet(), tr, full))
                     ij = inet_jobs.start(Discovery(cr[0], cr[1], demo_dir=demo_dir, data_dir=store.data_dir),
-                                         node, target, full, save, job.release)
+                                         node, target, full, save, job.release, body.get("vrf"))
                 except ValueError as e:
                     job.release()
                     return self._send(400, {"error": str(e)})

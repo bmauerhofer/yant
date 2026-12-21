@@ -1,0 +1,7 @@
+Directory of crashinfo:/
+
+     12  -rw-       1874236  Nov 12 2026 03:14:52 +01:00  crashinfo_RP_00_00_20261112-031452-CET
+     13  -rw-         73421  Nov 12 2026 03:15:10 +01:00  system-report_RP_0_20261112-031510-CET.tar.gz
+     11  drwx          4096  Nov 2 2026 07:10:02 +01:00  tracelogs
+
+11353194496 bytes total (11277406208 bytes free)

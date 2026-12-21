@@ -17,6 +17,7 @@ from switchtopo.collector import slug  # noqa: E402
 import nxos_demo  # noqa: E402
 import routing_demo  # noqa: E402
 import extra_demo  # noqa: E402
+import hardware_demo  # noqa: E402
 
 SW = {
     "c1": dict(name="CORE-SW1", ip="10.0.0.2", model="C9500-16X", mac="a0b4.3911.0201", serial="FCW2231A0C1"),
@@ -52,7 +53,7 @@ L3_IF = {
 WAN = {"c1": ("GigabitEthernet0/0/0", "10.255.1.2"), "c2": ("GigabitEthernet0/0/1", "10.255.2.2")}
 PO = {"c1": {"Port-channel1": ["TenGigabitEthernet1/0/15", "TenGigabitEthernet1/0/16"]},
       "c2": {"Port-channel1": ["TenGigabitEthernet1/0/15", "TenGigabitEthernet1/0/16"]}}
-SVI_L3 = {"c1": {"Vlan900": "10.255.9.1", "Vlan950": "10.95.0.1"},
+SVI_L3 = {"c1": {"Vlan900": "10.255.9.1", "Vlan950": "10.95.0.1", "Vlan800": "10.80.0.1", "Vlan801": "10.80.255.1"},
           "c2": {"Vlan900": "10.255.9.2", "Tunnel10": "172.16.10.1"}}   # Layer 3 SVIs/tunnels with OSPF
 RTR_MAC = "2c6b.f500.0950"  # OUI 2C:6B:F5 = Juniper
 FW_MAC = "0009.0f11.2201"   # OUI 00:09:0F = Fortinet
@@ -1058,6 +1059,8 @@ def main():
               "-------------------- ------------------------ ------------------\n\n"
               "Number of inconsistent ports (segments) in the system : 0\n\n")
         write(k, "show processes cpu | include CPU utilization", cpu(k))
+        for cmd, text in hardware_demo.ios(k).items():
+            write(k, cmd, text)
         write(k, "show interfaces status err-disabled", errdisabled(k))
         write(k, "show mac address-table", mac_table(k))
         if k == "a1":   # third-party OSPF router of CORE-SW1 Vlan950 (no CDP/LLDP)

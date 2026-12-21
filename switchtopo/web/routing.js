@@ -818,10 +818,12 @@ function bindRouting(side) {
 const PROTO_LBL = { ospf: "OSPF", eigrp: "EIGRP", bgp: "BGP", isis: "IS-IS", connected: "connected", static: "static", rip: "RIP" };
 // 'redistribute eigrp 100 into ospf 1' -> domain ids of this border router
 function redistFlows(b) {
-  const dom = (txt_) => {
+  const dom = (txt_, vrf) => {
     const [p, id] = String(txt_ || "").toLowerCase().split(/\s+/);
-    if (p === "ospf") return b.domains.find((x) => x === "ospf:0") || b.domains.find((x) => x.startsWith("ospf:")) || null;
-    if (p === "eigrp") return b.domains.find((x) => x === `eigrp:${id}`) || b.domains.find((x) => x.startsWith("eigrp:")) || null;
+    // a domain of another VRF has the id 'ospf:0@GUEST'
+    const v = vrf && vrf !== "default" ? "@" + vrf : "", mine = (x) => (v ? x.endsWith(v) : !x.includes("@"));
+    if (p === "ospf") return b.domains.find((x) => x === "ospf:0" + v) || b.domains.find((x) => x.startsWith("ospf:") && mine(x)) || null;
+    if (p === "eigrp") return b.domains.find((x) => x === `eigrp:${id}${v}`) || b.domains.find((x) => x.startsWith("eigrp:") && mine(x)) || null;
     if (p === "bgp") return b.domains.find((x) => x === `bgp:${id}`) || null;
     if (p === "isis") return b.domains.find((x) => x === "isis") || null;
     return null;     // connected, static, rip …: no domain of their own
@@ -830,7 +832,7 @@ function redistFlows(b) {
   const lbl = (t, d) => (d && domById(d) ? domById(d).label : PROTO_LBL[kind(t)] || t);
   const out = [], seen = new Set();
   for (const r of b.redistribute || []) {
-    const into = dom(r.into), from = dom(r.from);
+    const into = dom(r.into, r.vrf), from = dom(r.from, r.vrf);
     const key = `${from}|${into}|${kind(r.from)}`;
     if (!into || !from || seen.has(key) || from === into) continue;    // connected/static: shown in the router box
     seen.add(key);

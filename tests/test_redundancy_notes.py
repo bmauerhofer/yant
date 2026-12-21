@@ -195,5 +195,25 @@ class TestNotes(unittest.TestCase):
         self.assertEqual([r[-1] for r in rows], ["Rack 2.14", ""])
 
 
+class TestOutage(unittest.TestCase):
+    """Command bar "fail <device>": what each device takes with it when it fails (analysis.redundancy.fail)."""
+    run_net = TestRing.run_net
+
+    def test_gateway_switch_takes_everything(self):
+        r, _ = self.run_net()
+        self.assertEqual(r["fail"]["SW1"], sorted(["SW2", "SW3", "SW4", "SW5", "SW6", "SW11", "SW12", "SW13"]))
+
+    def test_stub_and_ring(self):
+        r, _ = self.run_net()
+        self.assertEqual(r["fail"]["SW12"], ["SW11"])
+        self.assertEqual(r["fail"]["SW2"], ["SW13"])      # the ring goes on the other way round
+        self.assertNotIn("SW3", r["fail"])                # nothing hangs on SW3 alone
+        self.assertNotIn("SW11", r["fail"])
+
+    def test_no_core_no_map(self):
+        r = views.analyze_redundancy({"nodes": [{"id": "A", "managed": True}], "links": []}, {"A": "sw"}, {"A": 3})
+        self.assertEqual(r["fail"], {})
+
+
 if __name__ == "__main__":
     unittest.main()

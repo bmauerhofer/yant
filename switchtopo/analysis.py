@@ -391,7 +391,7 @@ def device_kind(n):
 
 def analyze(topo, tiers=None, tc_warn=20, poe_warn=80, poe_crit=90, err_prev=None, err_cfg=None,
             loop_cfg=None, loop_prev=None, loop_acks=None):
-    from . import routing, views
+    from . import hardware, routing, views
     vlans = analyze_vlans(topo)
     stp = analyze_stp(topo, tiers, tc_warn)
     kinds = {n["id"]: device_kind(n) for n in topo["nodes"]}
@@ -407,6 +407,7 @@ def analyze(topo, tiers=None, tc_warn=20, poe_warn=80, poe_crit=90, err_prev=Non
             "errors": errors,"stp": stp, "vtp": _vtp_vlan_diff(analyze_vtp(topo), vlans),
             "poe": analyze_poe(topo, poe_warn, poe_crit),
             "ntp": analyze_ntp(topo),
+            "hardware": hardware.analyze(topo),
             "l3": l3,
             "fhrp": analyze_fhrp(topo, stp, (loop_cfg or {}).get("window_hours", 24)),
             "vpc": analyze_vpc(topo),
@@ -628,7 +629,8 @@ def _end(node, ifn):
     if e:
         nb = [x for x in r.get("eigrp_nbr") or [] if x["interface"] == ifn]
         protos.append({"proto": "EIGRP", "as": e["as"], "peers": e["peers"], "neighbors": nb})
-    bgp = r.get("bgp") or {}
+    vrf = (node.get("if_vrf") or {}).get(ifn, "default")
+    bgp = (r.get("bgp") or {}) if vrf == "default" else ((r.get("bgp_vrf") or {}).get(vrf) or {})
     if net and bgp.get("neighbors"):
         nb = [x for x in bgp["neighbors"] if _ip.ip_address(x["address"]) in net]
         if nb:
@@ -639,7 +641,7 @@ def _end(node, ifn):
         protos.append({"proto": "IS-IS", "level": nb[0]["level"], "neighbors": nb})
     routed = bool(ip) and not ifn.startswith(("Vlan", "Loopback", "mgmt"))
     return {"node": node["id"], "interface": ifn, "ip": ip, "prefix": prefix, "network": str(net) if net else None,
-            "routed": routed, "protocols": protos}
+            "routed": routed, "protocols": protos, "vrf": vrf}
 
 
 def _neighbor_addr(end):
@@ -659,7 +661,7 @@ def routing_neighbors(d):
     out += [("EIGRP", x.get("address"), x.get("address"), x.get("interface"), "UP") for x in r.get("eigrp_nbr") or []]
     out += [("IS-IS", x.get("system_id"), x.get("address"), x.get("interface"), x.get("state"))
             for x in r.get("isis_nbr") or []]
-    nets = []
+    nets, ifv = [], d.get("if_vrf") or {}
     for ifn, ip in (d.get("interfaces_ip") or {}).items():
         pre = (d.get("interfaces_prefix") or {}).get(ifn) or ((r.get("ospf_int") or {}).get(ifn) or {}).get("prefix")
         if ip and pre is not None:
@@ -667,14 +669,16 @@ def routing_neighbors(d):
                 nets.append((ifn, _ip.ip_interface(f"{ip}/{pre}").network))
             except ValueError:
                 pass
-    for x in (r.get("bgp") or {}).get("neighbors") or []:
-        try:
-            a = _ip.ip_address(x["address"])
-        except ValueError:
-            continue
-        ifn = next((i for i, net in nets if a in net), None)
-        if ifn:
-            out.append(("BGP", x["address"], x["address"], ifn, x.get("state")))
+    tables = [("default", r.get("bgp") or {})] + sorted((r.get("bgp_vrf") or {}).items())
+    for vrf, bgp in tables:
+        for x in bgp.get("neighbors") or []:
+            try:
+                a = _ip.ip_address(x["address"])
+            except ValueError:
+                continue
+            ifn = next((i for i, net in nets if a in net and ifv.get(i, "default") == vrf), None)
+            if ifn:
+                out.append(("BGP", x["address"], x["address"], ifn, x.get("state")))
     return out
 
 
@@ -752,6 +756,9 @@ def _l3_eval(ends, suffix=""):
     if not tags:
         tags.append({"text": "L3" + suffix, "warn": False})
     label = " + ".join(labels) if labels else "L3 · no routing protocol"
+    vrfs = sorted({e.get("vrf") for e in managed if e.get("vrf") not in (None, "default")})
+    if vrfs:
+        label += f" · VRF {'/'.join(vrfs)}"
     return label + (f" ({suffix.strip(' ·')})" if suffix and labels else ""), tags, warn, by
 
 

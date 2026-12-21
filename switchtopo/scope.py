@@ -2,11 +2,11 @@
 
 Accepted entries (separated by comma, semicolon, blank or line break):
 
-    10.10.10.0/24               network
-    10.10.10.1-35               range in the last octet
-    10.10.10.1-10.10.10.35      range with two full addresses
-    10.10.10.32                 single address
-    !10.10.99.0/24              exclusion (any of the forms above with a leading '!')
+    198.51.100.0/24                   network
+    198.51.100.1-35                   range in the last octet
+    198.51.100.1-198.51.100.35        range with two full addresses
+    198.51.100.32                     single address
+    !198.51.100.200-254               exclusion (any of the forms above with a leading '!')
 
 Only exclusions -> everything except them. No entries -> everything.
 """
@@ -32,7 +32,7 @@ def _range(entry):
     if "-" in e:
         a, b = e.split("-", 1)
         first = ipaddress.ip_address(a)
-        if re.fullmatch(r"\d{1,3}", b):          # 10.10.10.1-35
+        if re.fullmatch(r"\d{1,3}", b):          # 198.51.100.1-35
             if first.version != 4:
                 raise ValueError(e)
             last_octet = int(b)
@@ -61,8 +61,8 @@ def validate(entries):
         try:
             _range(body)
         except ValueError:
-            raise ValueError(f"Invalid entry in scope: {raw} – allowed are 10.10.10.0/24, 10.10.10.1-35, "
-                             "10.10.10.1-10.10.10.35, 10.10.10.32 and exclusions with a leading '!'") from None
+            raise ValueError(f"Invalid entry in scope: {raw} – allowed are 198.51.100.0/24, 198.51.100.1-35, "
+                             "198.51.100.1-198.51.100.35, 198.51.100.32 and exclusions with a leading '!'") from None
         out.append(("!" if neg else "") + body)
     return out
 

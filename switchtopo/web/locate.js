@@ -20,7 +20,7 @@ function epQuery(q) {
       const j = r.ok ? await r.json() : { results: [], total: 0 };
       if (seq !== EP.seq) return;
       EP.q = q; EP.hits = j.results || []; EP.total = j.total || 0; EP.arp = j.arp !== false;
-      if ($("q").value.trim() === q && document.activeElement === $("q")) renderHits();
+      if (epArgOf($("q").value) === q && document.activeElement === $("q")) renderHits();
     } catch (e) { /* server gone: the local hits stay */ }
   }, 180);
 }

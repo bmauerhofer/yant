@@ -6,7 +6,7 @@
 
 async function exportDrawio(prog) {
   if (!S.data) return;
-  if (S.view === "inventory" || $("canvas").closest("[hidden]") || !$("canvas").getClientRects().length) {
+  if (S.view === "inventory" || S.view === "overview" || $("canvas").closest("[hidden]") || !$("canvas").getClientRects().length) {
     if (typeof lookNote === "function") lookNote("This view has no diagram – switch to Topology, STP, VTP, Routing … to export it for draw.io.");
     return;
   }

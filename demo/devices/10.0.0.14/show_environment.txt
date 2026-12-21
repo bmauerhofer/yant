@@ -1,0 +1,8 @@
+FAN is OK
+SYSTEM TEMPERATURE is OK
+System Temperature Value: 39 Degree Celsius
+System Temperature State: GREEN
+Yellow Threshold : 60 Degree Celsius
+Red Threshold    : 70 Degree Celsius
+POWER is OK
+RPS is NOT PRESENT

@@ -1,0 +1,22 @@
+Number of Critical alarms:  0
+Number of Major alarms:     0
+Number of Minor alarms:     0
+
+ Slot        Sensor          Current State   Reading        Threshold(Minor,Major,Critical,Shutdown)
+
+ Sensor List:  Environmental Monitoring
+ Sensor           Location          State             Reading
+ Vin              PS0               Normal            229 V AC
+ Vin              PS1               Normal            231 V AC
+ Temp: Coretemp   R0                Normal            41 Celsius
+ Temp: Inlet      R0                Normal            29 Celsius
+ Temp: Outlet     R0                Normal            38 Celsius
+
+ Power                                                       Fan States
+ Supply  Model No              Type  Capacity  Status        0     1
+ ------  --------------------  ----  --------  ------------  -----------
+ PS0     C9K-PWR-650WAC-R      ac    650 W     ok            good  good
+ PS1     C9K-PWR-650WAC-R      ac    650 W     ok            good  good
+
+ PS Current Configuration Mode : Combined
+ PS Current Operating State    : Combined

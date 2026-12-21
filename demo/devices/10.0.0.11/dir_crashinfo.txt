@@ -1,0 +1,5 @@
+Directory of crashinfo:/
+
+     11  drwx          4096  Nov 2 2026 07:10:02 +01:00  tracelogs
+
+11353194496 bytes total (11277406208 bytes free)

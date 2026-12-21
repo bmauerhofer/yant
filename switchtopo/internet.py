@@ -67,11 +67,34 @@ def check_target(v):
     raise ValueError(f"{a} is {kind}. Enter a public IPv4 address such as 8.8.8.8.")
 
 
-def commands(target, nxos=False):
+_VRF_NAME = re.compile(r"^[A-Za-z0-9_.:\-]{1,32}$")
+
+
+def node_vrfs(n):
+    """VRFs of a polled device in which a traceroute makes sense: with an interface and not the management VRF."""
+    return sorted({v for v in (n.get("if_vrf") or {}).values() if isinstance(v, str) and _VRF_NAME.match(v)
+                   and not routing.is_mgmt_vrf(v)})
+
+
+def check_vrf(v, node):
+    """VRF chosen by the user -> None for the global table; ValueError if the device has no such VRF."""
+    v = str(v or "").strip()
+    if v in ("", "default"):
+        return None
+    if not _VRF_NAME.match(v) or v not in node_vrfs(node):
+        raise ValueError(f"{node.get('id')} has no VRF {v[:40]} with an interface.")
+    return v
+
+
+def commands(target, nxos=False, vrf=None):
     """[(command, seconds)] – the next one is tried if the device rejects the options."""
     t = check_target(target)
-    plain = (f"traceroute {t}", DEADLINE_SLOW)
-    return [plain] if nxos else [(f"traceroute {t} numeric timeout 1 probe 1 ttl 1 {MAX_HOPS}", DEADLINE), plain]
+    if vrf is not None and not _VRF_NAME.match(str(vrf)):
+        raise ValueError("Invalid VRF name.")
+    if nxos:
+        return [(f"traceroute {t}" + (f" vrf {vrf}" if vrf else ""), DEADLINE_SLOW)]
+    base = f"traceroute vrf {vrf} {t}" if vrf else f"traceroute {t}"
+    return [(f"{base} numeric timeout 1 probe 1 ttl 1 {MAX_HOPS}", DEADLINE), (base, DEADLINE_SLOW)]
 
 
 # ---------------------------------------------------------------- traceroute output
@@ -158,20 +181,21 @@ def classify(hops, amap, own=()):
 
 
 # ---------------------------------------------------------------- default route
-def default_hops(topo):
-    """{device: {"ips": [next hops], "iface": bool}} of the polled devices; from the routing table if it was read."""
+def default_hops(topo, vrf="default"):
+    """{device: {"ips": [next hops], "iface": bool}} of the polled devices; from the routing table if it was read.
+    Another VRF than the global table: only from the routing tables (default gateway / route are global)."""
     out = {}
     for n in topo["nodes"]:
         if not n.get("managed"):
             continue
-        rib = (n.get("rib") or {}).get("default")
+        rib = (n.get("rib") or {}).get(vrf)
         if rib is not None:
             e = next((r for r in rib if r["prefix"] == "0.0.0.0/0"), None)
             if e:
                 ips = [h["ip"] for h in e.get("nh") or [] if h.get("ip")]
                 out[n["id"]] = {"ips": ips, "iface": not ips}
                 continue
-        if n.get("gateways"):
+        if vrf == "default" and n.get("gateways"):
             out[n["id"]] = {"ips": list(n["gateways"]), "iface": False}
     return out
 
@@ -208,13 +232,26 @@ def _edge(n):
     return bool(n and (n.get("managed") or n.get("type") in EDGE_TYPES))
 
 
-def by_default_route(topo, amap=None):
+def internet_vrfs(topo):
+    """VRFs besides the global table with a default route of their own (e.g. guests with their own internet line);
+    not the management VRF."""
+    out = set()
+    for n in topo["nodes"]:
+        if n.get("managed"):
+            for v, lst in (n.get("rib") or {}).items():
+                if v != "default" and not routing.is_mgmt_vrf(v) and _VRF_NAME.match(str(v)) and \
+                        any(r.get("prefix") == "0.0.0.0/0" for r in lst or []):
+                    out.add(v)
+    return sorted(out)
+
+
+def by_default_route(topo, amap=None, vrf="default"):
     """Exits according to the default routes: {"exits": {node: {"from": [...], "next": ip}}, "open": [...], "start": id}
     open: the trail ends at a switch that was not polled – the exit is somewhere behind it."""
     amap = amap or addr_map(topo)
     nodes = {n["id"]: n for n in topo["nodes"]}
-    hops = default_hops(topo)
-    table = [i for i in hops if (nodes[i].get("rib") or {}).get("default") is not None]
+    hops = default_hops(topo, vrf)
+    table = [i for i in hops if (nodes[i].get("rib") or {}).get(vrf) is not None]
     routers = [i for i in hops if sum(1 for a in (nodes[i].get("interfaces_ip") or {}).values() if a) > 1]
     # a Layer 2 switch only knows the gateway of its management network – that may be another device than the exit
     # for the users; so it only counts if no router says anything
@@ -275,7 +312,7 @@ def from_trace(topo, tr, amap=None):
            "via_default": False, "either": [], "seen": list(dict.fromkeys(seen)), "hops": hops,
            "silent": sum(1 for h in gap if h["kind"] == "none"),
            "hidden": sum(1 for h in gap if h["kind"] in ("private", "provider", "own"))}
-    dh = default_hops(topo)
+    dh = default_hops(topo, tr.get("vrf") or "default")
     res["changed"] = any(route_of(i, dh, amap, nodes) != r for i, r in (tr.get("route") or {}).items())
     # Firewalls often do not answer, or do not even show up as a hop: the default route of the last device that
     # answered tells which device comes next. Several next hops: the traceroute does not tell which one it was
@@ -323,7 +360,7 @@ def _trace_text(nodes, tr, ev, dr, generated):
     return t
 
 
-def firewalls(topo, nodes, state, exits, good, ev, dr, amap):
+def firewalls(topo, nodes, state, exits, good, ev, dr, amap, vrf="default"):
     """The internet firewall(s): a firewall that is an exit itself, else the last firewall the traceroute passed, else
     the one the default route leads to. Set by hand: only those. Without an exit in the plan: none.
     -> [{"node", "status", "text", "title"}]"""
@@ -349,7 +386,7 @@ def firewalls(topo, nodes, state, exits, good, ev, dr, amap):
                                      f"({when(good.get('at'))}): this firewall answered on the way to "
                                      f"{_name(nodes, ev['node'])}."]}
         else:
-            hops = default_hops(topo)
+            hops = default_hops(topo, vrf)
             for i in reversed(ev["seen"]):
                 fw = [x for r in follow(i, hops, amap, nodes) for x in r["path"] if is_fw(x)]
                 for x in fw:
@@ -360,12 +397,17 @@ def firewalls(topo, nodes, state, exits, good, ev, dr, amap):
         for i, e in dr["exits"].items():
             if is_fw(i):
                 presumed(i, _names(nodes, e["from"]))
+    return _fw_by_hand(res, state, nodes)
+
+
+def _fw_by_hand(res, state, nodes):
+    """{node: firewall} found -> list, with the firewalls removed / set by hand."""
     for i in state.get("fw_removed") or []:
         res.pop(i, None)
     manual = [i for i in state.get("fw_manual") or [] if i in nodes]
     if manual:
-        res = {i: {"node": i, "status": "manual", "title": "Set by you",
-                   "text": ["You chose this device as the internet firewall."] + (res[i]["text"] if i in res else [])}
+        res = {i: dict(res.get(i) or {}, node=i, status="manual", title="Set by you",
+                       text=["You chose this device as the internet firewall."] + (res[i]["text"] if i in res else []))
                for i in manual}
     return sorted(res.values(), key=lambda e: (e["status"] == "presumed", e["node"]))
 
@@ -378,15 +420,25 @@ def clean(state):
         v = [x for x in s[k] if isinstance(x, str)] if isinstance(s.get(k), list) else []
         if v:
             out[k] = v
+    def trace_ok(t):
+        if not (isinstance(t, dict) and isinstance(t.get("from"), str) and isinstance(t.get("hops"), list) and
+                all(isinstance(h, dict) and isinstance(h.get("n"), int) and isinstance(h.get("ips"), list) for h in t["hops"])):
+            return None
+        t = dict(t, hops=[{"n": h["n"], "ips": [str(i) for i in h["ips"]], "ms": h.get("ms"), "flag": h.get("flag")}
+                          for h in t["hops"]])
+        if not isinstance(t.get("route"), dict):
+            t.pop("route", None)
+        if t.get("vrf") in (None, "default") or not (isinstance(t["vrf"], str) and _VRF_NAME.match(t["vrf"])):
+            t.pop("vrf", None)
+        return t
     for k in ("trace", "good"):
-        t = s.get(k)
-        if isinstance(t, dict) and isinstance(t.get("from"), str) and isinstance(t.get("hops"), list) and \
-                all(isinstance(h, dict) and isinstance(h.get("n"), int) and isinstance(h.get("ips"), list) for h in t["hops"]):
-            t = dict(t, hops=[{"n": h["n"], "ips": [str(i) for i in h["ips"]], "ms": h.get("ms"), "flag": h.get("flag")}
-                              for h in t["hops"]])
-            if not isinstance(t.get("route"), dict):
-                t.pop("route", None)
+        t = trace_ok(s.get(k))
+        if t:
             out[k] = t
+    gv = s.get("good_vrf") if isinstance(s.get("good_vrf"), dict) else {}
+    gv = {v: t for v, t in ((v, trace_ok(t)) for v, t in gv.items()) if t and t.get("vrf") == v}
+    if gv:
+        out["good_vrf"] = gv
     pos = s.get("pos") if isinstance(s.get("pos"), dict) else {}
     pos = {k: v for k, v in pos.items() if isinstance(v, dict) and
            all(isinstance(v.get(c), (int, float)) for c in ("x", "y"))}
@@ -395,20 +447,18 @@ def clean(state):
     return out
 
 
-def build(topo, state=None):
-    """Everything the UI needs: exits (clouds), start device for the traceroute, the last traceroute."""
-    state = clean(state)
-    nodes = {n["id"]: n for n in topo["nodes"]}
-    amap = addr_map(topo)
-    dr = by_default_route(topo, amap)
-    tr = state.get("trace") or None
+def _vrf_exits(topo, nodes, amap, state, vrf):
+    """Exits of one routing table (global or a VRF): default routes and the traceroutes in this VRF.
+    -> (exits, ev, good, dr, last, tr)"""
+    dr = by_default_route(topo, amap, vrf)
+    tr = state.get("trace") if (state.get("trace") or {}).get("vrf", "default") == vrf else None
+    saved = state.get("good") if vrf == "default" else (state.get("good_vrf") or {}).get(vrf)
     ev = last = from_trace(topo, tr, amap)
     good = tr
     if not (ev and ev["reached"] and ev["node"]):
-        g = from_trace(topo, state.get("good"), amap)
+        g = from_trace(topo, saved, amap)
         if g and g["reached"] and g["node"]:
-            ev, good = g, state["good"]
-    removed, manual = set(state.get("removed") or []), [i for i in state.get("manual") or [] if i in nodes]
+            ev, good = g, saved
     exits = {}
     for nid, e in dr["exits"].items():
         text = [f"The default route of {_names(nodes, e['from'])} leads here."]
@@ -436,7 +486,7 @@ def build(topo, state=None):
         x = ev["node"]
         # the traceroute shows the real way of its start device: a device it passes, or the one the default route of
         # the start device claims, is not the last one
-        own = {r["node"] for r in follow(good["from"], default_hops(topo), amap, nodes)} if not ev["via_default"] else set()
+        own = {r["node"] for r in follow(good["from"], default_hops(topo, vrf), amap, nodes)} if not ev["via_default"] else set()
         for nid in [i for i in exits if i != x and (i in ev["seen"] or i in own)]:
             exits.pop(nid)
         text = _trace_text(nodes, good, ev, dr, topo.get("generated"))
@@ -447,27 +497,80 @@ def build(topo, state=None):
     elif ev:
         for e in exits.values():
             e["text"].append(f"Traceroute from {_name(nodes, tr['from'])} ({when(tr.get('at'))}): no public address answered.")
-    for nid in removed - set(manual):
+    for nid in set(state.get("removed") or []) - set(state.get("manual") or []):
         exits.pop(nid, None)
+    return exits, ev, good, dr, last, tr
+
+
+_RANK = {"manual": 0, "confirmed": 1, "presumed": 2}
+
+
+def build(topo, state=None):
+    """Everything the UI needs: exits (clouds), start device for the traceroute, the last traceroute.
+    The global routing table and every VRF with a default route of its own (e.g. guests) are looked at separately;
+    an exit found in a VRF carries its name."""
+    state = clean(state)
+    nodes = {n["id"]: n for n in topo["nodes"]}
+    amap = addr_map(topo)
+    manual = [i for i in state.get("manual") or [] if i in nodes]
+    exits, fws, per = {}, {}, {}
+    for vrf in ["default"] + internet_vrfs(topo):
+        ex, ev, good, dr, last, tr = _vrf_exits(topo, nodes, amap, state, vrf)
+        per[vrf] = (dr, last, tr)
+        pre = "" if vrf == "default" else f"VRF {vrf}: "
+        for nid, e in ex.items():
+            e = dict(e, text=[pre + t for t in e["text"]])
+            old = exits.get(nid)
+            if old is None:
+                exits[nid] = dict(e, vrfs=[vrf])
+            else:
+                old["vrfs"].append(vrf)
+                old["via"] = list(dict.fromkeys(old["via"] + e["via"]))
+                old["text"] += e["text"]
+                if _RANK[e["status"]] < _RANK[old["status"]]:
+                    old["status"] = e["status"]
+        # the firewall in front of this exit; the exits set by hand count for the global table
+        both = dict(ex, **{i: {"node": i, "status": "manual", "via": ["manual"], "title": "Set by you",
+                               "text": ["You chose this device as the internet exit."]}
+                           for i in manual if vrf == "default"})
+        for e in both.values():
+            e.setdefault("title", title(e))
+        for f in firewalls(topo, nodes, {}, both, good, ev, dr, amap, vrf):
+            f = dict(f, text=[pre + t for t in f["text"]])
+            if f["node"] in fws:
+                fws[f["node"]]["vrfs"].append(vrf)
+                fws[f["node"]]["text"] += f["text"]
+            else:
+                fws[f["node"]] = dict(f, vrfs=[vrf])
     for nid in manual:
         old = exits.get(nid)
         exits[nid] = {"node": nid, "status": "manual", "via": ["manual"] + (old["via"] if old else []),
+                      "vrfs": old["vrfs"] if old else ["default"],
                       "text": ["You chose this device as the internet exit."] + (old["text"] if old else [])}
     for e in exits.values():
         e["pos"] = (state.get("pos") or {}).get(e["node"])
         e["title"] = title(e)
+    dr = per["default"][0]
     starts = [n["id"] for n in topo["nodes"] if n.get("managed") and n.get("ip") and n.get("type") != "wlc"]
     start = dr["start"] if dr["start"] in starts else next(
         (i for i in starts if nodes[i].get("type") == "router"), starts[0] if starts else None)
-    out = {"exits": sorted(exits.values(), key=lambda e: (e["status"] == "presumed", e["node"])),
-           "start": start, "start_default": start is not None and dr["start"] == start, "starts": starts,
+    vrfs = []
+    for v in sorted({v for i in starts for v in node_vrfs(nodes[i])}):
+        sv = [i for i in starts if v in node_vrfs(nodes[i])]
+        d = per[v][0] if v in per else {"start": None}
+        vrfs.append({"vrf": v, "starts": sv, "start": d["start"] if d["start"] in sv else sv[0],
+                     "default_route": v in per})
+    out = {"exits": sorted(exits.values(), key=lambda e: (_RANK[e["status"]] == 2, e["node"])),
+           "start": start, "start_default": start is not None and dr["start"] == start, "starts": starts, "vrfs": vrfs,
            "open": dr["open"], "changed": any(state.get(k) for k in ("manual", "removed", "fw_manual", "fw_removed")),
-           "trace": None, "firewalls": firewalls(topo, nodes, state, exits, good, ev, dr, amap)}
+           "trace": None, "firewalls": _fw_by_hand(fws, state, nodes)}
+    tr = state.get("trace")
     if tr:
+        last = from_trace(topo, tr, amap)
         ok = bool(last and last["reached"])
         out["trace"] = dict(tr, hops=last["hops"] if last else classify([dict(h) for h in tr["hops"]], amap, own_public(topo)),
                             reached=ok, node=last["node"] if ok else None, either=last["either"] if ok else [],
-                            changed=bool(ok and last["changed"]))
+                            changed=bool(ok and last["changed"]), vrf=tr.get("vrf") or "default")
     return out
 
 
@@ -528,13 +631,17 @@ def with_trace(state, tr, topo):
     answer (other switch, blocked) does not undo what was found. An exit it confirms is shown again even if it was
     removed by hand before – unless the user chose another device: that choice wins."""
     nodes, amap = {n["id"]: n for n in topo["nodes"]}, addr_map(topo)
+    vrf = tr.get("vrf") or "default"
     ev = from_trace(topo, tr, amap)
     if ev:         # the default routes this result relies on: if they change later, it proves nothing any more
-        dh, at = default_hops(topo), {tr["from"], ev["seen"][-1]}
+        dh, at = default_hops(topo, vrf), {tr["from"], ev["seen"][-1]}
         tr = dict(tr, route={i: route_of(i, dh, amap, nodes) for i in sorted(at)}, exit=ev["node"] if ev["reached"] else None)
     st = dict(clean(state), trace=tr)
     if ev and ev["reached"] and ev["node"]:
-        st["good"] = tr
+        if vrf == "default":
+            st["good"] = tr
+        else:       # a traceroute of the guests does not replace the one of the global table
+            st["good_vrf"] = dict(st.get("good_vrf") or {}, **{vrf: tr})
         if not st.get("manual"):
             st["removed"] = [i for i in st.get("removed") or [] if i != ev["node"]]
     return st
@@ -548,15 +655,15 @@ class Jobs:
         self.jobs = {}
         self.lock = threading.Lock()
 
-    def start(self, discovery, node, target, topo, save, done):
+    def start(self, discovery, node, target, topo, save, done, vrf=None):
         """save(trace) is called with the result (not after Stop), done() always at the end."""
-        target, amap, own = check_target(target), addr_map(topo), own_public(topo)
+        target, amap, own, vrf = check_target(target), addr_map(topo), own_public(topo), check_vrf(vrf, node)
         with self.lock:
             now = time.time()
             for k in [k for k, j in self.jobs.items() if now - j["t0"] > JOB_TTL]:
                 self.jobs.pop(k)
             job = {"id": uuid.uuid4().hex[:12], "t0": now, "t1": None, "state": "login", "from": node["id"],
-                   "target": target, "command": None, "hops": [], "error": None, "reason": None,
+                   "target": target, "vrf": vrf, "command": None, "hops": [], "error": None, "reason": None,
                    "stop": threading.Event()}
             self.jobs[job["id"]] = job
 
@@ -565,7 +672,7 @@ class Jobs:
             try:
                 self._run(discovery, node, job, amap, own)
                 if not job["stop"].is_set():
-                    save({"from": node["id"], "target": target, "command": job["command"],
+                    save({"from": node["id"], "target": target, "command": job["command"], **({"vrf": vrf} if vrf else {}),
                           "at": datetime.datetime.now().isoformat(timespec="seconds"),
                           "hops": [{k: h[k] for k in ("n", "ips", "ms", "flag")} for h in job["hops"]]})
             except SessionError as e:
@@ -593,7 +700,7 @@ class Jobs:
         def enough():      # a public address answered: the rest of the way is of no interest
             return stop.is_set() or any(h["kind"] == "public" or job["target"] in h["ips"] for h in job["hops"])
         with discovery.session(node["ip"], node["id"]) as s:
-            for cmd, seconds in commands(job["target"], node.get("os") == "nxos"):
+            for cmd, seconds in commands(job["target"], node.get("os") == "nxos", job.get("vrf")):
                 if stop.is_set():
                     return
                 job.update(state="running", command=cmd)
@@ -616,6 +723,6 @@ class Jobs:
 
     @staticmethod
     def status(job):
-        return {"job": job["id"], "state": job["state"], "from": job["from"], "target": job["target"],
+        return {"job": job["id"], "state": job["state"], "from": job["from"], "target": job["target"], "vrf": job.get("vrf"),
                 "command": job["command"], "hops": job["hops"], "error": job["error"], "reason": job["reason"],
                 "max_hops": MAX_HOPS, "seconds": round((job["t1"] or time.time()) - job["t0"])}

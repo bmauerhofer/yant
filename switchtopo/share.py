@@ -21,10 +21,10 @@ WEB = os.path.join(os.path.dirname(__file__), "web")
 CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'"
 # large or internal node data the UI does not read (log lines, MAC and ARP tables, raw counters); the endpoint search
 # gets its own index
-NODE_DROP = {"stp_log", "own_macs", "macs", "arp", "ospf_ext", "int_errors", "errdisabled", "rib", "driver"}
+NODE_DROP = {"stp_log", "own_macs", "macs", "arp", "ospf_ext", "int_errors", "errdisabled", "rib", "driver", "hw"}
 # what the route trace and the packet path need of a polled device
 ROUTE_KEYS = ("rib", "rib_info", "ip_protocols", "statics", "routing_protos", "gateways", "interfaces_ip",
-              "interfaces_prefix", "routing", "fhrp", "ospf_ext")
+              "interfaces_prefix", "routing", "fhrp", "ospf_ext", "if_vrf")
 
 
 def _read(name, mode="r"):

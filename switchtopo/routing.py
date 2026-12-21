@@ -206,6 +206,97 @@ def parse_vrfs(text):
     return list(dict.fromkeys(out))
 
 
+MGMT_VRF = re.compile(r"^(mgmt|management)", re.I)       # Cat9k Mgmt-vrf, NX-OS management: no user traffic
+
+
+def is_mgmt_vrf(v):
+    return bool(MGMT_VRF.match(str(v or "")))
+
+
+def parse_vrf_interfaces(text):
+    """IOS-XE 'show vrf' / IOS 'show ip vrf' -> {interface: vrf} (the 'Interfaces' column, one per line)."""
+    out = {}
+    if P.is_error(text):
+        return out
+    col, cur = None, None
+    for line in (text or "").splitlines():
+        if col is None:
+            if re.match(r"^\s*Name\s", line) and "Interfaces" in line:
+                col = line.index("Interfaces")
+            continue
+        if not line.strip():
+            continue
+        head = line[:col]
+        if head.strip():
+            cur = head.split()[0]
+        if cur and len(line) > col:
+            for i in line[col:].split():
+                if re.match(r"^[A-Za-z][\w\-/.:]*\d$", i):
+                    out[normalize(i)] = cur
+    return out
+
+
+def tag_vrfs(d):
+    """Every OSPF / EIGRP interface and neighbour gets the VRF of its interface (default if not known)."""
+    ifv = d.get("if_vrf") or {}
+    r = d.get("routing") or {}
+    for k in ("ospf_int", "eigrp_int"):
+        for ifn, e in (r.get(k) or {}).items():
+            if isinstance(e, dict) and not e.get("vrf"):
+                e["vrf"] = ifv.get(ifn, "default")
+    for k in ("ospf_nbr", "eigrp_nbr", "isis_nbr"):
+        for e in r.get(k) or []:
+            if isinstance(e, dict) and not e.get("vrf"):
+                e["vrf"] = ifv.get(e.get("interface"), "default")
+
+
+def _collect_vrf_protocols(d, run, vrfs, prev, skip):
+    """IOS: 'show ip protocols' only knows the global table. For every VRF with interfaces: its routing protocols
+    (show ip protocols vrf X); for EIGRP and BGP their interfaces / neighbours of this VRF. OSPF of all VRFs is
+    already in 'show ip ospf interface brief' / 'neighbor' – they are read if only a VRF runs OSPF."""
+    r = d.setdefault("routing", {})
+    old = (prev or {}).get("vrf_protos") if prev is not None else None
+    found, ipp = {}, d.get("ip_protocols")
+    for v in vrfs:
+        if old is not None and v in old:
+            ps = set(old[v])
+        else:
+            out = run("ip_protocols_vrf", f"show ip protocols vrf {v}")
+            procs = {} if P.is_error(out) else parse_ip_protocols(out)
+            ps = {p["proto"] for p in procs.values()} & {"ospf", "eigrp", "bgp"}
+            if ipp is not None:
+                for key, p in procs.items():
+                    if key not in ipp:
+                        ipp[key] = dict(p, vrf=v)
+                    elif (ipp[key].get("vrf") or "default") != v:
+                        ipp[f"{key} vrf {v}"] = dict(p, vrf=v)
+        if ps:
+            found[v] = sorted(ps)
+    d["vrf_protos"] = found
+    have = set(d.get("routing_protos") or [])
+    if any("ospf" in ps for ps in found.values()) and "ospf" not in have:
+        r["ospf_int"] = P.parse_ospf_interface_brief(run("ospf_int", "show ip ospf interface brief"))
+        r["ospf_nbr"] = P.parse_ospf_neighbors(run("ospf_nbr", "show ip ospf neighbor"))
+    eint, enbr = dict(r.get("eigrp_int") or {}), list(r.get("eigrp_nbr") or [])
+    bgp_vrf = {}
+    for v, ps in found.items():
+        if "eigrp" in ps:
+            for ifn, e in P.parse_eigrp_interfaces(run("eigrp_int_vrf", f"show ip eigrp vrf {v} interfaces")).items():
+                eint[ifn] = dict(e, vrf=v)
+            enbr += [dict(e, vrf=v) for e in P.parse_eigrp_neighbors(run("eigrp_nbr_vrf", f"show ip eigrp vrf {v} neighbors"))]
+        if "bgp" in ps:
+            b = P.parse_bgp_summary(run("bgp_vrf", f"show ip bgp vpnv4 vrf {v} summary"))
+            if b.get("neighbors") or b.get("local_as"):
+                bgp_vrf[v] = b
+    r["eigrp_int"], r["eigrp_nbr"] = eint, enbr
+    if bgp_vrf:
+        r["bgp_vrf"] = bgp_vrf
+    if found:
+        d["routing_protos"] = sorted(have | {p for ps in found.values() for p in ps})
+    else:
+        skip.append("ip_protocols_vrf")
+
+
 def parse_ip_protocols(text):
     """IOS 'show ip protocols' -> {"ospf 1": {proto, id, rid, asbr, abr, redistribute: [{proto, id, route_map}],
     passive: [..], distance}}"""
@@ -481,7 +572,7 @@ def collect_static(d, run, vrfs):
     if d.get("os") == "nxos":
         installed = statics_from_rib(parse_route_table_nxos(run("static", "show ip route static vrf all")))
         configured = parse_static_nxos(run("static_cfg", "show ip static-route vrf all"))
-        return _merge_statics(installed, configured)
+        return [r for r in _merge_statics(installed, configured) if not is_mgmt_vrf(r.get("vrf"))]
     st = parse_static_ios(run("static", "show ip static route"))
     if st is None:      # older IOS without 'show ip static route': only the installed ones
         st = statics_from_rib(parse_route_table(run("static", "show ip route static")))
@@ -518,11 +609,19 @@ def collect(disc, d, raw, run, timing, prev):
     vrfs = None
     if routes_here(d):
         if not nx:
-            vrfs = [v for v in parse_vrfs(run("vrfs", "show vrf")) if v]
+            out = run("vrfs", "show vrf")
+            vrfs = [v for v in parse_vrfs(out) if v and not is_mgmt_vrf(v)]     # management ports: not of interest
+            d["if_vrf"] = parse_vrf_interfaces(out)
+            used = [v for v in vrfs if v in set(d["if_vrf"].values())]
+            try:
+                _collect_vrf_protocols(d, run, used, prev, skip)
+            except Exception:     # never let this break the scan
+                pass
         try:
             d["statics"] = collect_static(d, run, vrfs)
         except Exception:     # never let the static routes break the scan
             d["statics"] = None
+    tag_vrfs(d)
     if not inv.get("read_routing"):
         skip.append("routing_table")
         if prev is not None and prev.get("rib") is not None:
@@ -550,7 +649,7 @@ def collect(disc, d, raw, run, timing, prev):
         info["reason"] = f"{total} routes – more than the limit of {limit}; only the summary was read"
         return
     if nx:
-        rib = parse_route_table_nxos(run("rib", "show ip route vrf all"))
+        rib = {v: x for v, x in parse_route_table_nxos(run("rib", "show ip route vrf all")).items() if not is_mgmt_vrf(v)}
         info["vrfs"] = sorted(rib) or ["default"]
     else:
         rib = parse_route_table(run("rib", "show ip route"))
@@ -639,11 +738,13 @@ def analyze(topo, l3=None):
     adj = l3.get("adjacencies") or {}
     domains = {}
 
-    def dom(key, kind, label, external=False):
+    def dom(key, kind, label, external=False, vrf="default"):
+        if vrf != "default":         # the same area / AS in another VRF is a separate routing domain
+            key, label = f"{key}@{vrf}", f"{label} · VRF {vrf}"
         d = domains.get(key)
         if d is None:
             d = domains[key] = {"id": key, "kind": kind, "label": label, "routers": [], "external": external,
-                                "prefixes": 0, "segments": []}
+                                "prefixes": 0, "segments": [], "vrf": vrf}
         return d
 
     member_if = {}          # (node, interface) -> domain id
@@ -652,19 +753,20 @@ def analyze(topo, l3=None):
             continue
         r = n.get("routing") or {}
         for ifn, o in (r.get("ospf_int") or {}).items():
-            k = f"ospf:{_area_key(o.get('area'))}"
-            d = dom(k, "ospf", f"OSPF area {P.area_dotted(o.get('area'))}")
+            d = dom(f"ospf:{_area_key(o.get('area'))}", "ospf", f"OSPF area {P.area_dotted(o.get('area'))}",
+                    vrf=o.get("vrf") or "default")
             if n["id"] not in d["routers"]:
                 d["routers"].append(n["id"])
-            member_if[(n["id"], ifn)] = k
+            member_if[(n["id"], ifn)] = d["id"]
         for ifn, e in (r.get("eigrp_int") or {}).items():
-            k = f"eigrp:{e.get('as')}"
-            d = dom(k, "eigrp", f"EIGRP {e.get('as')}")
+            d = dom(f"eigrp:{e.get('as')}", "eigrp", f"EIGRP {e.get('as')}", vrf=e.get("vrf") or "default")
             if n["id"] not in d["routers"]:
                 d["routers"].append(n["id"])
-            member_if[(n["id"], ifn)] = k
-        bgp = r.get("bgp") or {}
-        if bgp.get("local_as"):
+            member_if[(n["id"], ifn)] = d["id"]
+        # BGP: one domain per AS – an AS is the same in every VRF; its peers of all VRFs count
+        for bgp in [r.get("bgp") or {}] + list((r.get("bgp_vrf") or {}).values()):
+            if not bgp.get("local_as"):
+                continue
             k = f"bgp:{bgp['local_as']}"
             d = dom(k, "bgp", f"BGP AS {bgp['local_as']}")
             if n["id"] not in d["routers"]:
@@ -688,8 +790,7 @@ def analyze(topo, l3=None):
                 continue
             k = member_if.get((nid, e.get("interface")))
             if e["proto"] == "BGP":
-                bgp = (nodes[nid].get("routing") or {}).get("bgp") or {}
-                ra = next((x.get("remote_as") for x in bgp.get("neighbors") or [] if x.get("address") == e.get("address")),
+                ra = next((x.get("remote_as") for x in _bgp_peers(nodes[nid]) if x.get("address") == e.get("address")),
                           None)
                 k = f"bgp:{ra}" if ra else None
             if k and k in domains and peer not in domains[k]["routers"]:
@@ -715,10 +816,14 @@ def analyze(topo, l3=None):
         for p in procs:
             for r in p.get("redistribute") or []:
                 redist.append({"into": f"{p['proto']} {p.get('id') or ''}".strip(), "from":
-                               f"{r['proto']} {r.get('id') or ''}".strip(), "route_map": r.get("route_map")})
-        ospf_areas = [x for x in ds if x.startswith("ospf:")]
+                               f"{r['proto']} {r.get('id') or ''}".strip(), "route_map": r.get("route_map"),
+                               **({"vrf": p["vrf"]} if p.get("vrf") not in (None, "default") else {})})
+        areas_per_vrf = {}
+        for x in ds:
+            if x.startswith("ospf:"):
+                areas_per_vrf.setdefault(domains[x]["vrf"], []).append(x)
         roles = []
-        if len(ospf_areas) > 1 or any(p.get("abr") for p in procs):
+        if any(len(a) > 1 for a in areas_per_vrf.values()) or any(p.get("abr") for p in procs):
             roles.append("ABR")
         if redist or any(p.get("asbr") for p in procs) or nid in asbr_from_lsa:
             roles.append("ASBR")
@@ -726,8 +831,7 @@ def analyze(topo, l3=None):
         if len(ds) > 1 or roles or ext:
             # an eBGP peering makes the router a border to the external AS
             for k in [x for x in ds if x.startswith("bgp:")]:
-                bgp = (n.get("routing") or {}).get("bgp") or {}
-                for x in bgp.get("neighbors") or []:
+                for x in _bgp_peers(n):
                     ek = f"bgp:{x.get('remote_as')}"
                     if ek != k and ek in domains and ek not in ds:
                         ds.append(ek)
@@ -739,10 +843,11 @@ def analyze(topo, l3=None):
     for n in topo["nodes"]:
         if not n.get("managed"):
             continue
+        ifv = n.get("if_vrf") or {}
         for ifn, pfx in _if_networks(n).items():
             k = member_if.get((n["id"], ifn))
-            per_net.setdefault(pfx, {"prefix": pfx, "routers": [], "ifaces": {}, "domain": None})
-            s = per_net[pfx]
+            vrf = ifv.get(ifn, "default")      # the same network in two VRFs: two segments
+            s = per_net.setdefault((vrf, pfx), {"prefix": pfx, "routers": [], "ifaces": {}, "domain": None, "vrf": vrf})
             if n["id"] not in s["routers"]:
                 s["routers"].append(n["id"])
             s["ifaces"][n["id"]] = ifn
@@ -752,7 +857,7 @@ def analyze(topo, l3=None):
     for s in per_net.values():
         s["kind"] = "p2p" if len(s["routers"]) == 2 and (_net(s["prefix"]) or ipaddress.ip_network("0.0.0.0/0")).prefixlen >= 30 \
             else "shared" if len(s["routers"]) > 1 else "stub"
-        s["announced"] = announced.get(s["prefix"])
+        s["announced"] = announced.get((s["vrf"], s["prefix"]))
         if s["announced"] is None and not s["domain"]:
             # without routing tables: 'redistribute connected' (show ip protocols) on one of the routers?
             known = [nodes[r].get("ip_protocols") for r in s["routers"] if nodes[r].get("ip_protocols") is not None]
@@ -765,7 +870,7 @@ def analyze(topo, l3=None):
                 s["guess"] = True
         k = s["domain"]
         if not k:   # not in a routing protocol: attach to the domain of the router (passive, redistributed or none)
-            k = next((x for r in s["routers"] for x in in_doms.get(r, [])), None)
+            k = next((x for r in s["routers"] for x in in_doms.get(r, []) if domains[x]["vrf"] == s["vrf"]), None)
             s["in_protocol"] = False
         else:
             s["in_protocol"] = True
@@ -782,7 +887,7 @@ def analyze(topo, l3=None):
             if (n.get("rib_info") or {}).get("reason")]
     res = {"domains": order, "borders": borders, "unpolled": {k: sorted(v) for k, v in unpolled.items()},
            "rib_nodes": rib_nodes, "rib_from": stale[-1] if stale else None, "rib_skipped": over,
-           "vrfs": sorted({v for n in topo["nodes"] for v in (n.get("rib") or {})} | {"default"})}
+           "vrfs": ["default"] + sorted({v for n in topo["nodes"] for v in (n.get("rib") or {}) if not is_mgmt_vrf(v)} - {"default"})}
     res["statics"] = analyze_static(topo, res)
     res["default"] = default_route(topo)
     return res
@@ -887,7 +992,7 @@ def analyze_static(topo, ra=None):
 
     for n in polled:
         nid, name = n["id"], n.get("label") or n["id"]
-        lst = n.get("statics") or []
+        lst = _statics(n)
         min_ad = {}
         for r in lst:
             if r.get("ad") is not None:
@@ -1076,7 +1181,7 @@ def _next_static(n, vrf, dest, addr):
             else:
                 cand.append((p.prefixlen, -(e.get("ad") or 0), next((h["ip"] for h in e["nh"] if h.get("ip")), None)))
     if not cand:
-        for r in n.get("statics") or []:
+        for r in _statics(n):
             if r["vrf"] != vrf or r.get("active") is False:
                 continue
             p = _net(r["prefix"])
@@ -1091,24 +1196,35 @@ def _next_static(n, vrf, dest, addr):
     return addr.get(best[2]) if best[2] else None
 
 
+def _statics(n):
+    """Static routes of a device without those of the management VRF (older scans still have them)."""
+    return [r for r in n.get("statics") or [] if not is_mgmt_vrf(r.get("vrf"))]
+
+
+def _bgp_peers(n):
+    """BGP neighbours of a device in all VRFs."""
+    r = n.get("routing") or {}
+    return [x for b in [r.get("bgp") or {}] + list((r.get("bgp_vrf") or {}).values()) for x in b.get("neighbors") or []]
+
+
 def _announced(topo):
-    """prefix -> True if at least one other polled router has it in its routing table (learned, not connected).
+    """(vrf, prefix) -> True if at least one other polled router has it in its routing table (learned, not connected).
     Only known with routing tables from at least two routers; otherwise None."""
     ribs = [n for n in topo["nodes"] if n.get("rib")]
     if len(ribs) < 2:
         return {}
     learned = set()
     for n in ribs:
-        for lst in n["rib"].values():
+        for v, lst in n["rib"].items():
             for e in lst:
                 if e["proto"] not in ("connected", "local"):
-                    learned.add(e["prefix"])
+                    learned.add((v, e["prefix"]))
     out = {}
     for n in ribs:
-        for lst in n["rib"].values():
+        for v, lst in n["rib"].items():
             for e in lst:
                 if e["proto"] == "connected":
-                    out[e["prefix"]] = e["prefix"] in learned
+                    out[(v, e["prefix"])] = (v, e["prefix"]) in learned
     return out
 
 
@@ -1326,7 +1442,7 @@ def _lpm(n, vrf, addr):
             if p is not None and p.version == addr.version and addr in p:
                 cand.append((p.prefixlen, 0, {"prefix": str(p), "code": "C", "proto": "connected", "ad": None,
                                               "metric": None, "nh": [], "iface": ifn}))
-        for r in n.get("statics") or []:
+        for r in _statics(n):
             if r.get("vrf", "default") != vrf or r.get("active") is False:
                 continue
             p = _net(r["prefix"])

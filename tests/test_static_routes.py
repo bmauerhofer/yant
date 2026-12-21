@@ -154,7 +154,9 @@ class TestDemo(unittest.TestCase):
     def test_read_without_scan_option(self):
         for st in (self.with_rib, self.without):
             self.assertEqual(st["polled"], ["CORE-SW1", "CORE-SW2", "DC-N9K-1", "DC-N9K-2"])
-            self.assertEqual(len(st["routes"]), 17)
+            # 15 global + the default route of the guest VRF; not the 2 of the management VRF (Nexus)
+            self.assertEqual(len(st["routes"]), 16)
+            self.assertFalse(any(r["vrf"] == "management" for r in st["routes"]))
 
     def test_demo_findings(self):
         for st in (self.with_rib, self.without):
@@ -167,8 +169,10 @@ class TestDemo(unittest.TestCase):
             self.assertNotIn("DC-N9K-1 / DC-N9K-2", txt)     # same static routes on the Nexus pair
 
     def test_default_routes_to_firewall(self):
-        d = [r for r in self.with_rib["routes"] if r["default"] and not r["floating"]]
-        self.assertEqual(len(d), 4)
+        d = [r for r in self.with_rib["routes"] if r["default"] and not r["floating"] and r["vrf"] == "default"]
+        self.assertEqual(len(d), 2)
+        g = [r for r in self.with_rib["routes"] if r["vrf"] == "GUEST"]       # guests: own firewall, not polled
+        self.assertEqual([(r["node"], r["nh"], r["default"]) for r in g], [("CORE-SW1", "10.80.255.6", True)])
         self.assertTrue(all(r["to"] == "Fortinet 10.0.0.1" for r in d), [r["to"] for r in d])
         nx_floating = [r for r in self.with_rib["routes"] if r["node"] == "DC-N9K-1" and r["prefix"] == "10.111.0.0/24"]
         self.assertTrue(nx_floating[0]["floating"])

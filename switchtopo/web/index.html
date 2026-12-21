@@ -18,6 +18,7 @@
   <button type="button" id="upd-badge" class="upd-badge" hidden></button>
   <div id="about" class="about-pop" role="dialog" aria-label="About YANT" hidden></div>
   <nav class="tabs" id="tabs">
+    <button data-view="overview" title="Overview: the most important findings and figures of the scan"><i data-ic="dash"></i>Overview</button>
     <button data-view="topo" class="on"><i data-ic="topo"></i>Topology<span class="nb" id="nb-topo" hidden></span></button>
     <div class="tgrp" data-grp="l2">
       <button type="button" class="tg" title="Layer 2: STP, VTP, VLANs, Redundancy, Uplinks"><i data-ic="vlan"></i><span class="tg-l">Layer 2</span><span class="tg-cur"></span><span class="nb" hidden></span><i data-ic="chev" class="tg-chev"></i></button>
@@ -31,9 +32,10 @@
     </div>
     <button data-view="routing"><i data-ic="route"></i>Routing<span class="nb" id="nb-routing" hidden></span></button>
     <div class="tgrp" data-grp="health">
-      <button type="button" class="tg" title="Health: NTP-Sync, PoE, Interface errors"><i data-ic="err"></i><span class="tg-l">Health</span><span class="tg-cur"></span><span class="nb" hidden></span><i data-ic="chev" class="tg-chev"></i></button>
+      <button type="button" class="tg" title="Health: NTP-Sync, Hardware, PoE, Interface errors"><i data-ic="err"></i><span class="tg-l">Health</span><span class="tg-cur"></span><span class="nb" hidden></span><i data-ic="chev" class="tg-chev"></i></button>
       <div class="tg-menu" hidden>
         <button data-view="ntp"><i data-ic="ntp"></i>NTP-Sync<span class="nb" id="nb-ntp" hidden></span></button>
+        <button data-view="hardware"><i data-ic="hw"></i>Hardware<span class="nb" id="nb-hardware" hidden></span></button>
         <button data-view="poe"><i data-ic="poe"></i>PoE<span class="nb" id="nb-poe" hidden></span></button>
         <button data-view="errors"><i data-ic="err"></i>Interface Errors<span class="nb" id="nb-errors" hidden></span></button>
       </div>
@@ -43,7 +45,7 @@
   <span class="grow"></span>
   <div class="search" id="search">
     <i data-ic="search"></i>
-    <input id="q" type="search" placeholder="Search device, IP, MAC or port …" autocomplete="off" spellcheck="false">
+    <input id="q" type="search" placeholder="Search device, IP, MAC, port – or a command" title="Search, or type a command: go, vlan, locate, ports, path, fail (Ctrl+K: large)" autocomplete="off" spellcheck="false">
     <kbd>/</kbd>
     <div class="results" id="q-res" hidden></div>
   </div>
@@ -88,7 +90,13 @@
     <div id="tip" class="tip" hidden></div>
     <div id="dash" class="dash" hidden></div>
     <div class="float layers" id="layers">
-      <button class="hd" id="layers-hd" title="Expand/collapse layers"><i data-ic="layers"></i>Layers<span class="nb gray" id="layers-cnt"></span><span class="grow"></span><i data-ic="chev" class="chev"></i></button>
+      <div class="lay-top" id="lay-top" title="Drag to move the panel – double-click: back to its place">
+        <span class="lay-grip"><i data-ic="grip"></i></span>
+        <button type="button" class="lay-tab on" id="lay-tab-l"><i data-ic="layers"></i>Layers<span class="nb gray" id="layers-cnt"></span></button>
+        <button type="button" class="lay-tab" id="lay-tab-d"><i data-ic="tree"></i>Devices</button>
+        <span class="grow"></span>
+        <button type="button" class="hd" id="layers-hd" title="Expand/collapse the panel"><i data-ic="chev" class="chev"></i></button>
+      </div>
       <div class="body">
         <label class="row" title="Show interface names on the links"><span class="key"><span class="k-port">Gi</span></span><span class="lbl">Interface names</span><input type="checkbox" id="chk-ports" checked><span class="sw2"></span></label>
         <label class="row" title="Highlight Layer 3 links and show the routing protocol"><span class="key"><span class="k-line" style="background:#7F77DD"></span></span><span class="lbl">L3/Routing <span class="nb blue" id="cnt-l3"></span></span><input type="checkbox" id="chk-l3" checked><span class="sw2"></span></label>
@@ -103,7 +111,10 @@
         <label class="row" title="Confirmed loops (red): MAC flapping, ring without a blocked port"><span class="key"><span class="k-line" style="background:#E24B4A"></span></span><span class="lbl">Loops <span class="nb red" id="cnt-loops"></span></span><input type="checkbox" id="chk-loops" checked><span class="sw2"></span></label>
         <label class="row" title="Potential loops: loop protection triggered (orange), many topology changes / high CPU utilization (yellow)"><span class="key"><span class="k-line" style="background:#EF9F27"></span></span><span class="lbl">Suspected loops <span class="nb amb" id="cnt-pot"></span></span><input type="checkbox" id="chk-loopspot" checked><span class="sw2"></span></label>
       </div>
+      <div class="dt-body" id="dt-body" hidden></div>
     </div>
+    <div class="float ptab" id="ptab" hidden></div>
+    <div class="float markbar" id="markbar" hidden></div>
     <div class="float zoomv">
       <button id="btn-zoomin" title="Zoom in"><i data-ic="plus"></i></button>
       <button id="btn-zoomout" title="Zoom out"><i data-ic="minus"></i></button>
@@ -153,7 +164,7 @@
           <input id="f-seeds" placeholder="core-sw1.company.local or 10.0.0.2" autocomplete="off">
           <small>Several seeds separated by commas – one core switch is usually enough.</small></label>
         <label class="full sm-ips">IP addresses <small>networks, ranges and single IPs, separated by commas</small>
-          <textarea id="f-targets" rows="3" spellcheck="false" placeholder="10.10.10.0/24, 10.10.20.1-35, 10.10.30.5, !10.10.10.200-254"></textarea></label>
+          <textarea id="f-targets" rows="3" spellcheck="false" placeholder="198.51.100.0/24, 192.0.2.1-35, 203.0.113.5, !198.51.100.200-254"></textarea></label>
         <div class="full sm-ips tprev" id="f-tprev"></div>
         <div class="full cred3">
           <label>Username <input id="f-user" autocomplete="username"></label>
@@ -183,9 +194,9 @@
             <input id="f-hops" type="number" min="0" max="99" step="1" placeholder="no limit" autocomplete="off"
               style="max-width:120px;display:block"></div>
           <label class="full sm-cdp">Stay within these networks <small>(optional)</small>
-            <input id="f-scope" placeholder="10.10.0.0/16, 10.20.0.1-35, 10.30.0.5, !10.10.99.0/24" autocomplete="off">
-            <small>Networks (10.10.10.0/24), ranges (10.10.10.1-35 or 10.10.10.1-10.10.10.35) and single IPs, separated by
-              commas. A leading ! excludes: <code>10.10.0.0/16, !10.10.99.0/24</code>. Prevents the scan from continuing
+            <input id="f-scope" placeholder="198.51.0.0/16, 192.0.2.1-35, 203.0.113.5, !198.51.99.0/24" autocomplete="off">
+            <small>Networks (198.51.100.0/24), ranges (198.51.100.1-35 or 198.51.100.1-198.51.100.35) and single IPs, separated by
+              commas. A leading ! excludes: <code>198.51.0.0/16, !198.51.99.0/24</code>. Prevents the scan from continuing
               across WAN links to other sites.</small></label>
           <label class="full">Do not log in to <small>(optional – host names, * as wildcard)</small>
             <input id="f-skip" placeholder="*aruba*, lab-*, *ucs*" autocomplete="off">
@@ -379,5 +390,8 @@
 <script src="/static/profiles.js"></script>
 <script src="/static/internet.js"></script>
 <script src="/static/altmap.js"></script>
+<script src="/static/overview.js"></script>
+<script src="/static/palette.js"></script>
+<script src="/static/devtree.js"></script>
 </body>
 </html>

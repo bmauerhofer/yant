@@ -647,8 +647,9 @@ class DemoSession:
 
     def stream(self, cmd, seconds, stop=lambda: False):
         """Traceroute: demo file of 'traceroute 8.8.8.8' (other targets: same way); without a file nothing answers."""
-        target = cmd.split()[1]
-        p = cmd_file(self.dir, "traceroute 8.8.8.8")
+        target = (re.findall(r"\d{1,3}(?:\.\d{1,3}){3}", cmd) or ["8.8.8.8"])[0]
+        vrf = re.search(r"\bvrf (\S+)", cmd)
+        p = cmd_file(self.dir, f"traceroute vrf {vrf.group(1)} 8.8.8.8" if vrf else "traceroute 8.8.8.8")
         if os.path.exists(p):
             with open(p, encoding="utf-8") as f:
                 lines = f.read().replace("8.8.8.8", target).splitlines(True)

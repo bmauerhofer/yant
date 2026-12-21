@@ -446,7 +446,7 @@ def analyze_redundancy(topo, kinds, tiers=None, stacks=None):
         adj[a].append((l, b, "a"))
         adj[b].append((l, a, "b"))
     roots = {i for i in sw if tiers.get(i) is not None and tiers[i] <= 1}
-    empty = {"rows": [], "issues": [], "counts": {}, "summary": {}, "have": bool(roots)}
+    empty = {"rows": [], "issues": [], "counts": {}, "summary": {}, "fail": {}, "have": bool(roots)}
     if not roots:
         return empty
     # core devices that are not linked to each other (e.g. an internet router and a core switch at both ends of a chain)
@@ -609,7 +609,13 @@ def analyze_redundancy(topo, kinds, tiers=None, stacks=None):
                                    f"device{'s are' if len(cut) != 1 else ' is'} cut off ({names(cut)}), also those in a ring" +
                                    ("" if alt else " (no second device at that level)")})
     summary = Counter(r["status"] for r in rows)
-    return {"rows": rows, "issues": issues, "have": True, "summary": dict(summary),
+    # outage simulation (command bar "fail <device>"): what each device takes with it when it fails
+    fail = {}
+    for x in base:
+        cut = cut_off(x, no_node=x)
+        if cut:
+            fail[x] = cut
+    return {"rows": rows, "issues": issues, "have": True, "summary": dict(summary), "fail": fail,
             "counts": {k: sum(1 for x in issues if x["level"] == k) for k in _LVL}}
 
 

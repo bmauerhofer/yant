@@ -135,7 +135,7 @@ function inetFwDraw() {             // frame and title around the internet firew
     const t = el("text", { x: cx, y: p.y - 14, "text-anchor": "middle" }, f);
     t.textContent = e.status === "presumed" ? "Internet firewall?" : "Internet firewall";
     f.addEventListener("pointerenter", (ev) => {
-      $("tip").innerHTML = `<b>Internet firewall: ${esc(label(byId(e.node)))}</b><div class="inet-tt">${esc(e.title)}</div>
+      $("tip").innerHTML = `<b>Internet firewall: ${esc(label(byId(e.node)))}</b><div class="inet-tt">${esc(e.title)}${inetVrfs(e).length ? ` · ${esc(inetTable(e))}` : ""}</div>
         <ul class="inet-ul">${e.text.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${inetLocked() ? "" : '<div class="muted">Click for options</div>'}`;
       $("tip").hidden = false; moveTip(ev);
     });
@@ -161,6 +161,11 @@ function inetDraw() {
     const t1 = el("text", { x: cx, y: b.y + 34, "text-anchor": "middle", class: "inet-t" }, cl); t1.textContent = sure ? "Internet" : "Internet?";
     const t2 = el("text", { x: cx, y: b.y + 47, "text-anchor": "middle", class: "inet-s" }, cl);
     t2.textContent = { presumed: "presumed", confirmed: "confirmed", manual: "set by you" }[e.status];
+    const vr = inetVrfs(e);
+    if (vr.length) {                                       // exit of a VRF (e.g. guests with their own internet line)
+      const t3 = el("text", { x: cx, y: b.y + 69, "text-anchor": "middle", class: "inet-v" }, cl);
+      t3.textContent = "VRF " + vr.join(" / ");
+    }
     c.addEventListener("pointerenter", (ev) => inetTip(ev, e));
     c.addEventListener("pointermove", (ev) => { if (!$("tip").hidden) moveTip(ev); });
     c.addEventListener("pointerleave", hideTip);
@@ -170,10 +175,13 @@ function inetDraw() {
   inetFwDraw();
 }
 const INET_VIA = { traceroute: "Traceroute", default_route: "Default route", manual: "Set by you" };
+// VRFs of an exit or firewall besides the global table
+const inetVrfs = (e) => (e.vrfs || []).filter((v) => v !== "default");
+const inetTable = (e) => (e.vrfs && e.vrfs.length ? e.vrfs.map((v) => (v === "default" ? "global table" : "VRF " + v)).join(", ") : "");
 function inetTip(ev, e) {
   const rev = S._inetRev && S._inetRev.d === S.data ? S._inetRev.out.size : 0;
   $("tip").innerHTML = `<b>Internet exit: ${esc(label(byId(e.node)))}</b>
-    <div class="inet-tt">${esc(e.title)}</div>
+    <div class="inet-tt">${esc(e.title)}${inetVrfs(e).length ? ` · ${esc(inetTable(e))}` : ""}</div>
     <div class="inet-via">${["manual", "traceroute", "default_route"].map((v) => `<span class="${e.via.includes(v) ? "on" : ""}">${e.via.includes(v) ? "✓" : "–"} ${INET_VIA[v]}</span>`).join("")}</div>
     <ul class="inet-ul">${e.text.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
     ${e.status === "presumed" ? '<div class="muted">The default route only shows where the traffic leaves your network, not whether the internet is behind it.</div>' : ""}
@@ -318,33 +326,41 @@ function inetAsk(msg) {
     <p class="muted inet-p0">Runs a traceroute on a switch. It changes nothing on the device, but sends test packets to the internet.</p>
     <label>Target <small>(public IPv4 address)</small><input id="inet-ip" autocomplete="off" spellcheck="false" value="${esc(last && !inetCheck(last) ? last : "8.8.8.8")}"></label>
     <div class="inet-err" id="inet-e"></div>
+    ${(D.vrfs || []).length ? `<label>Routing table<select id="inet-vrf"><option value="">Global</option>${D.vrfs.map((v) => `<option value="${esc(v.vrf)}">VRF ${esc(v.vrf)}</option>`).join("")}</select></label>` : ""}
     <label>Start on<select id="inet-from">${inetOpts(starts, D.start)}</select></label>
     <div class="muted inet-hint" id="inet-h"></div>
     ${open.length ? `<div class="muted inet-hint">The default route leads to ${esc(open.slice(0, 3).join(", "))}, which was not polled.</div>` : ""}
     ${msg ? `<div class="msg err">${esc(msg)}</div>` : ""}
     <div class="row-btn">${D.changed ? '<button type="button" class="ghost" id="inet-auto" title="Forget the exits and firewalls set, moved or removed by hand">Back to automatic</button>' : ""}<span class="grow"></span>
       <button type="button" data-close="1">Cancel</button><button class="primary" id="inet-go">Start</button></div></form>`);
-  const ip = $("inet-ip"), from = $("inet-from");
+  const ip = $("inet-ip"), from = $("inet-from"), vs = $("inet-vrf");
+  const cur = () => (vs && vs.value ? D.vrfs.find((v) => v.vrf === vs.value) : null);
   const chk = () => { const e = inetCheck(ip.value); $("inet-e").textContent = e || ""; ip.classList.toggle("bad", !!e); $("inet-go").disabled = !!e; return !e; };
-  const hint = () => { $("inet-h").textContent = from.value === D.start && D.start_default ? "The default route leaves your network here." : "The result applies to the way of this device."; };
+  const hint = () => {
+    const v = cur();
+    $("inet-h").textContent = v && !v.default_route ? `No default route was read in VRF ${v.vrf} (scan option 'Read routing tables').`
+      : from.value === (v ? v.start : D.start) && (v || D.start_default) ? "The default route leaves your network here." : "The result applies to the way of this device.";
+  };
+  if (vs) vs.onchange = () => { const v = cur(); from.innerHTML = inetOpts((v ? v.starts : D.starts).map(byId).filter(Boolean), v ? v.start : D.start); hint(); };
   ip.oninput = chk; from.onchange = hint; chk(); hint();
   if ($("inet-auto")) $("inet-auto").onclick = async () => { if (await inetChange("auto")) $("dlg-inet").close(); };
   $("inet-f").onsubmit = (e) => {
     e.preventDefault();
     if (!chk()) return;
     try { localStorage.setItem("st.inet.target", ip.value.trim()); } catch (x) {}
-    inetStart(ip.value.trim(), from.value);
+    inetStart(ip.value.trim(), from.value, null, vs ? vs.value : "");
   };
   ip.focus(); ip.select();
 }
-async function inetStart(target, from, password) {
+async function inetStart(target, from, password, vrf) {
   const body = { target, from };
+  if (vrf) body.vrf = vrf;
   if (password) { body.password = password; body.jump_password = $("pw-jpw").value; }
   const go = $("inet-go");
   if (go) go.disabled = true;
   const r = await inetPost("/api/internet/find", body);
   if (go) go.disabled = false;
-  if (r.status === 401) return askPassword("Find internet exit", "Start", (pw) => inetStart(target, from, pw));
+  if (r.status === 401) return askPassword("Find internet exit", "Start", (pw) => inetStart(target, from, pw, vrf));
   if ($("dlg-pw").open) $("dlg-pw").close();
   if (!r.ok) return inetAsk(r.j.error || "The traceroute could not be started.");
   INET.job = r.j.job;
@@ -390,28 +406,31 @@ function inetLive(st) {
   const old = $("inet-live");
   let d = $("dlg-inet");
   if (run && old && d.open) { old.innerHTML = body; }        // the Stop button stays the same: a click is not lost while polling
-  else d = inetDlg(`<h3>Traceroute to ${esc(st.target || "")} <small class="muted">from ${esc(st.from ? label(byId(st.from)) : "")}</small></h3>
+  else d = inetDlg(`<h3>Traceroute to ${esc(st.target || "")} <small class="muted">from ${esc(st.from ? label(byId(st.from)) : "")}${st.vrf ? " · VRF " + esc(st.vrf) : ""}</small></h3>
     <div id="inet-live"${run ? ' class="run"' : ""}>${body}</div>
     <div class="row-btn">${st.state === "error" ? `<button type="button" id="inet-back">Back</button>${st.reason === "auth" ? '<button type="button" id="inet-pw">Other password …</button>' : ""}` : ""}<span class="grow"></span>
       <button type="button" data-close="1">${run ? "Stop" : "Close"}</button></div>`);
   if ($("inet-back")) $("inet-back").onclick = () => inetAsk();
-  if ($("inet-pw")) $("inet-pw").onclick = () => askPassword("Find internet exit", "Start", (pw) => inetStart(st.target, st.from, pw));
+  if ($("inet-pw")) $("inet-pw").onclick = () => askPassword("Find internet exit", "Start", (pw) => inetStart(st.target, st.from, pw, st.vrf));
   const h = d.querySelector(".inet-hops"); if (h) h.scrollTop = h.scrollHeight;
 }
 function inetResult() {
   const D = inetD(), t = D.trace;
   if (!t) return;
-  const ex = t.node && D.exits.find((e) => e.node === t.node);
-  const nm = (st) => D.exits.filter((e) => e.status === st).map((e) => label(byId(e.node))).join(", ");
+  // only the exits and firewalls of the routing table the traceroute ran in (global or a VRF)
+  const tv = t.vrf || "default", inT = (e) => !e.vrfs || e.vrfs.includes(tv) || e.status === "manual";
+  const exits = D.exits.filter(inT), fws = inetFw().filter(inT);
+  const ex = t.node && exits.find((e) => e.node === t.node);
+  const nm = (st) => exits.filter((e) => e.status === st).map((e) => label(byId(e.node))).join(", ");
   const pre = nm("presumed"), old = nm("confirmed"), man = nm("manual");
   const lst = (t.either || []).map((i) => esc(label(byId(i)))).join(", ");
-  inetDlg(`<h3>Traceroute to ${esc(t.target)} <small class="muted">from ${esc(byId(t.from) ? label(byId(t.from)) : t.from)} · ${esc(String(t.at || "").replace("T", " ").slice(0, 16))}</small></h3>
+  inetDlg(`<h3>Traceroute to ${esc(t.target)} <small class="muted">from ${esc(byId(t.from) ? label(byId(t.from)) : t.from)}${t.vrf && t.vrf !== "default" ? " · VRF " + esc(t.vrf) : ""} · ${esc(String(t.at || "").replace("T", " ").slice(0, 16))}</small></h3>
     ${t.reached && t.changed ? `<div class="inet-res"><b>Out of date: the default route has changed since.</b><div>Check again to confirm the internet exit.</div></div>`
       : t.reached && !t.node ? `<div class="inet-res"><b>Internet reached, but the exit is not clear.</b><div>It is one of these devices: ${lst}. None of them answered. If you know which one, right-click it and choose "Set as internet exit".</div></div>`
       : t.reached ? `<div class="inet-res ok"><b>Internet exit: ${esc(label(byId(t.node)))}</b>${ex ? `<ul class="inet-ul">${ex.text.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<div>${man ? `Your choice stays in the plan: ${esc(man)}.` : "You removed this exit from the plan."} "Back to automatic" shows the measured one.</div>`}</div>`
       : `<div class="inet-res"><b>Not confirmed: no public address answered.</b><div>A firewall may block the traceroute, or the internet is only reachable over a proxy.${old ? ` The exit confirmed earlier stays: ${esc(old)}.` : pre ? ` The default route still points to ${esc(pre)} (presumed).` : ""} If you know the exit, right-click the device and choose "Set as internet exit".</div></div>`}
-    ${D.exits.length ? `<div class="inet-fwl"><b>Internet firewall:</b> ${inetFw().length ? inetFw().map((e) => `${esc(label(byId(e.node)))} <span class="muted">(${esc(e.title.charAt(0).toLowerCase() + e.title.slice(1))})</span>`).join(", ")
-      : `<span class="muted">none seen on the way.${inetLocked() ? "" : " If you know it, set it yourself."}</span>`}${inetLocked() ? "" : ` <button type="button" class="ghost sm" id="inet-fwb">${inetFw().length ? "Change …" : "Set …"}</button>`}</div>` : ""}
+    ${exits.length ? `<div class="inet-fwl"><b>Internet firewall:</b> ${fws.length ? fws.map((e) => `${esc(label(byId(e.node)))} <span class="muted">(${esc(e.title.charAt(0).toLowerCase() + e.title.slice(1))})</span>`).join(", ")
+      : `<span class="muted">none seen on the way.${inetLocked() ? "" : " If you know it, set it yourself."}</span>`}${inetLocked() ? "" : ` <button type="button" class="ghost sm" id="inet-fwb">${fws.length ? "Change …" : "Set …"}</button>`}</div>` : ""}
     ${inetRows(t.hops, false)}
     <div class="muted inet-hint">${t.reached ? "Stopped at the first public address. " : ""}Command: <code>${esc(t.command || "")}</code></div>
     <div class="row-btn">${inetLocked() ? "" : '<button type="button" id="inet-again">Check again</button>'}<span class="grow"></span>${D.exits.length ? '<button type="button" id="inet-see">Show in plan</button>' : ""}<button type="button" class="primary" data-close="1">Close</button></div>`);

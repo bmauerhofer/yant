@@ -16,34 +16,34 @@ from tests.test_gateway_neighbor import cdp, ipbrief, version  # noqa: E402
 
 class TestScope(unittest.TestCase):
     def test_split(self):
-        self.assertEqual(scope.split("10.10.10.0/24, 10.10.10.1 - 35;10.10.10.32\n! 10.10.10.5"),
-                         ["10.10.10.0/24", "10.10.10.1-35", "10.10.10.32", "!10.10.10.5"])
+        self.assertEqual(scope.split("198.51.100.0/24, 198.51.100.1 - 35;198.51.100.32\n! 198.51.100.5"),
+                         ["198.51.100.0/24", "198.51.100.1-35", "198.51.100.32", "!198.51.100.5"])
         self.assertEqual(scope.split(["10.0.0.0/8", "10.1.1.1-9"]), ["10.0.0.0/8", "10.1.1.1-9"])
 
     def test_forms(self):
-        s = ["10.10.10.0/24"]
-        self.assertTrue(scope.contains("10.10.10.200", s))
-        self.assertFalse(scope.contains("10.10.11.1", s))
-        s = ["10.10.10.1-35"]
-        self.assertTrue(scope.contains("10.10.10.1", s))
-        self.assertTrue(scope.contains("10.10.10.35", s))
-        self.assertFalse(scope.contains("10.10.10.36", s))
-        self.assertFalse(scope.contains("10.10.10.0", s))
-        s = ["10.10.10.250-10.10.11.5"]
-        self.assertTrue(scope.contains("10.10.11.3", s))
-        self.assertFalse(scope.contains("10.10.11.6", s))
+        s = ["198.51.100.0/24"]
+        self.assertTrue(scope.contains("198.51.100.200", s))
+        self.assertFalse(scope.contains("198.51.101.1", s))
+        s = ["198.51.100.1-35"]
+        self.assertTrue(scope.contains("198.51.100.1", s))
+        self.assertTrue(scope.contains("198.51.100.35", s))
+        self.assertFalse(scope.contains("198.51.100.36", s))
+        self.assertFalse(scope.contains("198.51.100.0", s))
+        s = ["198.51.100.250-198.51.101.5"]
+        self.assertTrue(scope.contains("198.51.101.3", s))
+        self.assertFalse(scope.contains("198.51.101.6", s))
 
     def test_user_example(self):
-        s = scope.split("10.10.10.2-9,10.10.10.32")
-        self.assertEqual([ip for ip in (f"10.10.10.{i}" for i in range(0, 40)) if scope.contains(ip, s)],
-                         [f"10.10.10.{i}" for i in range(2, 10)] + ["10.10.10.32"])
+        s = scope.split("198.51.100.2-9,198.51.100.32")
+        self.assertEqual([ip for ip in (f"198.51.100.{i}" for i in range(0, 40)) if scope.contains(ip, s)],
+                         [f"198.51.100.{i}" for i in range(2, 10)] + ["198.51.100.32"])
 
     def test_exclusions(self):
-        s = ["10.10.0.0/16", "!10.10.99.0/24", "!10.10.1.7"]
-        self.assertTrue(scope.contains("10.10.5.1", s))
-        self.assertFalse(scope.contains("10.10.99.4", s))
-        self.assertFalse(scope.contains("10.10.1.7", s))
-        self.assertTrue(scope.contains("10.10.1.8", s))
+        s = ["198.51.0.0/16", "!198.51.99.0/24", "!198.51.1.7"]
+        self.assertTrue(scope.contains("198.51.5.1", s))
+        self.assertFalse(scope.contains("198.51.99.4", s))
+        self.assertFalse(scope.contains("198.51.1.7", s))
+        self.assertTrue(scope.contains("198.51.1.8", s))
         only_excl = ["!192.168.0.0/16"]           # only exclusions: everything else
         self.assertTrue(scope.contains("10.1.1.1", only_excl))
         self.assertFalse(scope.contains("192.168.1.1", only_excl))
@@ -56,10 +56,10 @@ class TestScope(unittest.TestCase):
     def test_validate(self):
         self.assertEqual(scope.validate(["10.0.0.0/16", "!10.0.9.0/24", "10.1.1.1-5", "10.2.2.2"]),
                          ["10.0.0.0/16", "!10.0.9.0/24", "10.1.1.1-5", "10.2.2.2"])
-        for bad in ("10.10.10.35-1", "10.10.10.1-300", "10.10.10.0/33", "10.10.10", "10.0.0.9-10.0.0.1", "abc", "!"):
+        for bad in ("198.51.100.35-1", "198.51.100.1-300", "198.51.100.0/33", "198.51.10", "10.0.0.9-10.0.0.1", "abc", "!"):
             with self.assertRaises(ValueError, msg=bad) as cm:
                 scope.validate([bad])
-            self.assertIn("10.10.10.1-35", str(cm.exception))
+            self.assertIn("198.51.100.1-35", str(cm.exception))
 
     def test_server_validation(self):
         from switchtopo.server import _scan_params
