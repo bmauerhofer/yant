@@ -353,6 +353,7 @@ jumphost:
   - Routing: first `show ip protocols` (running protocols, router ID, ASBR/ABR, redistribution with route-maps),
     details only for running protocols (OSPF, EIGRP, BGP, IS-IS). On NX-OS `show ip ospf vrf all` if OSPF is enabled.
   - HSRP/VRRP/GLBP only with more than one IP interface; `show standby` details only if HSRP is running.
+    VRRP and GLBP are read on devices with HSRP too.
   - StackWise Virtual only on Catalyst 9400/9500/9600, DAD only with an active SVL.
   - Stack ports only with more than one stack member.
   - PoE not if all models definitely have no PoE (e.g. C9300-48T, C9500-16X, WS-C2960X-48TS-L).
@@ -485,6 +486,11 @@ and `show glbp brief`. The entries of all switches are merged per VLAN and group
   HSRP version, timer or authentication mismatch, highest priority not Active (preempt not configured), equal
   priorities, **Active ≠ STP root** in the VLAN (detour via the inter-switch link), flapping (≥ 3 state changes in the
   time window `loops.window_hours`) and `BADAUTH` in the log.
+- **Groups that were not polled** (e.g. the routers of a provider): a default gateway with a virtual MAC gets a badge
+  with protocol and group number, which are part of the MAC, e.g. "VRRP 4". If 2 to 4 devices of its VLAN are on the
+  same port, they are the *presumed members*: the badge says "VRRP 4 · 2×", the box looks stacked, and the device card
+  lists IP, MAC and vendor. Which one is master/active stays unknown. **Correction** in the card rejects the members
+  (`data/overrides.json`). The search finds them by IP.
 - **CML export:** `standby`/`vrrp`/`glbp` lines are carried over to the SVIs.
 
 ## Web UI
@@ -606,6 +612,12 @@ and `show glbp brief`. The entries of all switches are merged per VLAN and group
   - **Hub (suspected):** port runs half duplex, with several MACs or collisions.
   - **Unmanaged switch:** at least 3 MACs on a port without a CDP/LLDP neighbor and without another explanation.
     MAC flapping in the syslog is added as evidence (possible loop).
+  - **Gateway behind an unmanaged switch:** if a default gateway or routing neighbor is learned on a port together with
+    at least 3 other MACs (2 of them real devices), the unmanaged switch is drawn in between. With fewer MACs the
+    gateway stays directly on the port – the data gives no hint of a switch there.
+  - **Gateway with a virtual MAC** (VRRP, HSRP, GLBP) that is in no MAC address table: if all other devices of its VLAN
+    were learned on one port, the gateway is drawn there (dashed, with the evidence). If a second port, a port-channel
+    or a switch that was not polled is possible, no link is drawn.
   - **Switch without CDP:** BPDUs are received on an endpoint port, or the designated bridge is unknown.
     If the designated bridge is a known switch, the link to it is drawn directly ("detected via STP").
   - **Not counted as a switch:** servers/VM hosts (MACs of VMware, Hyper-V, KVM …) and APs with mostly

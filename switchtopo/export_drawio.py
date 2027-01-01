@@ -165,7 +165,13 @@ def build(full, include_endpoints=False, icons=False, include_aps=True, include_
     pos = full["positions"]
     nodes = _visible(full, include_endpoints, include_aps, include_inferred)
     ids = {n["id"] for n in nodes}
-    links = [l for l in full["links"] if l["a"] in ids and l["b"] in ids]
+    links = []
+    for l in full["links"]:
+        bh = l.get("behind")
+        if bh and bh["node"] not in ids:       # gateway behind an inferred switch that is left out
+            l = dict(l, a=bh["switch"], a_if=bh["port"], members=[[bh["port"], "?"]])
+        if l["a"] in ids and l["b"] in ids:
+            links.append(l)
     keymap = {n["id"]: f"n{i}" for i, n in enumerate(nodes)}
     stacks = full["analysis"].get("stacks") or {}
     kinds = full["analysis"].get("kinds") or {}
@@ -268,6 +274,10 @@ def build(full, include_endpoints=False, icons=False, include_aps=True, include_
         if n.get("ap", {}).get("flex"):
             sub = f"FlexConnect · {n['ap']['clients']} Clients"
         data = _data(n)
+        gg = n.get("gw_group")
+        if gg:
+            sub = [sub, f"{gg['proto']} {gg['group']}" + (f" · {len(gg['members'])} members" if gg["members"] else "")]
+            data["members_presumed"] = ", ".join(m["ip"] for m in gg["members"]) or None
         if n.get("evidence"):
             data["evidence"] = " | ".join(n["evidence"])
         st = _style(c, _kind(n), dashed, icons)

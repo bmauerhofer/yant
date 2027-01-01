@@ -797,14 +797,13 @@ class Discovery:
                 # same HSRP groups as last time: reuse version/timers/authentication
                 d["_reuse_hsrp"] = {f"{i}|{g}": {k: e[k] for k in ("version", "hello", "hold", "auth") if k in e}
                                     for (i, g), e in phs.items()}
-                skip += ["hsrp_detail", "vrrp", "glbp"]
+                skip.append("hsrp_detail")
             elif hs:
                 run("hsrp_detail")
-                skip += ["vrrp", "glbp"]
             else:
                 skip.append("hsrp_detail")
-                run("vrrp")
-                run("glbp")
+            run("vrrp")           # also with HSRP: one device can run several of them
+            run("glbp")
         else:
             skip += ["hsrp", "hsrp_detail", "vrrp", "glbp"]
 

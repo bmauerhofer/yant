@@ -635,13 +635,11 @@ class Store:
         # Layout: keep known positions, place new devices automatically
         old = self.layout()
         known = {k: v for k, v in old.get("positions", {}).items()}
-        from .inference import infer
+        from .inference import infer, merge
         from . import endpoints
         topo = endpoints.apply(topo, self.inventory(), self.overrides())      # without PCs, printers … (endpoints.py)
         inf = infer(topo, self.inventory().get("inference") or {}, self.overrides(), self.data_dir)
-        ids = {n["id"] for n in topo["nodes"]}
-        merged = dict(topo, nodes=topo["nodes"] + [n for n in inf["nodes"] if n["id"] not in ids],
-                      links=topo["links"] + inf["links"])
+        merged = merge(topo, inf)
         pos = L.auto_layout(merged, self.inventory(), keep=known)
         new = [k for k in pos if k not in known]
         self.save_layout(dict(old, positions=pos, new=new if known else []))    # keeps routing_pos
@@ -748,7 +746,7 @@ class Store:
 
     def full(self):
         """Topology + inferred devices + layout + analysis for the UI and exports."""
-        from .inference import infer
+        from .inference import infer, merge
         topo = self.topology()
         if topo is None:
             return None
@@ -758,9 +756,7 @@ class Store:
         inf = infer(topo, inv.get("inference") or {}, self.overrides(), self.data_dir)
         topo.pop("endpoint_known", None)          # only for the inference
         topo.pop("endpoint_ports", None)
-        known = {n["id"] for n in topo["nodes"]}
-        topo["nodes"] = topo["nodes"] + [n for n in inf["nodes"] if n["id"] not in known]
-        topo["links"] = topo["links"] + inf["links"]
+        topo = merge(topo, inf)
         for n in topo["nodes"]:
             if n["id"] in inf["ap_info"]:
                 n["ap"] = dict(n.get("ap") or {}, **inf["ap_info"][n["id"]])

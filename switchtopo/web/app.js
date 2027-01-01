@@ -158,7 +158,13 @@ function visNodes() {
   const ids = new Set(base.map((n) => n.id));
   return S.data.nodes.filter((n) => ids.has(n.id) || more.has(n.id));
 }
-function visLinks() { const ids = new Set(visNodes().map((n) => n.id)); return S.data.links.filter((l) => ids.has(l.a) && ids.has(l.b) && !mgmtOff(l)); }
+// gateway behind an inferred switch: with the layer 'Inferred devices' off the line goes to the switch port itself
+const directLink = (l, ids) => (l.behind && !ids.has(l.behind.node)
+  ? { ...l, a: l.behind.switch, a_if: l.behind.port, members: [[l.behind.port, "?"]] } : l);
+function visLinks() {
+  const ids = new Set(visNodes().map((n) => n.id));
+  return S.data.links.map((l) => directLink(l, ids)).filter((l) => ids.has(l.a) && ids.has(l.b) && !mgmtOff(l));
+}
 
 // ------------------------------------------------------------------ appearance per view
 function nodeLook(n) {
@@ -292,6 +298,8 @@ function renderNodes() {
       for (let i = depth; i >= 1; i--) el("rect", { x: i * 4, y: i * 4, width: W, height: H, rx, ...common }, ng);
     }
     const K = kindOf(n);
+    if (S.view === "topo" && S.fhrp && grpOf(n).length)      // gateway = group of routers: stacked appearance
+      for (let i = Math.min(grpOf(n).length - 1, 2); i >= 1; i--) el("rect", { x: i * 4, y: i * 4, width: W, height: H, rx: 1, ...common }, ng);
     if (L.ellipse) el("ellipse", { cx: W / 2, cy: H / 2, rx: W / 2, ry: H / 2, ...common }, ng);
     else kindShape(ng, K, common, f, L.stroke || s);
     const icon = K !== "other" && !L.ellipse;
@@ -312,6 +320,9 @@ function renderNodes() {
     ng.addEventListener("pointerdown", (e) => startDrag(e, n.id, ng));
   }
 }
+
+// presumed members of the VRRP/HSRP/GLBP group behind a virtual gateway address (inference.py)
+const grpOf = (n) => (n.gw_group && n.gw_group.members) || [];
 
 // ---- device kind: shape (router = capsule, firewall = brick edges, L3 switch = double frame) + icon
 const kindOf = (n) => ((S.data && S.data.analysis.kinds) || {})[n.id] || "other";
@@ -526,6 +537,15 @@ function nodeBadges(ng0, n, sz, newSet) {
       tf.textContent = txt;
       el("title", {}, ng).textContent = `First hop redundancy: Active in ${fn.active}, Standby in ${fn.standby} group(s)` +
         (fn.other ? `, ${fn.other} other (Init/Listen)` : "") + (fn.level && fn.level !== "info" ? " – see notes in the sidebar" : "");
+    }
+    if (!fn && n.gw_group && S.view === "topo" && S.fhrp) {
+      const gg = n.gw_group, k = gg.members.length, txt = `${gg.proto} ${gg.group}${k ? ` · ${k}×` : ""}`, bw = txt.length * 5.9 + 10;
+      const bx = n.gateway_for ? 70 : -6;
+      el("rect", { x: bx, y: -9, width: bw, height: 16, rx: 3, fill: FHRP_COL.ok, class: "bd-soft" }, ng);
+      const tf = el("text", { x: bx + bw / 2, y: 3, "text-anchor": "middle", "font-size": 10, fill: "#fff", "font-weight": "bold" }, ng);
+      tf.textContent = txt;
+      el("title", {}, ng).textContent = `Virtual gateway address, ${gg.proto} group ${gg.group}` +
+        (k ? ` – presumed members: ${gg.members.map((m) => m.ip).join(", ")}` : " – members unknown");
     }
     if (n.gateway_for && S.view === "topo") {
       el("rect", { x: -6, y: -9, width: 72, height: 16, rx: 3, fill: "#475467", class: "bd-soft" }, ng);
@@ -1377,6 +1397,11 @@ function renderSide() {
     if (ov.value === "ignore" || ov.value === "server") S.sel = null;
     await load(false);
   };
+  const gs = $("grp-sel");
+  if (gs) gs.onchange = async () => {
+    await fetch("/api/override", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: gs.dataset.id, kind: gs.value }) });
+    await load(false);
+  };
   const pa = $("poe-all"); if (pa) pa.onchange = () => { S.poeAll = pa.checked; renderSide(); };
   const c = $("clr"); if (c) c.onclick = (e) => { e.preventDefault(); S.sel = null; render(); };
 }
@@ -1568,6 +1593,24 @@ function inferredCard() {
   return h;
 }
 
+// device card of a virtual gateway address: group, presumed members, correction
+function gwGroupBox(n) {
+  const gg = n.gw_group, act = gg.proto === "VRRP" ? "Master" : "Active";
+  let h = kv(`${gg.proto} group`, `${gg.group}${gg.vlan != null ? ` · VLAN ${gg.vlan}` : ""} <span class="muted">(virtual address)</span>`);
+  if (gg.members.length) {
+    h += `<div style="margin-top:8px"><b>Presumed members</b> <span class="muted">· ${esc(label(byId(gg.switch)))} ${esc(short(gg.port))}</span></div>
+      <table class="t"><tr><th>IP</th><th>MAC</th><th>Vendor</th></tr>${gg.members.map((m) =>
+        `<tr><td>${esc(m.ip)}</td><td>${esc(m.mac)}</td><td>${esc(m.vendor || "–")}</td></tr>`).join("")}</table>` +
+      kv(act, '<span class="muted">unknown – no member was polled</span>');
+  } else h += kv("Members", `<span class="muted">${gg.rejected ? "presumed members rejected" : "unknown"}</span>`);
+  if ((gg.members.length || gg.rejected) && !SHARED) {
+    h += `<div style="margin:6px 0"><label class="chk">Correction: <select id="grp-sel" data-id="grp:${esc(n.id)}">
+      <option value="auto">show presumed members</option>
+      <option value="ignore" ${gg.rejected ? "selected" : ""}>these are not the members</option></select></label></div>`;
+  }
+  return h;
+}
+
 // fixed login IP per device (inventory.yaml 'devices'), chosen in the device card
 function loginIpBox(n, fixedIp) {
   const sw = n.type === "switch" || n.type === "router";
@@ -1634,11 +1677,12 @@ function nodeCard(part = "all") {
   if (n.serial) h += kv("Serial number", esc(n.serial));
   if (n.gateway_for) h += kv("Default gateway", `for ${esc(n.gateway_for.join(", "))}${n.gateway_ips ? ` <span class="muted">(${esc(n.gateway_ips.join(", "))})</span>` : ""}`);
   const fs = P("l3") ? fhrpOf().groups.filter((g) => g.members.some((m) => m.node === n.id)) : [];
-  if (fs.length) {
-    const by = (st) => fs.filter((g) => g.members.find((m) => m.node === n.id).state === st).map((g) => g.vlan ?? g.interface);
+  for (const pr of new Set(fs.map((g) => g.proto))) {
+    const by = (st) => fs.filter((g) => g.proto === pr && g.members.find((m) => m.node === n.id).state === st).map((g) => g.vlan ?? g.interface);
     const a = by("active"), b = by("standby");
-    h += kv(fs[0].proto, [a.length ? `Active: VLAN ${a.join(", ")}` : "", b.length ? `Standby: VLAN ${b.join(", ")}` : ""].filter(Boolean).join("<br>") || "–");
+    h += kv(pr, [a.length ? `Active: VLAN ${a.join(", ")}` : "", b.length ? `Standby: VLAN ${b.join(", ")}` : ""].filter(Boolean).join("<br>") || "–");
   }
+  if (n.gw_group) h += gwGroupBox(n);
   if (n.uptime) h += kv("Uptime", esc(n.uptime));
   if (n.mac) h += kv("MAC", esc(n.mac));
   if (n.vendor) h += kv("Vendor", esc(n.vendor));
@@ -2266,6 +2310,8 @@ function searchHits(q) {
     const f = [label(n), inf ? null : n.hostname, n.ip, ...(n.ips || []), n.platform, n.serial].find(has);
     const sub = inf ? `on ${at[0]} ${at.slice(1).join(":")}${n.platform ? " · " + n.platform : ""}` : [n.ip, n.platform].filter(Boolean).join(" · ");
     if (f) out.push({ kind: "node", id: n.id, title: label(n), sub, ty: TYPE_LBL[n.type] || n.type, rank: has(label(n)) ? 0 : 1 });
+    const gm = f ? null : grpOf(n).find((m) => has(m.ip));
+    if (gm) out.push({ kind: "node", id: n.id, title: label(n), sub: `${gm.ip} · presumed ${n.gw_group.proto} member`, ty: TYPE_LBL[n.type] || n.type, rank: 1 });
   }
   for (const l of S.data.links) {
     for (const [me, ifn, peer, pif] of [[l.a, l.a_if, l.b, l.b_if], [l.b, l.b_if, l.a, l.a_if]]) {

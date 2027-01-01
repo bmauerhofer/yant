@@ -11,6 +11,7 @@ and every detection can be corrected manually in the UI (data/overrides.json).
 import re
 
 from .ifnames import short, normalize
+from .parsers import expand_ranges
 from . import oui
 
 VIRT_OUIS = {"005056": "VMware", "000c29": "VMware", "000569": "VMware", "001c14": "VMware",
@@ -65,6 +66,143 @@ def _flaps(node):
     return out
 
 
+VIRT_GW = re.compile(r"^(00005e0001|00000c07ac|00000c9ff|0007b40[0-3])")      # VRRP, HSRP v1/v2, GLBP
+
+
+def _hex(mac):
+    return re.sub(r"[^0-9a-f]", "", str(mac or "").lower())
+
+
+def _virtual_gw(mac):
+    """Virtual MAC of a router group, IPv6 VRRP included: no device of its own."""
+    return bool(VIRT_GW.match(_hex(mac))) or _hex(mac).startswith("00005e0002")
+
+
+def virtual_group(mac):
+    """Protocol and group number in a virtual MAC: ('VRRP', 4) – or None."""
+    h = _hex(mac)
+    if not VIRT_GW.match(h) or len(h) != 12:
+        return None
+    if h.startswith("00005e0001"):
+        return "VRRP", int(h[10:], 16)
+    if h.startswith("00000c07ac"):
+        return "HSRP", int(h[10:], 16)
+    if h.startswith("00000c9ff"):
+        return "HSRP", int(h[9:], 16)           # version 2: 12 bits
+    return "GLBP", int(h[6:10], 16) & 0x3ff     # 10 bits group, then the number of the forwarder
+
+
+def _gw_vlan(gw, managed):
+    """VLAN of a gateway and the other devices in it, from the ARP table of a device with an SVI there:
+    (vlan, {MAC: IP}) without own and virtual MACs – or (None, {})."""
+    own = {_hex(m) for n in managed for m in n.get("own_macs") or []}
+    for n in managed:
+        arp = n.get("arp") or []
+        ifn = next((i for ip, m, i in arp if ip == gw.get("ip") and _hex(m) == _hex(gw["mac"])), None)
+        m = re.match(r"^Vlan(\d+)$", ifn or "")
+        if m:
+            return m.group(1), {_hex(x): ip for ip, x, i in arp
+                                if i == ifn and _hex(x) not in own and not _virtual_gw(x)}
+    return None, {}
+
+
+def _on_port(node, port, vlan):
+    """MACs learned on a port in a VLAN"""
+    return {_hex(m): m for p, lst in (node.get("macs") or {}).items() if normalize(p) == port
+            for m, v in lst if str(v) == vlan}
+
+
+def _gateway_group(gw, nodes, at, data_dir):
+    """Router group (VRRP/HSRP/GLBP) of a gateway with a virtual MAC. at = (switch, port) or None.
+
+    The group number is in the MAC. The members are presumed: 2 to 4 devices of the same VLAN on the port of the
+    gateway. None of them is polled, so nobody can tell which one is the master."""
+    vg = virtual_group(gw.get("mac"))
+    if not vg:
+        return None
+    vlan, peers = _gw_vlan(gw, [n for n in nodes.values() if n.get("managed")])
+    res = {"proto": vg[0], "group": vg[1], "vlan": int(vlan) if vlan else None, "members": []}
+    if at and vlan:
+        here = _on_port(nodes[at[0]], at[1], vlan)
+        mem = [{"ip": ip, "mac": here[m], "vendor": oui.vendor(here[m], data_dir)} for m, ip in peers.items()
+               if m in here and not _random(m)]
+        if 2 <= len(mem) <= 4:
+            res.update(switch=at[0], port=at[1],
+                       members=sorted(mem, key=lambda x: [int(o) for o in x["ip"].split(".")]))
+    return res
+
+
+def _carries(node, port, vlan):
+    """Can this port carry the VLAN? Unknown: yes."""
+    t = (node.get("trunks") or {}).get(port)
+    if t and t.get("allowed"):
+        return int(vlan) in expand_ranges(t["allowed"])
+    st = str(((node.get("int_status") or {}).get(port) or {}).get("vlan") or "")
+    return st == vlan if st.isdigit() else st != "routed"
+
+
+def _gateway_port(gw, nodes, links):
+    """Port of a gateway with a virtual MAC (VRRP/HSRP/GLBP) that was in no MAC address table, or None.
+
+    The routers of the group answer with their own MACs, so the virtual one ages out. But they are in the VLAN of
+    the gateway: if every other device of this VLAN in the ARP table was learned on one and the same port, the
+    gateway is there too. In doubt (a second port, a device that was not located, a port-channel or a switch
+    that was not polled in this VLAN) nothing is assumed. -> (switch, port, vlan, [IPs seen there])"""
+    if not VIRT_GW.match(_hex(gw.get("mac"))):
+        return None
+    managed = [n for n in nodes.values() if n.get("managed")]
+    own = {_hex(m) for n in managed for m in n.get("own_macs") or []}
+    vlan, peers = _gw_vlan(gw, managed)
+    if not vlan or not peers:
+        return None
+    aps, isl = set(), set()
+    for l in links:
+        a, b = nodes.get(l["a"]) or {}, nodes.get(l["b"]) or {}
+        for me, nb, i in ((a, b, 0), (b, a, 1)):
+            if not me.get("managed"):
+                continue
+            ports = {l["a_if"] if i == 0 else l["b_if"]} | {m[i] for m in l.get("members") or []}
+            if nb.get("managed"):
+                isl |= {(me["id"], p) for p in ports}
+            elif nb.get("type") in ("ap", "phone"):
+                aps |= {(me["id"], p) for p in ports}
+            elif any(_carries(me, p, vlan) for p in ports):
+                return None
+    for n in managed:
+        for po, mem in (n.get("portchannels") or {}).items():
+            if not any((n["id"], p) in isl | aps for p in [po, *mem]) and _carries(n, po, vlan):
+                return None
+    located, where = set(), set()
+    for n in managed:
+        for p, lst in (n.get("macs") or {}).items():
+            key = (n["id"], normalize(p))
+            hit = {_hex(m) for m, v in lst if str(v) == vlan and _hex(m) not in own}
+            if key in isl or not hit:
+                continue
+            located |= hit
+            if key not in aps:
+                where.add(key)
+    if len(where) != 1 or set(peers) - located:
+        return None
+    sw, port = where.pop()
+    here = _on_port(nodes[sw], port, vlan)
+    ips = [ip for m, ip in peers.items() if m in here]
+    return (sw, port, vlan, ips) if ips else None
+
+
+def merge(topo, inf):
+    """Topology with the inferred devices: new nodes and links, moved gateway links, added evidence, router groups."""
+    ids = {n["id"] for n in topo["nodes"]}
+    ev = inf.get("evidence") or {}
+    nodes = [dict(n, evidence=list(n.get("evidence") or []) + ev[n["id"]]) if n["id"] in ev else n
+             for n in topo["nodes"]]
+    grp = inf.get("groups") or {}
+    nodes = [dict(n, gw_group=grp[n["id"]]) if n["id"] in grp else n for n in nodes]
+    moved = inf.get("moved") or {}
+    return dict(topo, nodes=nodes + [n for n in inf["nodes"] if n["id"] not in ids],
+                links=[moved.get(l["id"], l) for l in topo["links"]] + inf["links"])
+
+
 def infer(topo, cfg=None, overrides=None, data_dir="data"):
     cfg = cfg or {}
     overrides = overrides or {}
@@ -75,7 +213,12 @@ def infer(topo, cfg=None, overrides=None, data_dir="data"):
 
     # ports with a known neighbour (incl. port-channel members) -> neighbour
     known = {}
-    for l in topo["links"]:
+    gw_links = {}        # (switch, port) -> links to gateways / routers found via the MAC address table: a switch
+    for l in topo["links"]:                                         # without CDP/LLDP may be in between
+        far = nodes.get(l["b"]) or {}
+        if l.get("protocols") == ["mac"] and far.get("source") in ("gateway", "routing") and l["a_if"] != "?":
+            gw_links.setdefault((l["a"], l["a_if"]), []).append(l)
+            continue
         known[(l["a"], l["a_if"])] = l["b"]
         known[(l["b"], l["b_if"])] = l["a"]
         for m in l["members"]:
@@ -94,6 +237,7 @@ def infer(topo, cfg=None, overrides=None, data_dir="data"):
     wlc_by_name = {a["name"]: a for a in wlc_aps.values()}
 
     new_nodes, new_links, findings, ap_info = [], [], [], {}
+    moved, more_ev = {}, {}
     seen_links = {tuple(sorted([(l["a"], l["a_if"]), (l["b"], l["b_if"])])) for l in topo["links"]}
 
     def add_node(nid, kind, sw, port, sub, evidence, extra=None):
@@ -165,6 +309,14 @@ def infer(topo, cfg=None, overrides=None, data_dir="data"):
                 continue
             if nb:
                 continue   # switch, phone, firewall … is already known
+            s = stp.get(p, {})
+            gws = gw_links.get((sw, p)) or []
+            if gws:        # a gateway on this port: only many other devices speak for a switch in between
+                gm = {_hex(nodes[l["b"]].get("mac")) for l in gws}
+                rest = [m for m in ml if _hex(m) not in gm]
+                if (len(rest) < mac_threshold or len([m for m in rest if not _virtual_gw(m)]) < 2
+                        or s.get("dbridge") or s.get("bpdu")):
+                    continue
             ek = f"{sw}	{p}"
             if ek in ep_known:
                 continue   # one end device (PC, printer, camera …) via LLDP/CDP – left out of the plan
@@ -180,7 +332,7 @@ def infer(topo, cfg=None, overrides=None, data_dir="data"):
                 continue
 
             # ---- AP on this port according to the WLC
-            w = next((wlc_aps[m] for m in ml if m in wlc_aps), None)
+            w = None if gws else next((wlc_aps[m] for m in ml if m in wlc_aps), None)
             if w:
                 clients = len([m for m in ml if m != w["mac"]])
                 if w["name"] in nodes:
@@ -213,7 +365,6 @@ def infer(topo, cfg=None, overrides=None, data_dir="data"):
             half = "half" in st.get("duplex", "")
             coll = (errs.get(p) or {}).get("collisions", 0)
             pp = poe.get(p)
-            s = stp.get(p, {})
             flap_ev = flaps.get(p, [])
             nid = f"inf:{sw}:{short(p)}"
             vl = f" in VLAN {', '.join(vlans[:4])}{' …' if len(vlans) > 4 else ''}" if vlans else ""
@@ -275,7 +426,7 @@ def infer(topo, cfg=None, overrides=None, data_dir="data"):
                 continue
 
             # ---- AP without CDP: PoE device with AP model, or PoE + mostly randomised MACs
-            if pp and pp["oper"] == "on" and (AP_MODEL.search(pp.get("device") or "") or
+            if not gws and pp and pp["oper"] == "on" and (AP_MODEL.search(pp.get("device") or "") or
                                              (_cls(pp) >= 3 and n_mac >= 2 and rnd_sh >= random_share)):
                 clients = max(0, n_mac - 1)
                 ev = [f"PoE device \"{pp.get('device') or 'Ieee PD'}\", class {pp['poe_class']}, {pp['power']} W"]
@@ -308,7 +459,54 @@ def infer(topo, cfg=None, overrides=None, data_dir="data"):
                     new_links.append({"id": f"il-{nid}-{short(q)}", "a": sw, "a_if": q, "b": nid, "b_if": "?",
                                       "members": [[q, "?"]], "protocols": ["inferred"], "inferred": True,
                                       "loop": True, "label": "second connection (MAC flapping)", "warnings": []})
-    return {"nodes": new_nodes, "links": new_links, "findings": findings, "ap_info": ap_info,
+
+    # ---- gateways: behind the switch found on their port; without a port: via the other devices of their VLAN
+    behind = {(n["attached"]["switch"], n["attached"]["port"]): n for n in new_nodes
+              if n.get("attached") and n["type"] in ("unmanaged", "hub", "stp_switch")}
+    for (sw, p), ls in gw_links.items():
+        box = behind.get((sw, p))
+        for l in ls if box else ():
+            moved[l["id"]] = dict(l, a=box["id"], a_if="?", members=[["?", "?"]], inferred=True,
+                                  behind={"node": box["id"], "switch": sw, "port": p})
+            more_ev[l["b"]] = [f"Learned on {sw} {short(p)} together with other devices – drawn behind the switch there"]
+    linked = {x for l in topo["links"] for x in (l["a"], l["b"])}
+    at = {l["b"]: key for key, ls in gw_links.items() for l in ls}         # gateway -> (switch, port)
+    for g in topo["nodes"]:
+        if g.get("source") != "gateway" or g["id"] in linked:
+            continue
+        hit = _gateway_port(g, nodes, topo["links"])
+        if not hit:
+            continue
+        sw, p, vlan, ips = hit
+        at[g["id"]] = (sw, p)
+        box = behind.get((sw, p))
+        link = {"id": f"il-gw-{g['id']}", "a": sw, "a_if": p, "b": g["id"], "b_if": "?", "members": [[p, "?"]],
+                "protocols": ["inferred"], "inferred": True, "vlan": int(vlan), "warnings": []}
+        if box:
+            link.update(a=box["id"], a_if="?", members=[["?", "?"]],
+                        behind={"node": box["id"], "switch": sw, "port": p})
+        new_links.append(link)
+        more_ev[g["id"]] = [
+            f"Virtual MAC {g['mac']} (VRRP/HSRP/GLBP) – it was in no MAC address table",
+            f"The other devices in VLAN {vlan} ({', '.join(ips[:4])}{' …' if len(ips) > 4 else ''}) are on "
+            f"{sw} {short(p)} only – the gateway is presumably there too"]
+
+    # ---- the router group behind a virtual gateway address
+    groups = {}
+    for g in topo["nodes"]:
+        gr = _gateway_group(g, nodes, at.get(g["id"]), data_dir) if g.get("source") == "gateway" else None
+        if not gr:
+            continue
+        if gr["members"]:
+            if overrides.get(f"grp:{g['id']}") == "ignore":      # corrected in the device card
+                gr.update(members=[], rejected=True)
+            else:
+                more_ev.setdefault(g["id"], []).append(
+                    f"{gr['proto']} group {gr['group']} (from the virtual MAC) – presumed members: the devices in VLAN "
+                    f"{gr['vlan']} on {gr['switch']} {short(gr['port'])}")
+        groups[g["id"]] = gr
+    return {"nodes": new_nodes, "links": new_links, "findings": findings, "ap_info": ap_info, "groups": groups,
+            "moved": moved, "evidence": more_ev,
             "override_types": OVERRIDE_TYPES}
 
 

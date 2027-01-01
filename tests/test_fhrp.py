@@ -94,6 +94,34 @@ class Demo(unittest.TestCase):
         self.assertEqual(c.count("interface Vlan69"), 1)                 # management SVI not duplicated
 
 
+class HsrpAndVrrp(unittest.TestCase):
+    """VRRP and GLBP are read on a device that runs HSRP too – in the full and in the quick scan."""
+
+    def test_both_on_one_device(self):
+        from unittest import mock
+        from switchtopo.collector import DemoSession
+        inv = yaml.safe_load(open(os.path.join(ROOT, "demo", "inventory.demo.yaml")))
+        orig = DemoSession._run
+
+        def run(self, cmd):
+            if cmd == "show vrrp brief" and self.host == "10.0.0.2":
+                return ("Interface          Grp Pri Time  Own Pre State   Master addr     Group addr\n"
+                        "Vl200              20  120 3531       Y  Master  10.9.200.2      10.9.200.1\n")
+            return orig(self, cmd)
+
+        prev = None
+        with mock.patch.object(DemoSession, "_run", run):
+            for mode in ("full", "quick"):
+                DemoSession._calls.clear()
+                prev = Discovery(inv, demo_dir=os.path.join(ROOT, "demo"), progress=lambda m: None, previous=prev).run()
+                n = next(x for x in prev["nodes"] if x.get("ip") == "10.0.0.2")
+                with self.subTest(mode=mode):
+                    self.assertEqual({e["proto"] for e in n["fhrp"]}, {"HSRP", "VRRP"})
+                    self.assertEqual([e["vip"] for e in n["fhrp"] if e["proto"] == "VRRP"], ["10.9.200.1"])
+                    self.assertIn("version", next(e for e in n["fhrp"] if e["proto"] == "HSRP"))
+        DemoSession._calls.clear()
+
+
 class Gateway(unittest.TestCase):
     def test_vip_marks_group_as_gateway(self):
         d = Discovery({"seeds": []})
